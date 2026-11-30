@@ -8,6 +8,7 @@ import numpy as np
 from .geometry import largest_component, vertical_extent
 from .measurer import RawMeasurements, measure
 from .pose import PoseEstimator, PoseResult
+from .prior import BodyPrior, Estimate
 from .clothing import ClothingDetector
 from .reference import ReferenceSet, erase_marker
 from .regressor import MeasurementCorrector
@@ -93,7 +94,57 @@ def check_quality(pose: PoseResult | None, view: str) -> PoseResult:
     return pose
 
 
-def score_confidence(type_: MeasurementType, clothing: ClothingAssessment, mean_visibility: float) -> Confidence:
+# Clothing only ever makes the outline larger, and it shows most on the torso and thighs. One of these
+# more than GUARD_SIGMAS spreads above the size estimate is taken to be the garment, even when the
+# detector missed it (a long loose top over the hips). Other measurements keep their photo value:
+# BodyM and our synthetic bodies define the limbs slightly differently, so a tight check there would
+# replace good values (issue #129).
+GUARDED = frozenset({MeasurementType.CHEST, MeasurementType.WAIST, MeasurementType.HIP, MeasurementType.THIGH})
+GUARD_SIGMAS = 3.0
+MIN_RELATIVE_SD = 0.06  # the spread never counts as tighter than this share of the estimate
+# Any other measurement is replaced only when it is absurd: this far from the estimate, either way
+# (the 11/30 tester's 57.5 cm calf for 158 cm / 50 kg).
+ABSURD_SHARE = 0.3
+# Typical ratios of the geometric underbust and armhole to the chest (synthetic bodies in underwear), used
+# when the chest had to be estimated and these two, measured on the same garment, cannot be trusted.
+DERIVED_FROM_CHEST = {MeasurementType.UNDERBUST: 0.918, MeasurementType.ARMHOLE: 0.378}
+
+
+def apply_size_estimate(
+    values: dict[MeasurementType, float],
+    estimates: dict[MeasurementType, Estimate],
+    distorted: set[MeasurementType],
+) -> set[MeasurementType]:
+    """Replaces, in place, photo values that cannot be trusted by the height/weight/gender estimate:
+    those detected loose clothing distorts, and torso and thigh circumferences far above the spread of
+    people of this size. Returns the measurements that were estimated."""
+    estimated = set()
+    for type_, estimate in estimates.items():
+        value = values.get(type_)
+        band = GUARD_SIGMAS * max(estimate.sd_cm, MIN_RELATIVE_SD * estimate.value_cm)
+        if value is None:
+            implausible = False
+        elif type_ in GUARDED:
+            implausible = value - estimate.value_cm > band
+        else:
+            implausible = abs(value - estimate.value_cm) > ABSURD_SHARE * estimate.value_cm
+        # Includes a measurement the photo could not give (the bicep under a loose sleeve).
+        if type_ in distorted or implausible:
+            values[type_] = estimate.value_cm
+            estimated.add(type_)
+    if MeasurementType.CHEST in estimated:
+        chest = values[MeasurementType.CHEST]
+        for type_, ratio in DERIVED_FROM_CHEST.items():
+            if type_ in values:
+                values[type_] = ratio * chest
+                estimated.add(type_)
+    return estimated
+
+
+def score_confidence(type_: MeasurementType, clothing: ClothingAssessment, mean_visibility: float,
+                     estimated: set[MeasurementType] = frozenset()) -> Confidence:
+    if type_ in estimated:
+        return Confidence.LOW  # from height, weight and gender, not from the photo
     confidence = type_.base_confidence
     if type_ in clothing.affected():
         confidence = confidence.downgrade()
@@ -102,7 +153,8 @@ def score_confidence(type_: MeasurementType, clothing: ClothingAssessment, mean_
     return confidence
 
 
-def build_warnings(input_: AnalysisInput, clothing: ClothingAssessment, raw: RawMeasurements) -> list[str]:
+def build_warnings(input_: AnalysisInput, clothing: ClothingAssessment, raw: RawMeasurements,
+                   estimated: set[MeasurementType] = frozenset()) -> list[str]:
     warnings = []
     if clothing.top_loose:
         warnings.append("loose_top")
@@ -110,6 +162,8 @@ def build_warnings(input_: AnalysisInput, clothing: ClothingAssessment, raw: Raw
         warnings.append("loose_bottom")
     if input_.weight_kg is None:
         warnings.append("no_weight")
+    if estimated:
+        warnings.append("estimated_from_size")
     return warnings + raw.warnings
 
 
@@ -129,15 +183,18 @@ class BodyAnalysisPipeline:
         corrector: MeasurementCorrector | None = None,
         detector: ClothingDetector | None = None,
         references: ReferenceSet | None = None,
+        prior: BodyPrior | None = None,
     ):
         """`corrector`: learned correction (MeasurementCorrector.load()); None = pure geometry.
         `detector`: loose-clothing detector (ClothingDetector.load()); None = assume fitted clothing.
         `references`: benchmark bodies with known measurements (ReferenceSet.load()); None = never
-        report a reference."""
+        report a reference.
+        `prior`: height/weight/gender size estimate (BodyPrior.load()); None = trust the photo values."""
         self.estimator = estimator
         self.corrector = corrector
         self.detector = detector
         self.references = references
+        self.prior = prior
 
     def analyze_images(
         self,
@@ -168,12 +225,19 @@ class BodyAnalysisPipeline:
             raw.values = self.corrector.correct(raw.values, raw.features, input_, skip=clothing.affected())
             raw.derived.update(_derived_from(raw.values, input_.height_cm))
             version += f"+{self.corrector.version}"
+        estimated: set[MeasurementType] = set()
+        if self.prior is not None:
+            estimated = apply_size_estimate(raw.values, self.prior.estimate(input_), clothing.affected())
+            if {MeasurementType.WAIST, MeasurementType.HIP, MeasurementType.TORSO_LENGTH,
+                    MeasurementType.INSEAM} <= raw.values.keys():
+                raw.derived.update(_derived_from(raw.values, input_.height_cm))
+            version += f"+{self.prior.version}"
         mean_visibility = float(np.mean([front.landmarks[n].visibility for n in REQUIRED_LANDMARKS]))
         measurements = [
             Measurement(
                 type=type_,
                 value_cm=round(value * 2) / 2,  # 0.5 cm steps
-                confidence=score_confidence(type_, clothing, mean_visibility),
+                confidence=score_confidence(type_, clothing, mean_visibility, estimated),
             )
             for type_, value in raw.values.items()
             if type_ is not MeasurementType.UNDERBUST or input_.gender is Gender.FEMALE
@@ -182,7 +246,7 @@ class BodyAnalysisPipeline:
         result = AnalysisResult(
             measurements=measurements,
             derived=raw.derived,
-            warnings=build_warnings(input_, clothing, raw),
+            warnings=build_warnings(input_, clothing, raw, estimated),
             pipeline_version=version,
             clothing=clothing,
             reference=reference,

@@ -1,0 +1,114 @@
+# AI-generated with Claude Code (Claude Opus 5.5), 2026-11-30, reviewed by Dongkun Moon
+"""Fit the height/weight/gender body-size estimate (body_analysis/prior.py, issue #129).
+
+    python scripts/train_body_prior.py [--export]
+
+Data (both stay out of git under backend/private/):
+- BodyM (Amazon, CC BY-NC 4.0, https://registry.opendata.aws/bodym/): height, weight, gender and
+  14 measurements of 2,505 real people. Download the tables only:
+  `curl -o private/bodym/<split>/<file> https://amazon-bodym.s3.us-west-2.amazonaws.com/<split>/<file>`
+  for split in train, testA, testB and file in hwg_metadata.csv, measurements.csv.
+  Fitted on `train`, evaluated on testA + testB (different people).
+- Our synthetic dataset (private/dataset/samples.csv, scripts/generate_dataset.py) for the lengths and
+  the neck, which BodyM measures differently or not at all. Every 5th body is held out, as in
+  scripts/train_corrector.py.
+
+Each measurement gets two linear models (with and without weight) and the spread (sd, cm) of the
+held-out residuals, which the pipeline uses for its plausibility check. --export writes
+body_analysis/models/body_prior.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from body_analysis.prior import DEFAULT_PRIOR_PATH, prior_features  # noqa: E402
+
+VERSION = "body-prior-1.0"
+# our type → BodyM column (real people)
+BODYM = {"chest": "chest", "waist": "waist", "hip": "hip", "thigh": "thigh", "calf": "calf",
+         "bicep": "bicep", "wrist": "wrist"}
+# fitted on our synthetic bodies (BodyM defines these differently or does not have them)
+SYNTHETIC = ["shoulder_width", "sleeve_length", "torso_length", "rise", "inseam", "outseam", "neck"]
+
+
+def bodym(split: str, root: Path) -> list[dict]:
+    with open(root / split / "hwg_metadata.csv", encoding="utf-8") as fh:
+        meta = {r["subject_id"]: r for r in csv.DictReader(fh)}
+    with open(root / split / "measurements.csv", encoding="utf-8") as fh:
+        return [{**r, **meta[r["subject_id"]]} for r in csv.DictReader(fh) if r["subject_id"] in meta]
+
+
+def synthetic(path: Path) -> tuple[list[dict], list[dict]]:
+    with open(path, encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh) if not r["error"] and r["condition"] == "underwear"]
+    bodies = sorted({r["body"] for r in rows})
+    test = set(bodies[::5])
+    return [r for r in rows if r["body"] not in test], [r for r in rows if r["body"] in test]
+
+
+def design(rows: list[dict], with_weight: bool) -> np.ndarray:
+    return np.array([prior_features(float(r["height_cm"]), float(r["weight_kg"]) if with_weight else None,
+                                    1.0 if r["gender"] == "female" else 0.0) for r in rows])
+
+
+def fit(train: list[dict], test: list[dict], column: str) -> tuple[dict, dict]:
+    out, report = {}, {}
+    y_train = np.array([float(r[column]) for r in train])
+    y_test = np.array([float(r[column]) for r in test])
+    for with_weight in (True, False):
+        coef = np.linalg.lstsq(design(train, with_weight), y_train, rcond=None)[0]
+        residual = design(test, with_weight) @ coef - y_test
+        key = "with_weight" if with_weight else "without_weight"
+        out[key] = {"coef": coef.round(6).tolist(), "sd_cm": round(float(residual.std()), 3)}
+        report[key] = {"mae_cm": round(float(np.abs(residual).mean()), 2),
+                       "p90_cm": round(float(np.percentile(np.abs(residual), 90)), 2), "n": len(test)}
+    return out, report
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bodym", type=Path, default=Path("private/bodym"))
+    parser.add_argument("--synthetic", type=Path, default=Path("private/dataset/samples.csv"))
+    parser.add_argument("--export", action="store_true")
+    args = parser.parse_args()
+
+    real_train = bodym("train", args.bodym)
+    real_test = bodym("testA", args.bodym) + bodym("testB", args.bodym)
+    syn_train, syn_test = synthetic(args.synthetic)
+    print(f"BodyM: {len(real_train)} train / {len(real_test)} test people; "
+          f"synthetic: {len(syn_train)} train / {len(syn_test)} test samples")
+
+    measurements, held_out = {}, {}
+    for ours, column in BODYM.items():
+        measurements[ours], held_out[ours] = fit(real_train, real_test, column)
+        measurements[ours]["source"] = "bodym"
+    for ours in SYNTHETIC:
+        measurements[ours], held_out[ours] = fit(syn_train, syn_test, f"truth_{ours}")
+        measurements[ours]["source"] = "synthetic"
+    for ours, r in held_out.items():
+        print(f"{ours:15} {measurements[ours]['source']:9} MAE {r['with_weight']['mae_cm']:5.2f} cm "
+              f"(p90 {r['with_weight']['p90_cm']:5.2f}); without weight {r['without_weight']['mae_cm']:5.2f} cm")
+    if args.export:
+        DEFAULT_PRIOR_PATH.write_text(json.dumps({
+            "version": VERSION,
+            "sources": {"bodym": "BodyM, Amazon, CC BY-NC 4.0, https://registry.opendata.aws/bodym/",
+                        "synthetic": "StyleMate synthetic Anny bodies (scripts/generate_dataset.py)"},
+            "held_out": held_out,
+            "measurements": measurements,
+        }, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {DEFAULT_PRIOR_PATH}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

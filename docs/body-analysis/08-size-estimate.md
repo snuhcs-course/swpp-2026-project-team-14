@@ -1,0 +1,90 @@
+# Body Analysis — Size Estimate from Height, Weight and Gender (issue #129)
+
+## 1. Problem
+
+On 11/30, during the alpha test, two testers wearing a loose top got impossible circumferences:
+
+| Tester | Input | Saved by the app | What height and weight predict |
+|---|---|---|---|
+| A | 158 cm, 50 kg, female | chest 106.5, waist 82.5, hip 143.5, thigh 89.5, calf 57.5 | chest ≈ 86, waist ≈ 73, hip ≈ 91 |
+| B | 160 cm, 46 kg, female | chest 101, waist 100.5, hip 131 | chest ≈ 82, waist ≈ 69, hip ≈ 88 |
+
+**Why it happened:**
+- When the detector flags a loose garment (`06-clothing-detection.md`), the learned correction skips the measurements that garment distorts. Those measurements kept their geometric value, which is the garment's outline.
+- A long loose top also inflates the hip, thigh and calf. The detector does not mark those as distorted, because the bottoms were fitted.
+
+On the synthetic benchmark the loose-clothing error was +19 cm (chest) and +25 cm (waist) on average.
+
+## 2. Method
+
+`body_analysis/prior.py` predicts each measurement from height, weight and gender alone, together with the spread of real values around that prediction.
+
+**The model:**
+- It is linear in height, BMI, BMI² and gender, with gender interactions.
+- With no weight, it uses only height and gender.
+- With gender unknown, it averages the female and male predictions and widens the spread.
+
+**Training data:** `scripts/train_body_prior.py` fits it on two sets.
+- Torso and limb circumferences (chest, waist, hip, thigh, calf, bicep, wrist) are fitted on **BodyM** (Amazon, CC BY-NC 4.0, https://registry.opendata.aws/bodym/). BodyM has 2,505 real people with height, weight, gender and measurements taken from body scans. The model is fitted on `train` (2,018 people) and tested on `testA` and `testB` (487 other people). Only the coefficients are committed. The tables stay in `backend/private/bodym/`, outside git.
+- Lengths and the neck, which BodyM defines differently or does not have, are fitted on our synthetic bodies. Every 5th body is held out, as in `05-learned-correction.md`.
+
+**How the pipeline uses it:** after the learned correction, `pipeline.apply_size_estimate` replaces a photo value with the estimate when one of these holds:
+1. Detected loose clothing distorts that measurement (`LOOSE_AFFECTS`).
+2. A torso or thigh circumference (chest, waist, hip, thigh) is more than 3 spreads *above* the estimate. The spread counts as at least 6 % of the estimate. The check is one-sided because clothing only ever makes the outline larger.
+3. Any other measurement is more than 30 % away from the estimate. This catches absurd values only, because BodyM and our synthetic bodies define the limbs slightly differently.
+
+When the chest is estimated, the underbust and armhole measured on the same garment are scaled from it.
+
+Every estimated value is shown with low confidence, and the result carries the warning `estimated_from_size`. In the app it reads: 「사진으로 재기 어려운 치수는 키·몸무게·성별로 추정했어요.」
+
+## 3. Results
+
+**The estimate alone, on people it was not fitted on.** Mean absolute error in cm:
+
+| Measurement | Source | With weight | Without weight |
+|---|---|---|---|
+| Chest | BodyM | 3.08 | 9.07 |
+| Waist | BodyM | 3.36 | 10.25 |
+| Hip | BodyM | 2.27 | 7.73 |
+| Thigh | BodyM | 1.70 | 4.54 |
+| Calf | BodyM | 1.47 | 2.55 |
+| Bicep | BodyM | 1.18 | 3.14 |
+| Wrist | BodyM | 0.58 | 0.92 |
+| Shoulder width | synthetic | 1.50 | 1.62 |
+| Inseam | synthetic | 0.60 | 0.66 |
+
+Without the weight, circumferences are about three times less accurate. This is why the app now asks for gender, height and weight on the first step, and requires all three (§4).
+
+**End to end on the 8 benchmark bodies** (`07-accuracy-report.md`, rendered photos, with weight):
+
+| Clothing | Before | After |
+|---|---|---|
+| underwear | 98.7 % (0.54 cm) | 98.7 % (0.54 cm) |
+| tight | 98.8 % (0.53 cm) | 98.8 % (0.53 cm) |
+| loose | 81.5 % (9.84 cm), lowest 21.2 % | **96.2 % (2.06 cm)**, lowest 79.2 % |
+
+**Held-out synthetic bodies** (`samples.csv`, 39 per condition):
+- In loose clothing the chest error drops from 19.5 to 2.9 cm, the waist from 24.8 to 5.4 cm and the inseam from 8.7 to 0.6 cm.
+- In fitted clothing the check replaced 1 value in 76 analyses. The only change in the averages is the thigh in tight clothing, from 0.83 to 0.94 cm.
+
+**Real photos** (four AI-generated people in fitted clothes, `he_dummy/body_real`): no value changed.
+
+## 4. App change
+
+Body analysis now starts with **기본 정보**: gender (여성 / 남성), height and weight. It uses the onboarding page style. The photo screen shows them as a summary with a 수정 button.
+
+## 5. Further options (not done)
+
+| Option | What it would add | Cost or risk |
+|---|---|---|
+| Calibrate on Size Korea (8th survey) | Korean proportions; BodyM is mostly US | Raw data access must be requested from KATS |
+| Train on BodyM silhouettes (BMnet) | Real front/side masks, some subjects photographed in different clothing | Non-commercial license; a new model in the image |
+| SHAPY or HMR 2.0 body fit (SMPL-X) | Full 3D body from one photo | GPU model, research license |
+| Ask for a second photo in fitted clothing | Removes the clothing problem at the source | Extra effort for the user |
+
+## Sources
+
+- BodyM dataset: https://registry.opendata.aws/bodym/
+- Ruiz et al., *Human Body Measurement Estimation with Adversarial Augmentation*, 3DV 2022: https://arxiv.org/abs/2210.05667
+- *Body measurements from height and weight* (linear regression on ANSUR and BODY-fit): https://pmc.ncbi.nlm.nih.gov/articles/PMC8914647
+- SHAPY: https://github.com/muelea/shapy

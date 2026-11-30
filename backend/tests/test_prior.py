@@ -1,0 +1,121 @@
+# AI-generated with Claude Code (Claude Opus 5.5), 2026-11-30, reviewed by Dongkun Moon
+"""Height/weight/gender size estimate and how the pipeline uses it (issue #129)."""
+
+import json
+
+import pytest
+
+from body_analysis import AnalysisInput, BodyAnalysisPipeline, Confidence, Gender, MeasurementType as M
+from body_analysis.pipeline import apply_size_estimate
+from body_analysis.prior import BodyPrior, Estimate
+from body_analysis.types import ClothingAssessment
+
+from . import synthetic as syn
+from .test_pipeline import IMAGE, FakeDetector, FakeEstimator
+
+# What the 11/30 alpha tester (158 cm, 50 kg, loose top detected) got from the photos.
+LOOSE_TOP_RESULT = {
+    M.SHOULDER_WIDTH: 38.5, M.SLEEVE_LENGTH: 43.5, M.TORSO_LENGTH: 33.5, M.RISE: 41.5, M.INSEAM: 70.0,
+    M.OUTSEAM: 103.0, M.NECK: 49.5, M.CHEST: 106.5, M.UNDERBUST: 103.0, M.WAIST: 82.5, M.HIP: 143.5,
+    M.THIGH: 89.5, M.CALF: 57.5,
+}
+
+
+@pytest.fixture(scope="module")
+def prior():
+    loaded = BodyPrior.load()
+    assert loaded is not None, "body_analysis/models/body_prior.json is shipped with the code"
+    return loaded
+
+
+def test_shipped_prior_gives_plausible_sizes(prior):
+    woman = prior.estimate(AnalysisInput(158, 50, Gender.FEMALE))
+    man = prior.estimate(AnalysisInput(178, 75, Gender.MALE))
+    assert 80 <= woman[M.CHEST].value_cm <= 90 and 85 <= woman[M.HIP].value_cm <= 97
+    assert 92 <= man[M.CHEST].value_cm <= 104
+    assert woman[M.INSEAM].value_cm < man[M.INSEAM].value_cm
+    assert all(e.sd_cm > 0 for e in woman.values())
+
+
+def test_heavier_means_larger_circumferences(prior):
+    light = prior.estimate(AnalysisInput(165, 50, Gender.FEMALE))
+    heavy = prior.estimate(AnalysisInput(165, 80, Gender.FEMALE))
+    for type_ in (M.CHEST, M.WAIST, M.HIP, M.THIGH):
+        assert heavy[type_].value_cm > light[type_].value_cm + 5
+
+
+def test_unknown_gender_is_between_and_less_certain(prior):
+    female = prior.estimate(AnalysisInput(170, 62, Gender.FEMALE))[M.SHOULDER_WIDTH]
+    male = prior.estimate(AnalysisInput(170, 62, Gender.MALE))[M.SHOULDER_WIDTH]
+    unknown = prior.estimate(AnalysisInput(170, 62, Gender.UNSPECIFIED))[M.SHOULDER_WIDTH]
+    assert min(female.value_cm, male.value_cm) < unknown.value_cm < max(female.value_cm, male.value_cm)
+    assert unknown.sd_cm > female.sd_cm
+
+
+def test_without_weight_the_spread_is_wider(prior):
+    with_weight = prior.estimate(AnalysisInput(165, 55, Gender.FEMALE))[M.CHEST]
+    without = prior.estimate(AnalysisInput(165, None, Gender.FEMALE))[M.CHEST]
+    assert without.sd_cm > 1.5 * with_weight.sd_cm
+
+
+def test_missing_model_file_means_no_prior(tmp_path):
+    assert BodyPrior.load(tmp_path / "missing.json") is None
+
+
+def test_loose_top_tester_gets_body_sized_values(prior):
+    values = dict(LOOSE_TOP_RESULT)
+    estimated = apply_size_estimate(values, prior.estimate(AnalysisInput(158, 50, Gender.FEMALE)),
+                                    ClothingAssessment(top_loose=True).affected())
+    assert 80 <= values[M.CHEST] <= 92 and 65 <= values[M.WAIST] <= 80 and 84 <= values[M.HIP] <= 98
+    assert values[M.UNDERBUST] < values[M.CHEST]
+    # The hip, thigh and calf were inflated by a long top although the bottom was not flagged.
+    assert {M.CHEST, M.UNDERBUST, M.WAIST, M.HIP, M.THIGH, M.CALF, M.BICEP} <= estimated
+    # Lengths that look right stay as measured.
+    assert values[M.INSEAM] == 70.0 and M.INSEAM not in estimated
+
+
+def test_fitted_values_close_to_the_estimate_are_kept():
+    estimates = {M.CHEST: Estimate(86, 4), M.HIP: Estimate(91, 3), M.CALF: Estimate(33, 2)}
+    values = {M.CHEST: 92.0, M.HIP: 88.0, M.CALF: 36.0}
+    assert apply_size_estimate(values, estimates, set()) == set()
+    assert values == {M.CHEST: 92.0, M.HIP: 88.0, M.CALF: 36.0}
+
+
+def test_torso_check_is_one_sided_and_limbs_only_catch_absurd_values():
+    estimates = {M.WAIST: Estimate(70, 3), M.CALF: Estimate(33, 2)}
+    small = {M.WAIST: 55.0, M.CALF: 25.0}  # small but possible: never the garment
+    assert apply_size_estimate(small, estimates, set()) == set()
+    absurd = {M.WAIST: 95.0, M.CALF: 50.0}
+    assert apply_size_estimate(absurd, estimates, set()) == {M.WAIST, M.CALF}
+    assert absurd == {M.WAIST: 70, M.CALF: 33}
+
+
+def write_prior(tmp_path, chest: float):
+    """A prior that predicts a constant chest, so pipeline tests do not depend on the shipped model."""
+    model = {"coef": [chest, 0, 0, 0, 0, 0, 0], "sd_cm": 3.0}
+    path = tmp_path / "prior.json"
+    path.write_text(json.dumps({"version": "test-prior", "measurements": {"chest": {
+        "with_weight": model, "without_weight": {"coef": [chest, 0, 0, 0], "sd_cm": 9.0}}}}))
+    return BodyPrior.load(path)
+
+
+def analyze(prior, detector=None, **input_kwargs):
+    pipeline = BodyAnalysisPipeline(FakeEstimator(syn.front_pose(), syn.side_pose()), detector=detector, prior=prior)
+    result, _ = pipeline.analyze_images(IMAGE, IMAGE, AnalysisInput(height_cm=syn.HEIGHT_CM, **input_kwargs))
+    return result
+
+
+def test_pipeline_uses_the_estimate_for_a_loose_top_and_says_so(tmp_path):
+    result = analyze(write_prior(tmp_path, 88.0), FakeDetector(ClothingAssessment(top_loose=True)), weight_kg=60)
+    chest = next(m for m in result.measurements if m.type is M.CHEST)
+    assert chest.value_cm == 88.0 and chest.confidence is Confidence.LOW
+    assert "estimated_from_size" in result.warnings and "loose_top" in result.warnings
+    assert result.pipeline_version.endswith("+test-prior")
+
+
+def test_pipeline_keeps_a_plausible_fitted_photo_value(tmp_path):
+    plain = analyze(None, weight_kg=60)
+    measured = next(m.value_cm for m in plain.measurements if m.type is M.CHEST)
+    result = analyze(write_prior(tmp_path, measured + 2), weight_kg=60)
+    assert next(m.value_cm for m in result.measurements if m.type is M.CHEST) == measured
+    assert "estimated_from_size" not in result.warnings

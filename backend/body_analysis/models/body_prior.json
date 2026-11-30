@@ -1,0 +1,515 @@
+{
+ "version": "body-prior-1.0",
+ "sources": {
+  "bodym": "BodyM, Amazon, CC BY-NC 4.0, https://registry.opendata.aws/bodym/",
+  "synthetic": "StyleMate synthetic Anny bodies (scripts/generate_dataset.py)"
+ },
+ "held_out": {
+  "chest": {
+   "with_weight": {
+    "mae_cm": 3.08,
+    "p90_cm": 6.42,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 9.07,
+    "p90_cm": 17.85,
+    "n": 487
+   }
+  },
+  "waist": {
+   "with_weight": {
+    "mae_cm": 3.36,
+    "p90_cm": 6.84,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 10.25,
+    "p90_cm": 19.41,
+    "n": 487
+   }
+  },
+  "hip": {
+   "with_weight": {
+    "mae_cm": 2.27,
+    "p90_cm": 5.2,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 7.73,
+    "p90_cm": 15.02,
+    "n": 487
+   }
+  },
+  "thigh": {
+   "with_weight": {
+    "mae_cm": 1.7,
+    "p90_cm": 3.68,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 4.54,
+    "p90_cm": 9.09,
+    "n": 487
+   }
+  },
+  "calf": {
+   "with_weight": {
+    "mae_cm": 1.47,
+    "p90_cm": 3.0,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 2.55,
+    "p90_cm": 5.45,
+    "n": 487
+   }
+  },
+  "bicep": {
+   "with_weight": {
+    "mae_cm": 1.18,
+    "p90_cm": 2.38,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 3.14,
+    "p90_cm": 6.2,
+    "n": 487
+   }
+  },
+  "wrist": {
+   "with_weight": {
+    "mae_cm": 0.58,
+    "p90_cm": 1.17,
+    "n": 487
+   },
+   "without_weight": {
+    "mae_cm": 0.92,
+    "p90_cm": 1.95,
+    "n": 487
+   }
+  },
+  "shoulder_width": {
+   "with_weight": {
+    "mae_cm": 1.5,
+    "p90_cm": 3.4,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 1.62,
+    "p90_cm": 3.2,
+    "n": 39
+   }
+  },
+  "sleeve_length": {
+   "with_weight": {
+    "mae_cm": 0.67,
+    "p90_cm": 1.8,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 0.7,
+    "p90_cm": 1.65,
+    "n": 39
+   }
+  },
+  "torso_length": {
+   "with_weight": {
+    "mae_cm": 0.75,
+    "p90_cm": 1.93,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 0.94,
+    "p90_cm": 1.97,
+    "n": 39
+   }
+  },
+  "rise": {
+   "with_weight": {
+    "mae_cm": 0.81,
+    "p90_cm": 1.64,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 1.04,
+    "p90_cm": 2.22,
+    "n": 39
+   }
+  },
+  "inseam": {
+   "with_weight": {
+    "mae_cm": 0.6,
+    "p90_cm": 1.29,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 0.66,
+    "p90_cm": 1.24,
+    "n": 39
+   }
+  },
+  "outseam": {
+   "with_weight": {
+    "mae_cm": 0.82,
+    "p90_cm": 2.0,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 0.97,
+    "p90_cm": 1.81,
+    "n": 39
+   }
+  },
+  "neck": {
+   "with_weight": {
+    "mae_cm": 1.29,
+    "p90_cm": 2.63,
+    "n": 39
+   },
+   "without_weight": {
+    "mae_cm": 1.5,
+    "p90_cm": 2.69,
+    "n": 39
+   }
+  }
+ },
+ "measurements": {
+  "chest": {
+   "with_weight": {
+    "coef": [
+     -12.857976,
+     30.607646,
+     2.864053,
+     -0.015179,
+     9.003473,
+     -6.117194,
+     -0.021432
+    ],
+    "sd_cm": 3.986
+   },
+   "without_weight": {
+    "coef": [
+     45.963614,
+     33.333342,
+     25.36567,
+     -17.522749
+    ],
+    "sd_cm": 12.021
+   },
+   "source": "bodym"
+  },
+  "waist": {
+   "with_weight": {
+    "coef": [
+     -36.796538,
+     30.47986,
+     3.267193,
+     -0.012209,
+     14.80278,
+     -2.860953,
+     -0.472229
+    ],
+    "sd_cm": 4.253
+   },
+   "without_weight": {
+    "coef": [
+     32.963689,
+     34.062535,
+     22.046963,
+     -15.774442
+    ],
+    "sd_cm": 12.985
+   },
+   "source": "bodym"
+  },
+  "hip": {
+   "with_weight": {
+    "coef": [
+     -4.377439,
+     36.442779,
+     1.627189,
+     0.001426,
+     0.133315,
+     2.11865,
+     0.043058
+    ],
+    "sd_cm": 2.948
+   },
+   "without_weight": {
+    "coef": [
+     34.274498,
+     38.922844,
+     17.394735,
+     -8.495631
+    ],
+    "sd_cm": 10.604
+   },
+   "source": "bodym"
+  },
+  "thigh": {
+   "with_weight": {
+    "coef": [
+     -8.014792,
+     19.120418,
+     1.255836,
+     -0.005954,
+     -5.444035,
+     3.905866,
+     0.07846
+    ],
+    "sd_cm": 2.255
+   },
+   "without_weight": {
+    "coef": [
+     18.142695,
+     20.380607,
+     5.017179,
+     -1.771912
+    ],
+    "sd_cm": 6.214
+   },
+   "source": "bodym"
+  },
+  "calf": {
+   "with_weight": {
+    "coef": [
+     -2.823585,
+     12.595702,
+     0.859621,
+     -0.005375,
+     -0.61153,
+     2.134495,
+     -0.089643
+    ],
+    "sd_cm": 1.842
+   },
+   "without_weight": {
+    "coef": [
+     14.404752,
+     13.337885,
+     1.091676,
+     -0.588248
+    ],
+    "sd_cm": 3.314
+   },
+   "source": "bodym"
+  },
+  "bicep": {
+   "with_weight": {
+    "coef": [
+     -2.206366,
+     8.653574,
+     0.804764,
+     -0.003597,
+     -5.62092,
+     1.160292,
+     0.118757
+    ],
+    "sd_cm": 1.576
+   },
+   "without_weight": {
+    "coef": [
+     14.669622,
+     9.481376,
+     3.443029,
+     -2.878814
+    ],
+    "sd_cm": 4.269
+   },
+   "source": "bodym"
+  },
+  "wrist": {
+   "with_weight": {
+    "coef": [
+     1.674625,
+     5.831765,
+     0.217677,
+     -0.000437,
+     1.177415,
+     -0.715981,
+     -0.024169
+    ],
+    "sd_cm": 0.723
+   },
+   "without_weight": {
+    "coef": [
+     6.518668,
+     6.105396,
+     2.128553,
+     -1.755523
+    ],
+    "sd_cm": 1.205
+   },
+   "source": "bodym"
+  },
+  "shoulder_width": {
+   "with_weight": {
+    "coef": [
+     -48.022309,
+     15.399127,
+     4.906265,
+     -0.086657,
+     11.561289,
+     0.64507,
+     -0.779571
+    ],
+    "sd_cm": 1.776
+   },
+   "without_weight": {
+    "coef": [
+     15.296024,
+     17.50134,
+     -8.333662,
+     1.198023
+    ],
+    "sd_cm": 1.896
+   },
+   "source": "synthetic"
+  },
+  "sleeve_length": {
+   "with_weight": {
+    "coef": [
+     10.498957,
+     30.505047,
+     -0.885157,
+     0.017181,
+     -2.963284,
+     0.432551,
+     0.016063
+    ],
+    "sd_cm": 0.907
+   },
+   "without_weight": {
+    "coef": [
+     -0.492744,
+     30.375053,
+     -1.351432,
+     -0.128035
+    ],
+    "sd_cm": 0.928
+   },
+   "source": "synthetic"
+  },
+  "torso_length": {
+   "with_weight": {
+    "coef": [
+     -15.21434,
+     17.02903,
+     2.477501,
+     -0.057523,
+     5.771261,
+     -0.5061,
+     -0.546403
+    ],
+    "sd_cm": 1.053
+   },
+   "without_weight": {
+    "coef": [
+     12.917355,
+     15.872596,
+     -5.766722,
+     -0.192829
+    ],
+    "sd_cm": 1.253
+   },
+   "source": "synthetic"
+  },
+  "rise": {
+   "with_weight": {
+    "coef": [
+     30.936293,
+     14.50525,
+     -2.857961,
+     0.066076,
+     -7.69666,
+     -0.104843,
+     0.653163
+    ],
+    "sd_cm": 1.065
+   },
+   "without_weight": {
+    "coef": [
+     -1.593835,
+     15.794032,
+     5.9757,
+     -0.38181
+    ],
+    "sd_cm": 1.363
+   },
+   "source": "synthetic"
+  },
+  "inseam": {
+   "with_weight": {
+    "coef": [
+     -26.571711,
+     59.552237,
+     0.577376,
+     -0.013913,
+     0.36185,
+     0.990909,
+     -0.136861
+    ],
+    "sd_cm": 0.708
+   },
+   "without_weight": {
+    "coef": [
+     -20.157289,
+     59.200981,
+     -2.440947,
+     1.05262
+    ],
+    "sd_cm": 0.75
+   },
+   "source": "synthetic"
+  },
+  "outseam": {
+   "with_weight": {
+    "coef": [
+     4.401008,
+     74.051395,
+     -2.282947,
+     0.052216,
+     -7.357625,
+     0.897492,
+     0.516492
+    ],
+    "sd_cm": 1.11
+   },
+   "without_weight": {
+    "coef": [
+     -21.742102,
+     74.98969,
+     3.518048,
+     0.680948
+    ],
+    "sd_cm": 1.261
+   },
+   "source": "synthetic"
+  },
+  "neck": {
+   "with_weight": {
+    "coef": [
+     7.560896,
+     10.295907,
+     0.435035,
+     0.009082,
+     -1.726982,
+     0.564541,
+     -0.143066
+    ],
+    "sd_cm": 1.537
+   },
+   "without_weight": {
+    "coef": [
+     17.854981,
+     13.183915,
+     -5.608644,
+     -0.266121
+    ],
+    "sd_cm": 1.807
+   },
+   "source": "synthetic"
+  }
+ }
+}
