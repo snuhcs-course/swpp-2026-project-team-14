@@ -132,12 +132,13 @@ class UxHierarchyTest {
     }
 
     @Test fun captureGuideUsesFullBodyImagesAndReturnsToTheInput() {
-        show { PhotoInputScreen(SetupState(heightText = "170"), {}, { _, _ -> }, {}, {}, {}, {}, {}) }
+        show { PhotoInputScreen(SetupState(heightText = "170", weightText = "60", gender = com.swpp.stylemate.data.Gender.FEMALE),
+            {}, { _, _ -> }, {}, {}, {}) }
         compose.onNodeWithText("촬영 예시").performClick()
         compose.onNodeWithContentDescription("촬영 자세 예시:", substring = true).assertIsDisplayed()
         capture("capture-guide")
         compose.onNodeWithText("사진 입력으로 돌아가기").performClick()
-        compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("170")
+        compose.onNodeWithText("여성 · 170 cm · 60 kg").assertIsDisplayed()
     }
 
     @Test fun homeRatingStaysBelowThePhotoAndReasonsKeepTheirHierarchy() {

@@ -112,6 +112,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
     val busy = body.step == SetupStep.ANALYZING || body.saving
     val back = {
         when (step) {
+            4 -> if (body.step == SetupStep.BASICS) model.moveOnboarding(3) else model.backToBasics()
             5 -> model.moveOnboarding(4)
             6 -> model.moveOnboarding(if (body.step == SetupStep.REVIEW && body.lastInput != null) 5 else 4)
             7 -> model.finishOnboardingGarment()
@@ -134,10 +135,15 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
     val header: @Composable () -> Unit = { OnboardingHeader(step, back, skip, !busy) }
     when (step) {
         1 -> OnboardingWelcome(header, { model.moveOnboarding(2) })
-        4 -> if (body.step == SetupStep.ANALYZING) Column(Modifier.fillMaxSize()) {
-            header(); Box(Modifier.weight(1f)) { AnalyzingScreen() }
-        } else PhotoInputScreen(body, back, model::setPhoto, model::showError, model::setHeight,
-            model::setWeight, model::setGender, model::analyze, topBar = header)
+        4 -> when (body.step) {
+            SetupStep.ANALYZING -> Column(Modifier.fillMaxSize()) {
+                header(); Box(Modifier.weight(1f)) { AnalyzingScreen() }
+            }
+            SetupStep.BASICS -> BodyBasicsScreen(body, model::setHeight, model::setWeight, model::setGender,
+                onNext = { model.confirmBasics() }, topBar = header)
+            else -> PhotoInputScreen(body, back, model::setPhoto, model::showError, model::backToBasics, model::analyze,
+                topBar = header)
+        }
         5 -> ReviewScreen(body, { model.moveOnboarding(4) }, model::editMeasurement,
             model::setPreferredFit, model::toggleStyle, model::confirmProfile, topBar = header, onboarding = true)
         7 -> WardrobeRoute(onboardingDraft = JSONObject(progress.draft).optJSONObject("garment"),
@@ -256,10 +262,10 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
 }
 
 @Composable
-private fun OnboardingTitle(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+internal fun OnboardingTitle(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 
 @Composable
-private fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
+internal fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
     Surface(modifier.size(24.dp), shape = CircleShape,
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {

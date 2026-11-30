@@ -36,7 +36,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-enum class SetupStep { GUIDE, INPUT, ANALYZING, REVIEW }
+/** BASICS (gender, height, weight) comes before the photos (issue #129). */
+enum class SetupStep { GUIDE, BASICS, INPUT, ANALYZING, REVIEW }
 
 enum class PhotoSlot { FRONT, SIDE }
 
@@ -64,7 +65,9 @@ data class SetupState(
     val weightKg: Int? get() = weightText.toIntOrNull()?.takeIf { it in 30..200 }
     val heightError: Boolean get() = heightText.isNotEmpty() && heightCm == null
     val weightError: Boolean get() = weightText.isNotEmpty() && weightKg == null
-    val canAnalyze: Boolean get() = frontPhoto != null && sidePhoto != null && heightCm != null && !weightError
+    /** Gender, height and weight: the server needs all three to estimate what clothing hides. */
+    val basicsComplete: Boolean get() = gender != Gender.UNSPECIFIED && heightCm != null && weightKg != null
+    val canAnalyze: Boolean get() = frontPhoto != null && sidePhoto != null && basicsComplete
 }
 
 data class AppState(
@@ -136,7 +139,7 @@ class BodyProfileViewModel(
             lastInput = result?.input, measurements = result?.measurements.orEmpty(),
             detectedClothing = result?.clothing ?: DetectedClothing(), reference = result?.reference,
             preferredFit = store.loadStyle().legacyFit(), preferredStyles = store.loadStyle().styleLabels(),
-        )
+        ).let { if (it.step == SetupStep.INPUT && !it.basicsComplete) it.copy(step = SetupStep.BASICS) else it }
     }
 
     private fun persistSetup() = try {
@@ -159,9 +162,10 @@ class BodyProfileViewModel(
         _onboarding.value = progress
     }
 
-    fun moveOnboarding(step: Int) {
+    /** [bodyStep]: which part of step 4 opens, the basics (from the previous step) or the photos (back from 5). */
+    fun moveOnboarding(step: Int, bodyStep: SetupStep = SetupStep.INPUT) {
         try {
-            if (step == 4) _setup.update { it.copy(step = SetupStep.INPUT, errorMessage = null) }
+            if (step == 4) _setup.update { it.copy(step = if (it.basicsComplete) bodyStep else SetupStep.BASICS, errorMessage = null) }
             saveProgress(_onboarding.value.copy(step = step))
         } catch (_: Exception) { _app.update { it.copy(storageError = "진행 상황을 저장하지 못했어요. 다시 시도해 주세요.") } }
     }
@@ -191,7 +195,7 @@ class BodyProfileViewModel(
         if (error != null) showError(error) else persistOnboardingStyle("preferred_fits") { moveOnboarding(3) }
     }
 
-    fun confirmOnboardingStyles() = persistOnboardingStyle("preferred_styles") { moveOnboarding(4) }
+    fun confirmOnboardingStyles() = persistOnboardingStyle("preferred_styles") { moveOnboarding(4, SetupStep.BASICS) }
 
     private fun persistOnboardingStyle(field: String, onSaved: () -> Unit) {
         if (_setup.value.saving) return
@@ -237,7 +241,17 @@ class BodyProfileViewModel(
         } catch (_: Exception) { _app.update { it.copy(storageError = "진행 상황을 저장하지 못했어요. 다시 시도해 주세요.") } }
     }
 
-    fun startCapture() { _setup.update { it.copy(step = SetupStep.INPUT) }; persistSetup() }
+    fun startCapture() {
+        _setup.update { it.copy(step = if (it.basicsComplete) SetupStep.INPUT else SetupStep.BASICS) }; persistSetup()
+    }
+
+    /** Leaves the basics for [next]: the photos in onboarding, the capture guide from MY. */
+    fun confirmBasics(next: SetupStep = SetupStep.INPUT) {
+        if (!_setup.value.basicsComplete) return
+        _setup.update { it.copy(step = next, errorMessage = null) }; persistSetup()
+    }
+
+    fun backToBasics() { _setup.update { it.copy(step = SetupStep.BASICS, errorMessage = null) }; persistSetup() }
 
     fun backToGuide() { _setup.update { it.copy(step = SetupStep.GUIDE) }; persistSetup() }
 
@@ -331,6 +345,12 @@ class BodyProfileViewModel(
         if (_setup.value.saving) return
         val state = _setup.value
         val input = state.lastInput ?: return
+        // The server refuses the whole profile for one value out of its range; say which one instead.
+        state.measurements.firstOrNull { it.valueCm !in it.type.savableRange }?.let { m ->
+            val range = m.type.savableRange
+            _setup.update { it.copy(errorMessage = "${m.type.label} 값이 저장할 수 있는 범위(${range.start.toInt()}~${range.endInclusive.toInt()} cm)를 벗어났어요. 눌러서 수정해 주세요.") }
+            return
+        }
         val profile = BodyProfile(
             input = input,
             measurements = state.measurements,
@@ -391,9 +411,10 @@ class BodyProfileViewModel(
         moodsChanged = false
         val profile = _app.value.profile
         _setup.value = if (profile == null) {
-            SetupState(preferredFit = _app.value.style.legacyFit(), preferredStyles = _app.value.style.styleLabels())
+            SetupState(step = SetupStep.BASICS, preferredFit = _app.value.style.legacyFit(), preferredStyles = _app.value.style.styleLabels())
         } else {
             SetupState(
+                step = SetupStep.BASICS,
                 heightText = profile.input.heightCm.toString(),
                 weightText = profile.input.weightKg?.toString().orEmpty(),
                 gender = profile.input.gender,

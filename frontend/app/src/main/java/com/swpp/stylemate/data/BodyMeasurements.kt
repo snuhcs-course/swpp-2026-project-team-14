@@ -50,6 +50,24 @@ enum class MeasurementType(
     THIGH("허벅지둘레", MeasurementGroup.CIRCUMFERENCE, Confidence.MEDIUM),
     CALF("종아리둘레", MeasurementGroup.CIRCUMFERENCE, Confidence.MEDIUM);
 
+    /**
+     * Values the server accepts when the profile is saved (backend apps/body_profiles/profile.py RANGES,
+     * otherwise apps/users/profile.py). Edits outside it were rejected with no hint on 11/30 (issue #129).
+     */
+    val savableRange: ClosedFloatingPointRange<Double>
+        get() = when (this) {
+            CHEST -> 50.0..180.0
+            WAIST -> 40.0..180.0
+            HIP -> 50.0..190.0
+            SHOULDER_WIDTH -> 25.0..70.0
+            INSEAM -> 40.0..120.0
+            TORSO_LENGTH -> 30.0..90.0
+            SLEEVE_LENGTH -> 30.0..100.0
+            OUTSEAM -> 60.0..140.0
+            THIGH -> 30.0..100.0
+            else -> 5.0..250.0
+        }
+
     /** Key used by the backend API, e.g. "shoulder_width". */
     val apiKey: String get() = name.lowercase()
 }

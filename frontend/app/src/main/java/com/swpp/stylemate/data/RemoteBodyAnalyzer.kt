@@ -128,6 +128,7 @@ fun warningText(code: String): String = when (code) {
     "loose_top" -> "상의가 헐렁한 것 같아요. 가슴·허리 등 상체 둘레가 정확하지 않을 수 있어요. $RETAKE_TIGHT"
     "loose_bottom" -> "하의가 헐렁한 것 같아요. 엉덩이·허벅지·다리 길이가 정확하지 않을 수 있어요. $RETAKE_TIGHT"
     "no_weight" -> "몸무게를 입력하면 둘레 치수가 더 정확해져요."
+    "estimated_from_size" -> "사진으로 재기 어려운 치수는 키·몸무게·성별로 추정했어요. '정확도 낮음'으로 표시된 치수는 직접 수정할 수 있어요."
     "arms_touching_body" -> "팔이 몸에 붙어 있어 일부 팔 치수를 재지 못했어요. 팔을 몸에서 조금 더 떼고 찍어주세요."
     "crotch_not_found" -> "다리 사이가 잘 보이지 않아 다리 길이가 부정확할 수 있어요. 다리를 조금 벌리고 찍어주세요."
     else -> "일부 치수의 정확도가 낮을 수 있어요."
