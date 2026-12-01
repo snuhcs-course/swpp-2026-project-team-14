@@ -207,6 +207,7 @@ class BodyAnalysisPipeline:
         references: ReferenceSet | None = None,
         prior: BodyPrior | None = None,
         silhouette: SilhouetteModel | None = None,
+        silhouette_share: float = SILHOUETTE_SHARE,
     ):
         """`corrector`: learned correction (MeasurementCorrector.load()); None = pure geometry.
         `detector`: loose-clothing detector (ClothingDetector.load()); None = assume fitted clothing.
@@ -220,6 +221,7 @@ class BodyAnalysisPipeline:
         self.references = references
         self.prior = prior
         self.silhouette = silhouette
+        self.silhouette_share = silhouette_share
 
     def analyze_images(
         self,
@@ -256,7 +258,7 @@ class BodyAnalysisPipeline:
                 # BodyM measures some places differently: scale to the app's definitions as the prior does.
                 factors = {t: m[True].definition_factor for t, m in self.prior.models.items()}
                 real = {t: v * factors.get(t, 1.0) for t, v in self.silhouette.predict(shape, input_).items()}
-                blend_silhouette(raw.values, real, clothing.affected())
+                blend_silhouette(raw.values, real, clothing.affected(), self.silhouette_share)
                 version += f"+{self.silhouette.version}"
         estimated: set[MeasurementType] = set()
         if self.prior is not None:
