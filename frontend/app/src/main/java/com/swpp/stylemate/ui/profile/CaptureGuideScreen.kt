@@ -8,6 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,26 +100,56 @@ fun CaptureGuideScreen(onStart: () -> Unit, onSkip: () -> Unit, returnToInput: B
 
 @Composable
 fun PrivacyNote() {
-    Row(
+    // Body photos can show underwear, so where they are chosen the deletion is the loudest thing on the
+    // screen: an ink card, and what happens to the photo as three steps (issue #131). The server analyses
+    // them in memory and drops them (backend body_analysis/pipeline.py); the app drops its copies too.
+    val ink = MaterialTheme.colorScheme.onSurface
+    val paper = MaterialTheme.colorScheme.surface
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(14.dp),
-        verticalAlignment = Alignment.Top,
+            .background(ink)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            Icons.Filled.Lock,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.size(10.dp))
-        Text(
-            "사진은 치수 분석에만 사용되고 분석이 끝나면 바로 삭제돼요. 저장되는 건 치수 숫자뿐이에요.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(paper), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Lock, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
+            }
+            Spacer(Modifier.size(12.dp))
+            Column {
+                Text("사진은 분석 즉시 삭제돼요", style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold, color = paper)
+                Text("어디에도 저장하지 않고, 남는 건 치수 숫자뿐이에요.", style = MaterialTheme.typography.bodySmall,
+                    color = paper.copy(alpha = .75f))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            listOf("전송", "치수 분석", "즉시 삭제").forEachIndexed { index, step ->
+                if (index > 0) Box(Modifier.weight(1f).height(1.dp).background(paper.copy(alpha = .35f)))
+                val last = index == 2
+                Box(Modifier.clip(CircleShape)
+                    .background(if (last) paper else paper.copy(alpha = .12f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(step, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (last) FontWeight.Bold else FontWeight.Normal,
+                        color = if (last) ink else paper)
+                }
+            }
+        }
+    }
+}
+
+/** One quiet line, for the screens after the photos are gone. */
+@Composable
+fun PhotosDeletedLine(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(14.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
