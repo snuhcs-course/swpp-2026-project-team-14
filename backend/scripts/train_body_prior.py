@@ -30,9 +30,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from body_analysis.prior import DEFAULT_PRIOR_PATH, prior_features  # noqa: E402
+from body_analysis.prior import DEFAULT_PRIOR_PATH, BodyPrior, _Model, prior_features  # noqa: E402
+from body_analysis.types import AnalysisInput, Gender, MeasurementType  # noqa: E402
 
-VERSION = "body-prior-1.1"
+
+def _model(m: dict, key: str) -> _Model:
+    return _Model(np.array(m[key]["coef"], float), float(m[key]["sd_cm"]), m["kind"], tuple(m["bmi_range"]),
+                  tuple(m["ratio_range"]))
+
+VERSION = "body-prior-1.2"
 # our type → BodyM column (real people)
 BODYM = {"chest": "chest", "waist": "waist", "hip": "hip", "thigh": "thigh", "calf": "calf",
          "bicep": "bicep", "wrist": "wrist"}
@@ -64,12 +70,12 @@ def design(rows: list[dict], with_weight: bool, kind: str, bmi_range: tuple[floa
                                     1.0 if r["gender"] == "female" else 0.0, kind, bmi_range) for r in rows])
 
 
-def fit(train: list[dict], test: list[dict], column: str, kind: str) -> tuple[dict, dict]:
+def fit(train: list[dict], test: list[dict], column: str, kind: str, low_percentile: float = 1.0) -> tuple[dict, dict]:
     """kind "full" for circumferences (curved in BMI), "linear" for lengths and the neck. The BMI range is
     the 1st-99th percentile of the training people; the output is held within 0.5-99.5 % of their
     measurement / height, widened by 10 % (issue #129: no extrapolation to a 21 cm torso)."""
     bmis = [bmi(r) for r in train]
-    bmi_range = (round(float(np.percentile(bmis, 1)), 2), round(float(np.percentile(bmis, 99)), 2))
+    bmi_range = (round(float(np.percentile(bmis, low_percentile)), 2), round(float(np.percentile(bmis, 99)), 2))
     ratios = [float(r[column]) / float(r["height_cm"]) for r in train]
     low, high = np.percentile(ratios, [0.5, 99.5])
     out = {"kind": kind, "bmi_range": list(bmi_range), "ratio_range": [round(float(low) * 0.9, 4), round(float(high) * 1.1, 4)]}
@@ -104,15 +110,33 @@ def main() -> int:
 
     measurements, held_out = {}, {}
     for ours, column in BODYM.items():
-        measurements[ours], held_out[ours] = fit(real_train, real_test, column, "full")
+        # Down to the 0.25th percentile (BMI ~16.6): very thin people get their own estimate, not that
+        # of a BMI 18 person.
+        measurements[ours], held_out[ours] = fit(real_train, real_test, column, "full", low_percentile=0.25)
         measurements[ours]["source"] = "bodym"
+        # Scale to the app's definitions: median of (synthetic truth / BodyM estimate) on the synthetic
+        # training bodies in underwear. Checked on the held-out synthetic bodies below.
+        model = BodyPrior({MeasurementType(ours): {True: _model(measurements[ours], "with_weight"),
+                                                    False: _model(measurements[ours], "without_weight")}}, VERSION)
+        def predicted(r: dict) -> float:
+            return model.estimate(AnalysisInput(float(r["height_cm"]), float(r["weight_kg"]),
+                                                Gender(r["gender"])))[MeasurementType(ours)].value_cm
+        factor = float(np.median([float(r[f"truth_{ours}"]) / predicted(r) for r in syn_train]))
+        measurements[ours]["definition_factor"] = round(factor, 4)
+        before = np.mean([abs(predicted(r) - float(r[f"truth_{ours}"])) for r in syn_test])
+        after = np.mean([abs(factor * predicted(r) - float(r[f"truth_{ours}"])) for r in syn_test])
+        held_out[ours]["app_definition"] = {"factor": round(factor, 4), "synthetic_mae_before": round(float(before), 2),
+                                            "synthetic_mae_after": round(float(after), 2)}
     for ours in SYNTHETIC:
         kind = "height" if ours in ("torso_length", "sleeve_length", "inseam", "outseam") else "linear"
         measurements[ours], held_out[ours] = fit(syn_train, syn_test, f"truth_{ours}", kind)
         measurements[ours]["source"] = "synthetic"
     for ours, r in held_out.items():
         print(f"{ours:15} {measurements[ours]['source']:9} MAE {r['with_weight']['mae_cm']:5.2f} cm "
-              f"(p90 {r['with_weight']['p90_cm']:5.2f}); without weight {r['without_weight']['mae_cm']:5.2f} cm")
+              f"(p90 {r['with_weight']['p90_cm']:5.2f}); without weight {r['without_weight']['mae_cm']:5.2f} cm"
+              + (f"; app definitions x{r['app_definition']['factor']}: synthetic MAE "
+                 f"{r['app_definition']['synthetic_mae_before']} -> {r['app_definition']['synthetic_mae_after']} cm"
+                 if 'app_definition' in r else ""))
     if args.export:
         DEFAULT_PRIOR_PATH.write_text(json.dumps({
             "version": VERSION,

@@ -140,3 +140,13 @@ def test_lengths_barely_follow_weight(prior):
     heavy = prior.estimate(AnalysisInput(165, 110, Gender.FEMALE))
     for type_ in (M.TORSO_LENGTH, M.INSEAM, M.SLEEVE_LENGTH, M.OUTSEAM):
         assert abs(heavy[type_].value_cm - light[type_].value_cm) < 0.1 * light[type_].value_cm
+
+
+def test_under_a_loose_top_a_photo_value_below_the_estimate_is_kept():
+    """The garment's outline is an upper bound on the body: a thin person in a slightly loose top keeps
+    the photo's smaller value; lengths, which a garment can shift either way, take the estimate."""
+    estimates = {M.CHEST: Estimate(86, 4), M.WAIST: Estimate(68, 3), M.TORSO_LENGTH: Estimate(33, 1.5)}
+    values = {M.CHEST: 78.0, M.WAIST: 74.0, M.TORSO_LENGTH: 30.0}
+    estimated = apply_size_estimate(values, estimates, {M.CHEST, M.WAIST, M.TORSO_LENGTH})
+    assert values == {M.CHEST: 78.0, M.WAIST: 68, M.TORSO_LENGTH: 33}
+    assert estimated == {M.CHEST, M.WAIST, M.TORSO_LENGTH}

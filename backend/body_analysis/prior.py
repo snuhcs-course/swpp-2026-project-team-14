@@ -60,9 +60,14 @@ class _Model:
     bmi_range: tuple[float, float] = (0.0, 1e9)
     # The estimate as a share of height never leaves what the training people span (with a margin).
     ratio_range: tuple[float, float] = (0.0, 1e9)
+    # BodyM measures some places differently from the app (its waist sits lower, its thigh and calf
+    # higher), so BodyM estimates are scaled to the app's definitions (issue #129: the waist was 5 cm
+    # too large and thin bodies got it worst).
+    definition_factor: float = 1.0
 
     def predict(self, height_cm: float, weight_kg: float | None, female: float) -> float:
-        value = float(prior_features(height_cm, weight_kg, female, self.kind, self.bmi_range) @ self.coef)
+        value = self.definition_factor * float(
+            prior_features(height_cm, weight_kg, female, self.kind, self.bmi_range) @ self.coef)
         low, high = self.ratio_range
         return float(np.clip(value, low * height_cm, high * height_cm))
 
@@ -79,7 +84,8 @@ class BodyPrior:
         data = json.loads(path.read_text(encoding="utf-8"))
         def model(m: dict, fit: dict) -> _Model:
             return _Model(np.array(fit["coef"], float), float(fit["sd_cm"]), m.get("kind", "full"),
-                          tuple(m.get("bmi_range", (0.0, 1e9))), tuple(m.get("ratio_range", (0.0, 1e9))))
+                          tuple(m.get("bmi_range", (0.0, 1e9))), tuple(m.get("ratio_range", (0.0, 1e9))),
+                          float(m.get("definition_factor", 1.0)))
         models = {MeasurementType(key): {True: model(m, m["with_weight"]), False: model(m, m["without_weight"])}
                   for key, m in data["measurements"].items()}
         return cls(models, data["version"])

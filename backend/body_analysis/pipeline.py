@@ -17,6 +17,7 @@ from .types import (
     AnalysisInput,
     AnalysisResult,
     ClothingAssessment,
+    Group,
     Confidence,
     Gender,
     Measurement,
@@ -130,7 +131,10 @@ def apply_size_estimate(
             implausible = abs(value - estimate.value_cm) > ABSURD_SHARE * estimate.value_cm
         # Includes a measurement the photo could not give (the bicep under a loose sleeve).
         if type_ in distorted or implausible:
-            values[type_] = estimate.value_cm
+            # A garment only ever makes a circumference larger, so the outline is an upper bound: a thin
+            # person in a slightly loose top keeps a photo value below the estimate for their size.
+            upper_bound = type_ in distorted and not implausible and type_.group is Group.CIRCUMFERENCE
+            values[type_] = min(value, estimate.value_cm) if upper_bound and value is not None else estimate.value_cm
             estimated.add(type_)
     if MeasurementType.CHEST in estimated:
         chest = values[MeasurementType.CHEST]

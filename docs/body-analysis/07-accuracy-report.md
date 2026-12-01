@@ -12,7 +12,7 @@ shows as "정확도 %" for benchmark photos. Truth comes from the 3D mesh of eac
 |---|---|---|---|---|
 | underwear | **98.7 %** | 94.5 % | 0.54 | 112 |
 | tight | **98.8 %** | 95.1 % | 0.53 | 112 |
-| loose | **96.2 %** | 79.2 % | 2.07 | 105 |
+| loose | **97.4 %** | 87.4 % | 1.39 | 105 |
 
 - **underwear** = the marked demo photos in `private/benchmark_photos/` after a JPEG round trip, i.e.
   exactly what the app shows. **tight / loose** = the same bodies rendered with simulated clothing.
@@ -56,13 +56,13 @@ Mean accuracy % (mean abs. error in cm) over the 8 bodies.
 | Inseam (안쪽 다리길이) | 99.5 (0.4) | 99.6 (0.3) | 99.7 (0.2) |
 | Outseam (바깥 다리길이) | 99.6 (0.5) | 99.5 (0.5) | 97.4 (2.6) |
 | Neck (목둘레) | 97.3 (1.0) | 98.2 (0.6) | 97.2 (1.0) |
-| Chest (가슴둘레) | 99.4 (0.6) | 99.1 (0.8) | 97.7 (2.2) |
-| Waist (허리둘레) | 99.0 (0.7) | 98.7 (1.0) | 93.1 (4.9) |
-| Hip (엉덩이둘레) | 99.3 (0.7) | 99.5 (0.5) | 96.0 (3.8) |
-| Bicep (팔뚝둘레) | 97.8 (0.6) | 97.6 (0.7) | 96.1 (1.1) |
+| Chest (가슴둘레) | 99.4 (0.6) | 99.1 (0.8) | 97.6 (2.1) |
+| Waist (허리둘레) | 99.0 (0.7) | 98.7 (1.0) | 97.1 (2.2) |
+| Hip (엉덩이둘레) | 99.3 (0.7) | 99.5 (0.5) | 97.4 (2.5) |
+| Bicep (팔뚝둘레) | 97.8 (0.6) | 97.6 (0.7) | 96.5 (1.0) |
 | Wrist (손목둘레) | 97.7 (0.3) | 98.6 (0.2) | 90.2 (1.6) |
-| Thigh (허벅지둘레) | 98.9 (0.6) | 98.8 (0.6) | 91.8 (4.4) |
-| Calf (종아리둘레) | 98.3 (0.7) | 98.8 (0.5) | 90.6 (3.6) |
+| Thigh (허벅지둘레) | 98.9 (0.6) | 98.8 (0.6) | 97.3 (1.4) |
+| Calf (종아리둘레) | 98.3 (0.7) | 98.8 (0.5) | 95.4 (1.7) |
 
 ## 4. Clothing detected per run
 
@@ -88,4 +88,4 @@ Mean accuracy % (mean abs. error in cm) over the 8 bodies.
   accuracy shown in the app accordingly.
 - Underbust and armhole are not listed: there is no reliable mesh definition for them yet.
 
-Run time: 42 s.
+Run time: 18 s.
