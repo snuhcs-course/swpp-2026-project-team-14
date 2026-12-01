@@ -198,7 +198,8 @@ class HomeScreenTest {
     @Test fun failedRefreshKeepsTheOutfitAndOffersRetry() {
         val events = mutableListOf<String>()
         show(HomeState(outfits = listOf(outfit), error = "연결을 확인하고 다시 시도해 주세요."), events)
-        compose.onNodeWithText("연결을 확인하고 다시 시도해 주세요.").assertIsDisplayed()
+        // A connection failure above outfits that are still shown is a slim banner (#133).
+        compose.onNodeWithText("서버에 연결하지 못했어요").assertIsDisplayed()
         compose.onNodeWithText("사진:베이지 니트").assertIsDisplayed()
         compose.onNodeWithText("다시 시도").performClick()
         compose.runOnIdle { assertEquals(listOf("refresh"), events) }

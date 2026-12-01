@@ -98,9 +98,11 @@ class WardrobeRedesignTest {
             WardrobeScreen(emptyList(), "네트워크 연결을 확인해 주세요.", false, {}, onRetry = { retried++ })
         } }
         compose.onNodeWithText("아직 등록된 옷이 없습니다").assertDoesNotExist()
+        // A connection failure is one clear state, not a rail of hangers that failed to load (#133).
+        compose.onNodeWithText("서버와 잠시 연결이 끊겼어요").assertIsDisplayed()
         compose.onNodeWithText("네트워크 연결을 확인해 주세요.").assertIsDisplayed()
         capture("03-error")
-        compose.onNodeWithText("다시 불러오기").performClick()
+        compose.onNodeWithText("다시 시도").performClick()
         compose.runOnIdle { assertEquals(1, retried) }
     }
 

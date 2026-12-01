@@ -111,6 +111,10 @@ internal fun WardrobeCollection(
         }
         return
     }
+    val online by com.swpp.stylemate.ui.components.rememberOnline()
+    // Offline or server down: one clear state instead of a rail of hangers that each failed to load (#133).
+    val unreachable = onRetry != null && com.swpp.stylemate.ui.components.isConnectionProblem(message, online)
+    onRetry?.let { com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = message != null, onRetry = it) }
     Scaffold(contentWindowInsets = WindowInsets(0), containerColor = WardrobeStyle.Canvas,
         bottomBar = { WardrobeRegistrationBar(cameraBusy, onRegister, onAnalyze, !loading && deletingId == null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 20.dp)) {
@@ -148,10 +152,14 @@ internal fun WardrobeCollection(
                 }
             }
             if (loading && total > 0) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp), color = WardrobeStyle.Ink) }
-            if (message != null && (total > 0 || onRetry == null)) item {
+            if (message != null && !unreachable && (total > 0 || onRetry == null)) item {
                 Box(Modifier.padding(horizontal = 20.dp)) { WardrobeInlineError(message, loading, onRetry) }
             }
-            item(key = "closet") {
+            if (unreachable) item(key = "unreachable") {
+                com.swpp.stylemate.ui.components.ConnectionErrorState(online, checkNotNull(onRetry), retrying = loading,
+                    message = message)
+            }
+            if (!unreachable) item(key = "closet") {
                 Column(Modifier.fillMaxWidth()) {
                     WardrobeCarousel(filtered, selectedId, { selectedId = it }, onItemClick,
                         enabled = deletingId == null, modifier = Modifier.fillMaxWidth().height(300.dp))
@@ -188,7 +196,7 @@ internal fun WardrobeCollection(
                     }
                 }
             }
-            item(key = "overview") {
+            if (!unreachable) item(key = "overview") {
                 Column(Modifier.padding(top = 24.dp)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("내 옷장 한눈에 보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,

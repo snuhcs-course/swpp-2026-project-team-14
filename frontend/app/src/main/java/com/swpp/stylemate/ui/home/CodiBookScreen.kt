@@ -60,6 +60,8 @@ fun CodiBookScreen(
     fittingStatuses: Map<String, CodiBookFittingStatus> = emptyMap(),
     onClearRemoveError: () -> Unit = {},
 ) {
+    val online by com.swpp.stylemate.ui.components.rememberOnline()
+    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null) { onRetry() }
     var view by rememberSaveable { mutableStateOf(CodiBookView.SLIDES) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var lastIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -117,8 +119,12 @@ fun CodiBookScreen(
             }
             if (state.loading && ids.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (state.error != null && ids.isNotEmpty()) {
-                Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = onRetry, enabled = enabled) { Text("다시 불러오기") }
+                if (com.swpp.stylemate.ui.components.isConnectionProblem(state.error, online)) {
+                    com.swpp.stylemate.ui.components.ConnectionBanner(online, onRetry, enabled = enabled)
+                } else {
+                    Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = onRetry, enabled = enabled) { Text("다시 불러오기") }
+                }
             }
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -127,6 +133,8 @@ fun CodiBookScreen(
                     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     when {
                         state.loading -> { CircularProgressIndicator(); Spacer(Modifier.height(16.dp)); Text("코디를 불러오고 있어요") }
+                        state.error != null && com.swpp.stylemate.ui.components.isConnectionProblem(state.error, online) ->
+                            com.swpp.stylemate.ui.components.ConnectionErrorState(online, onRetry, message = state.error)
                         state.error != null -> {
                             Text(state.error, color = MaterialTheme.colorScheme.error)
                             TextButton(onClick = onRetry) { Text("다시 불러오기") }

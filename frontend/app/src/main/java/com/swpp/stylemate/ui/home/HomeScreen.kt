@@ -78,6 +78,8 @@ fun HomeScreen(
     photo: (@Composable (OutfitGarment, Modifier) -> Unit)? = null,
     onUnpin: () -> Unit = {},
 ) {
+    val online by com.swpp.stylemate.ui.components.rememberOnline()
+    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null) { onRefresh() }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.message) {
         state.message?.let { snackbar.showSnackbar(it, duration = if (it.length > 25) SnackbarDuration.Long else SnackbarDuration.Short); onMessageShown() }
@@ -104,11 +106,17 @@ fun HomeScreen(
                     outfit == null && state.loading -> Box(Modifier.fillMaxWidth().height(boardHeight), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
+                    outfit == null && com.swpp.stylemate.ui.components.isConnectionProblem(state.error ?: OutfitRepository.SERVER_ERROR, online) ->
+                        com.swpp.stylemate.ui.components.ConnectionErrorState(online, onRefresh, retrying = state.loading,
+                            message = state.error)
                     outfit == null -> EmptyState("코디를 불러오지 못했어요", state.error ?: OutfitRepository.SERVER_ERROR,
                         "다시 시도", onRefresh)
                     else -> {
                         state.error?.let { error ->
-                            Column(Modifier.padding(horizontal = 20.dp)) {
+                            if (com.swpp.stylemate.ui.components.isConnectionProblem(error, online)) {
+                                com.swpp.stylemate.ui.components.ConnectionBanner(online, onRefresh,
+                                    Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp), enabled = ready)
+                            } else Column(Modifier.padding(horizontal = 20.dp)) {
                                 Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                                 TextButton(onClick = onRefresh, enabled = ready) { Text("다시 시도") }
                             }
