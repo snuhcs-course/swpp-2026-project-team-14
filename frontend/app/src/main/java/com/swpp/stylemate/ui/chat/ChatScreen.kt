@@ -206,6 +206,10 @@ fun ChatScreen(
                                     })
                                     if (result.changes.isNotEmpty()) ChangeReasons(result.changes)
                                     turn.savedOutfit?.let { target -> SaveConfirmation(target, state, onSave, photo) }
+                                    // Most people will not think to type "저장해줘", so each new outfit offers it.
+                                    if (turn.savedOutfit == null && result.status == "updated") {
+                                        result.outfit?.let { edited -> SaveOutfitAction(edited, state, onSave) }
+                                    }
                                     if (result.status == "unlock" && state.turns.lastOrNull()?.id == turn.id) {
                                         OutlinedButton(onClick = { onUnlock(turn.id) },
                                             enabled = !state.busy && outfit.key == turn.request.current.key,
@@ -253,6 +257,40 @@ private fun ChangeReasons(changes: List<com.swpp.stylemate.data.chat.ChatChange>
                     fontWeight = FontWeight.SemiBold)
                 Text(change.reason, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/**
+ * Under each outfit the chat made: one tap saves it to the 코디북; once saved it says so and can be taken
+ * back. Follows the same saved state as the star in the top bar and the "저장해줘" card.
+ */
+@Composable
+private fun SaveOutfitAction(outfit: Outfit, state: ChatState, onSave: (Outfit) -> Unit) {
+    val saved = outfit.key in state.savedKeys
+    val saving = outfit.key in state.savingKeys
+    Row(Modifier.fillMaxWidth().testTag("chat-save-result"), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (saved) {
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface) {
+                Row(Modifier.heightIn(min = 40.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp))
+                    Text("코디북에 저장됨", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            TextButton(onClick = { onSave(outfit) }, enabled = !saving && !state.busy,
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("되돌리기") }
+        } else {
+            OutlinedButton(onClick = { onSave(outfit) }, enabled = !saving && !state.busy,
+                shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = 40.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp)) {
+                if (saving) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                else Icon(painterResource(R.drawable.ic_star_outline), null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (saving) "저장하는 중" else "이 코디 코디북에 저장", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
