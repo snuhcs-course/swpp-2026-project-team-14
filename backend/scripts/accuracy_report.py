@@ -34,6 +34,7 @@ from body_analysis.pose import MediaPipePoseEstimator  # noqa: E402
 from body_analysis.reference import ReferenceSet  # noqa: E402
 from body_analysis.regressor import MeasurementCorrector  # noqa: E402
 from body_analysis.prior import BodyPrior  # noqa: E402
+from body_analysis.silhouette_model import SilhouetteModel  # noqa: E402
 from body_analysis.types import AnalysisError, AnalysisInput, MeasurementType as M  # noqa: E402
 from synthetic_benchmark import BODIES, CONDITIONS, EVALUATED, dress, ground_truth, make_bodies, render  # noqa: E402
 
@@ -68,6 +69,8 @@ def main() -> int:
     parser.add_argument("--weight", action="store_true",
                         help="enter each body's weight (mesh volume × body density), as the app now requires")
     parser.add_argument("--no-prior", action="store_true", help="leave out the height/weight size estimate")
+    parser.add_argument("--silhouette", action="store_true",
+                        help="blend in the real-people silhouette model (evaluation only; not deployed)")
     args = parser.parse_args()
     started = time.time()
 
@@ -75,6 +78,7 @@ def main() -> int:
     pipeline = BodyAnalysisPipeline(
         MediaPipePoseEstimator(), MeasurementCorrector.load(), ClothingDetector.load(), references,
         None if args.no_prior else BodyPrior.load(),
+        SilhouetteModel.load() if args.silhouette else None,
     )
     print("loading Anny and generating bodies…", flush=True)
     bodies = make_bodies(BODIES)

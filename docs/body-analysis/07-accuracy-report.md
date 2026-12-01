@@ -88,4 +88,4 @@ Mean accuracy % (mean abs. error in cm) over the 8 bodies.
   accuracy shown in the app accordingly.
 - Underbust and armhole are not listed: there is no reliable mesh definition for them yet.
 
-Run time: 18 s.
+Run time: 17 s.
