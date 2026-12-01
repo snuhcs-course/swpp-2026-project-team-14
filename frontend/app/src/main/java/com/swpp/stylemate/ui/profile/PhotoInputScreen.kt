@@ -99,7 +99,9 @@ fun PhotoInputScreen(
     onBack: () -> Unit,
     onPhoto: (PhotoSlot, Bitmap?) -> Unit,
     onPhotoError: (String) -> Unit,
-    onEditBasics: () -> Unit,
+    onHeight: (String) -> Unit,
+    onWeight: (String) -> Unit,
+    onGender: (Gender) -> Unit,
     onAnalyze: () -> Unit,
     topBar: (@Composable () -> Unit)? = null,
 ) {
@@ -126,7 +128,6 @@ fun PhotoInputScreen(
                 .padding(horizontal = 20.dp),
         ) {
             state.errorMessage?.let { WarningBanner(it) }
-            BasicsSummary(state, onEditBasics)
             Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -159,6 +160,27 @@ fun PhotoInputScreen(
             Spacer(Modifier.height(12.dp))
             ClothingTip()
 
+            SectionTitle("기본 정보", "키로 치수를 계산해요")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberField(
+                    value = state.heightText,
+                    onValueChange = onHeight,
+                    label = "키 (cm) *",
+                    isError = state.heightError,
+                    supporting = if (state.heightError) "100~220 사이로 입력" else null,
+                    modifier = Modifier.weight(1f),
+                )
+                NumberField(
+                    value = state.weightText,
+                    onValueChange = onWeight,
+                    label = "몸무게 (kg)",
+                    isError = state.weightError,
+                    supporting = if (state.weightError) "30~200 사이로 입력" else "선택",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            GenderSelector(selected = state.gender, onSelect = onGender)
             Spacer(Modifier.height(20.dp))
             Spacer(Modifier.height(24.dp))
         }
@@ -278,29 +300,51 @@ private fun ClothingTip() {
     }
 }
 
-/** What was entered on the basics step, with a way back to change it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BasicsSummary(state: SetupState, onEdit: () -> Unit) {
-    val summary = listOfNotNull(
-        state.gender.takeIf { it != Gender.UNSPECIFIED }?.label,
-        state.heightCm?.let { "$it cm" },
-        state.weightKg?.let { "$it kg" },
-    ).joinToString(" · ")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("기본 정보", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(summary.ifEmpty { "입력 필요" }, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+private fun GenderSelector(selected: Gender, onSelect: (Gender) -> Unit) {
+    Text("성별 (치수 기준표 선택용)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(6.dp))
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Gender.entries.forEachIndexed { index, gender ->
+            SegmentedButton(
+                selected = gender == selected,
+                onClick = { onSelect(gender) },
+                shape = SegmentedButtonDefaults.itemShape(index, Gender.entries.size),
+            ) {
+                Text(gender.label)
+            }
         }
-        TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) { Text("수정") }
     }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean,
+    supporting: String?,
+    modifier: Modifier = Modifier,
+) {
+    val bringIntoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, keyboardHeight, supporting) {
+        if (focused) bringIntoView.bringIntoView()
+    }
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        isError = isError,
+        singleLine = true,
+        supportingText = supporting?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.bringIntoViewRequester(bringIntoView).onFocusChanged { focused = it.isFocused },
+    )
 }
 
 private const val PHOTO_LOAD_ERROR = "사진을 불러오지 못했어요. 다른 사진을 선택하거나 다시 찍어주세요."
@@ -351,8 +395,9 @@ private fun decodeUpright(context: Context, uri: Uri, maxSide: Int): Bitmap? {
 private fun PhotoInputPreview() {
     StyleMateTheme {
         PhotoInputScreen(
-            state = SetupState(heightText = "172", weightText = "65", gender = Gender.MALE),
-            onBack = {}, onPhoto = { _, _ -> }, onPhotoError = {}, onEditBasics = {}, onAnalyze = {},
+            state = SetupState(heightText = "172"),
+            onBack = {}, onPhoto = { _, _ -> }, onPhotoError = {}, onHeight = {}, onWeight = {},
+            onGender = {}, onAnalyze = {},
         )
     }
 }

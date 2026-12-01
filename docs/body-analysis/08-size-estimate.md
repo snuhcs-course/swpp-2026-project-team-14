@@ -37,6 +37,12 @@ When the chest is estimated, the underbust and armhole measured on the same garm
 
 Every estimated value is shown with low confidence, and the result carries the warning `estimated_from_size`. In the app it reads: 「사진으로 재기 어려운 치수는 키·몸무게·성별로 추정했어요.」
 
+**Staying inside the data (fixed after review, version body-prior-1.1).** Version 1.0 extrapolated: the lengths used a BMI² term fitted on BMI 16-30, so a 160 cm / 80 kg woman got a 21 cm torso, and heavier inputs went negative. The absurd-value check then replaced a correct photo torso with that estimate. Now:
+- BMI is held inside the 1st-99th percentile of the people each model was fitted on.
+- Torso, sleeve, inseam and outseam depend on height and gender only. Shoulder, rise and neck use BMI linearly.
+- Every estimate stays within the 0.5-99.5 % range of measurement / height of the training people, widened by 10 %.
+- `tests/test_prior.py` checks heights 100-220 cm and weights 30-200 kg.
+
 ## 3. Results
 
 **The estimate alone, on people it was not fitted on.** Mean absolute error in cm:
@@ -61,7 +67,7 @@ Without the weight, circumferences are about three times less accurate. This is 
 |---|---|---|
 | underwear | 98.7 % (0.54 cm) | 98.7 % (0.54 cm) |
 | tight | 98.8 % (0.53 cm) | 98.8 % (0.53 cm) |
-| loose | 81.5 % (9.84 cm), lowest 21.2 % | **96.2 % (2.06 cm)**, lowest 79.2 % |
+| loose | 81.5 % (9.84 cm), lowest 21.2 % | **96.2 % (2.07 cm)**, lowest 79.2 % |
 
 **Held-out synthetic bodies** (`samples.csv`, 39 per condition):
 - In loose clothing the chest error drops from 19.5 to 2.9 cm, the waist from 24.8 to 5.4 cm and the inseam from 8.7 to 0.6 cm.

@@ -113,8 +113,7 @@ class UxPhaseOneTest {
 
     @Test fun photoBoxSupportsCancelledGalleryCameraGuideAndIndependentDelete() {
         val image = Bitmap.createBitmap(24, 32, Bitmap.Config.ARGB_8888)
-        var state by mutableStateOf(SetupState(frontPhoto = image, sidePhoto = image, heightText = "172", weightText = "65",
-            gender = com.swpp.stylemate.data.Gender.MALE))
+        var state by mutableStateOf(SetupState(frontPhoto = image, sidePhoto = image, heightText = "172", weightText = "65"))
         var launches = 0
         val registry = object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I,
@@ -138,7 +137,8 @@ class UxPhaseOneTest {
             } }
             CompositionLocalProvider(LocalContext provides cameraAllowed, LocalActivityResultRegistryOwner provides owner) {
                 PhotoInputScreen(state, {}, { slot, value -> state = if (slot == PhotoSlot.FRONT) state.copy(frontPhoto = value) else state.copy(sidePhoto = value) },
-                    { state = state.copy(errorMessage = it) }, {}, {})
+                    { state = state.copy(errorMessage = it) }, { state = state.copy(heightText = it) },
+                    { state = state.copy(weightText = it) }, { state = state.copy(gender = it) }, {})
             }
         } }
         compose.onNodeWithText("카메라").assertDoesNotExist()
@@ -152,7 +152,8 @@ class UxPhaseOneTest {
         compose.onNodeWithText("촬영 예시").performScrollTo().performClick()
         compose.onNodeWithText("체형 촬영 가이드").assertIsDisplayed()
         compose.onNodeWithText("사진 입력으로 돌아가기").performClick()
-        compose.onNodeWithText("남성 · 172 cm · 65 kg").assertIsDisplayed()
+        compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("172")
+        compose.onNodeWithText("몸무게 (kg)").assertTextContains("65")
         compose.onNodeWithContentDescription("정면 사진 지우기").performScrollTo().performClick()
         compose.onNodeWithText("정면 사진 선택").assertDoesNotExist()
         compose.runOnIdle { assertNull(state.frontPhoto); assertSame(image, state.sidePhoto); assertEquals(2, launches) }
@@ -193,15 +194,15 @@ class UxPhaseOneTest {
         compose.setContent { StyleMateTheme {
             val height = WindowInsets.ime.getBottom(LocalDensity.current)
             SideEffect { keyboardHeight = height }
-            BodyBasicsScreen(SetupState(heightText = "90"), {}, {}, {}, {})
+            PhotoInputScreen(SetupState(heightText = "90"), {}, { _, _ -> }, {}, {}, {}, {}, {})
         } }
-        compose.onNodeWithText("키").performScrollTo().performClick()
+        compose.onNodeWithText("키 (cm) *").performScrollTo().performClick()
         compose.waitUntil(5_000) { keyboardHeight > 0 }
-        compose.onNodeWithText("키").assertIsDisplayed()
-        compose.onNodeWithText("100~220 사이로 입력해 주세요").assertIsDisplayed()
-        compose.onNodeWithText("다음").assertIsDisplayed().assertIsNotEnabled()
-        val error = compose.onNodeWithText("100~220 사이로 입력해 주세요").fetchSemanticsNode().boundsInRoot
-        val action = compose.onNodeWithText("다음").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithText("키 (cm) *").assertIsDisplayed()
+        compose.onNodeWithText("100~220 사이로 입력").assertIsDisplayed()
+        compose.onNodeWithText("분석하기").assertIsDisplayed()
+        val error = compose.onNodeWithText("100~220 사이로 입력").fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithText("분석하기").fetchSemanticsNode().boundsInRoot
         assertTrue("Focused error must stay above the analysis action", error.bottom <= action.top)
     }
 }

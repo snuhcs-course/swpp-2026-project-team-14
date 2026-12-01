@@ -82,7 +82,6 @@ import com.swpp.stylemate.ui.profile.CalendarConnectionCard
 import com.swpp.stylemate.ui.profile.PhotoInputScreen
 import com.swpp.stylemate.ui.profile.ReviewScreen
 import com.swpp.stylemate.ui.profile.SetupStep
-import com.swpp.stylemate.ui.profile.BodyBasicsScreen
 import com.swpp.stylemate.ui.profile.OnboardingRoute
 import com.swpp.stylemate.ui.wardrobe.WardrobeRoute
 
@@ -184,19 +183,8 @@ private fun AppContent(viewModel: BodyProfileViewModel, authModel: AuthViewModel
 private fun ProfileSetupFlow(viewModel: BodyProfileViewModel, canCancel: Boolean) {
     val state by viewModel.setup.collectAsStateWithLifecycle()
     when (state.step) {
-        SetupStep.BASICS -> {
-            BackHandler(enabled = canCancel) { viewModel.cancelSetup() }
-            BodyBasicsScreen(
-                state = state,
-                onHeight = viewModel::setHeight,
-                onWeight = viewModel::setWeight,
-                onGender = viewModel::setGender,
-                onNext = { viewModel.confirmBasics(SetupStep.GUIDE) },
-                onBack = if (canCancel) viewModel::cancelSetup else null,
-            )
-        }
         SetupStep.GUIDE -> {
-            BackHandler { viewModel.backToBasics() }
+            BackHandler(enabled = canCancel) { viewModel.cancelSetup() }
             CaptureGuideScreen(
                 onStart = viewModel::startCapture,
                 onSkip = if (canCancel) viewModel::cancelSetup else viewModel::skipSetup,
@@ -209,7 +197,9 @@ private fun ProfileSetupFlow(viewModel: BodyProfileViewModel, canCancel: Boolean
                 onBack = viewModel::backToGuide,
                 onPhoto = viewModel::setPhoto,
                 onPhotoError = viewModel::showError,
-                onEditBasics = viewModel::backToBasics,
+                onHeight = viewModel::setHeight,
+                onWeight = viewModel::setWeight,
+                onGender = viewModel::setGender,
                 onAnalyze = viewModel::analyze,
             )
         }
