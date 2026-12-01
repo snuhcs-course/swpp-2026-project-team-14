@@ -183,7 +183,7 @@ class GlobalThemeTest {
                 "signup" -> RegistrationScreen(AuthUiState(), { page = "login" }, { _, _, _ -> })
                 "editor" -> GarmentEditor("theme-garment", data.getJSONObject("attributes"), null, "",
                     data.getJSONObject("catalog"), false, true, null, {}, onBack = {})
-                "body" -> PhotoInputScreen(SetupState(), {}, { _, _ -> }, {}, {}, {})
+                "body" -> PhotoInputScreen(SetupState(), {}, { _, _ -> }, {}, {}, {}, {}, {})
                 "chat" -> ChatScreen(ChatState(source = outfit, current = outfit), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                 "fitting" -> PhotoFittingContent(false, null, null, {}, {}, {}, {})
             }

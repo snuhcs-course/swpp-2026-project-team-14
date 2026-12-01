@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from body_analysis.prior import DEFAULT_PRIOR_PATH, prior_features  # noqa: E402
 
-VERSION = "body-prior-1.0"
+VERSION = "body-prior-1.1"
 # our type → BodyM column (real people)
 BODYM = {"chest": "chest", "waist": "waist", "hip": "hip", "thigh": "thigh", "calf": "calf",
          "bicep": "bicep", "wrist": "wrist"}
@@ -55,18 +55,32 @@ def synthetic(path: Path) -> tuple[list[dict], list[dict]]:
     return [r for r in rows if r["body"] not in test], [r for r in rows if r["body"] in test]
 
 
-def design(rows: list[dict], with_weight: bool) -> np.ndarray:
+def bmi(r: dict) -> float:
+    return float(r["weight_kg"]) / (float(r["height_cm"]) / 100) ** 2
+
+
+def design(rows: list[dict], with_weight: bool, kind: str, bmi_range: tuple[float, float]) -> np.ndarray:
     return np.array([prior_features(float(r["height_cm"]), float(r["weight_kg"]) if with_weight else None,
-                                    1.0 if r["gender"] == "female" else 0.0) for r in rows])
+                                    1.0 if r["gender"] == "female" else 0.0, kind, bmi_range) for r in rows])
 
 
-def fit(train: list[dict], test: list[dict], column: str) -> tuple[dict, dict]:
-    out, report = {}, {}
+def fit(train: list[dict], test: list[dict], column: str, kind: str) -> tuple[dict, dict]:
+    """kind "full" for circumferences (curved in BMI), "linear" for lengths and the neck. The BMI range is
+    the 1st-99th percentile of the training people; the output is held within 0.5-99.5 % of their
+    measurement / height, widened by 10 % (issue #129: no extrapolation to a 21 cm torso)."""
+    bmis = [bmi(r) for r in train]
+    bmi_range = (round(float(np.percentile(bmis, 1)), 2), round(float(np.percentile(bmis, 99)), 2))
+    ratios = [float(r[column]) / float(r["height_cm"]) for r in train]
+    low, high = np.percentile(ratios, [0.5, 99.5])
+    out = {"kind": kind, "bmi_range": list(bmi_range), "ratio_range": [round(float(low) * 0.9, 4), round(float(high) * 1.1, 4)]}
+    report = {}
     y_train = np.array([float(r[column]) for r in train])
     y_test = np.array([float(r[column]) for r in test])
     for with_weight in (True, False):
-        coef = np.linalg.lstsq(design(train, with_weight), y_train, rcond=None)[0]
-        residual = design(test, with_weight) @ coef - y_test
+        coef = np.linalg.lstsq(design(train, with_weight, kind, bmi_range), y_train, rcond=None)[0]
+        predicted = design(test, with_weight, kind, bmi_range) @ coef
+        residual = np.clip(predicted, out["ratio_range"][0] * np.array([float(r["height_cm"]) for r in test]),
+                           out["ratio_range"][1] * np.array([float(r["height_cm"]) for r in test])) - y_test
         key = "with_weight" if with_weight else "without_weight"
         out[key] = {"coef": coef.round(6).tolist(), "sd_cm": round(float(residual.std()), 3)}
         report[key] = {"mae_cm": round(float(np.abs(residual).mean()), 2),
@@ -90,10 +104,11 @@ def main() -> int:
 
     measurements, held_out = {}, {}
     for ours, column in BODYM.items():
-        measurements[ours], held_out[ours] = fit(real_train, real_test, column)
+        measurements[ours], held_out[ours] = fit(real_train, real_test, column, "full")
         measurements[ours]["source"] = "bodym"
     for ours in SYNTHETIC:
-        measurements[ours], held_out[ours] = fit(syn_train, syn_test, f"truth_{ours}")
+        kind = "height" if ours in ("torso_length", "sleeve_length", "inseam", "outseam") else "linear"
+        measurements[ours], held_out[ours] = fit(syn_train, syn_test, f"truth_{ours}", kind)
         measurements[ours]["source"] = "synthetic"
     for ours, r in held_out.items():
         print(f"{ours:15} {measurements[ours]['source']:9} MAE {r['with_weight']['mae_cm']:5.2f} cm "

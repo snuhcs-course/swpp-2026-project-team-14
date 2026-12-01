@@ -119,3 +119,24 @@ def test_pipeline_keeps_a_plausible_fitted_photo_value(tmp_path):
     result = analyze(write_prior(tmp_path, measured + 2), weight_kg=60)
     assert next(m.value_cm for m in result.measurements if m.type is M.CHEST) == measured
     assert "estimated_from_size" not in result.warnings
+
+
+@pytest.mark.parametrize('gender', [Gender.FEMALE, Gender.MALE, Gender.UNSPECIFIED])
+def test_no_estimate_explodes_outside_the_data(prior, gender):
+    """A 160 cm / 80 kg woman got a 21 cm torso from a BMI² term fitted on BMI 16-30 (review of #130).
+    Every estimate stays within the human range for any height and weight the app accepts."""
+    for height in range(100, 221, 10):
+        for weight in (30, 45, 60, 80, 100, 130, 160, 200):
+            for type_, e in prior.estimate(AnalysisInput(height, weight, gender)).items():
+                ratio = e.value_cm / height
+                assert 0.05 < ratio < 1.0, (height, weight, type_, e.value_cm)
+    heavy = prior.estimate(AnalysisInput(160, 80, Gender.FEMALE))
+    assert 26 <= heavy[M.TORSO_LENGTH].value_cm <= 34
+    assert 36 <= heavy[M.SHOULDER_WIDTH].value_cm <= 46
+
+
+def test_lengths_barely_follow_weight(prior):
+    light = prior.estimate(AnalysisInput(165, 45, Gender.FEMALE))
+    heavy = prior.estimate(AnalysisInput(165, 110, Gender.FEMALE))
+    for type_ in (M.TORSO_LENGTH, M.INSEAM, M.SLEEVE_LENGTH, M.OUTSEAM):
+        assert abs(heavy[type_].value_cm - light[type_].value_cm) < 0.1 * light[type_].value_cm

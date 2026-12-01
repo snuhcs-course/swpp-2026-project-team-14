@@ -28,12 +28,21 @@ from .types import AnalysisInput, Gender, MeasurementType
 DEFAULT_PRIOR_PATH = Path(__file__).resolve().parent / "models" / "body_prior.json"
 
 
-def prior_features(height_cm: float, weight_kg: float | None, female: float) -> np.ndarray:
-    """`female` is 1 for women, 0 for men; with weight the BMI terms are included."""
+def prior_features(height_cm: float, weight_kg: float | None, female: float, kind: str = "full",
+                   bmi_range: tuple[float, float] = (0.0, 1e9)) -> np.ndarray:
+    """`female` is 1 for women, 0 for men. The BMI is held inside the range the model was fitted on
+    (`bmi_range`), so a body outside it gets the estimate of the nearest body inside instead of an
+    extrapolation: with a BMI² term fitted on BMI 16-30, a 160 cm / 80 kg woman got a 21 cm torso
+    (issue #129). kind "full" (circumferences, BodyM) has curvature in BMI; "linear" (shoulder, rise,
+    neck, synthetic) depends on BMI only linearly; "height" (torso, sleeve, inseam, outseam) ignores it."""
     h = height_cm / 100
     if weight_kg is None:
         return np.array([1.0, h, female, h * female])
-    bmi = weight_kg / h ** 2
+    bmi = float(np.clip(weight_kg / h ** 2, *bmi_range))
+    if kind == "linear":
+        return np.array([1.0, h, female, h * female, bmi])
+    if kind == "height":  # torso, sleeve, inseam, outseam: weight does not make a limb longer or shorter
+        return np.array([1.0, h, female, h * female])
     return np.array([1.0, h, bmi, bmi ** 2, female, h * female, bmi * female])
 
 
@@ -47,9 +56,15 @@ class Estimate:
 class _Model:
     coef: np.ndarray
     sd_cm: float
+    kind: str = "full"
+    bmi_range: tuple[float, float] = (0.0, 1e9)
+    # The estimate as a share of height never leaves what the training people span (with a margin).
+    ratio_range: tuple[float, float] = (0.0, 1e9)
 
-    def predict(self, x: np.ndarray) -> float:
-        return float(x @ self.coef)
+    def predict(self, height_cm: float, weight_kg: float | None, female: float) -> float:
+        value = float(prior_features(height_cm, weight_kg, female, self.kind, self.bmi_range) @ self.coef)
+        low, high = self.ratio_range
+        return float(np.clip(value, low * height_cm, high * height_cm))
 
 
 class BodyPrior:
@@ -62,13 +77,11 @@ class BodyPrior:
         if not path.exists():
             return None
         data = json.loads(path.read_text(encoding="utf-8"))
-        models = {
-            MeasurementType(key): {
-                True: _Model(np.array(m["with_weight"]["coef"], float), float(m["with_weight"]["sd_cm"])),
-                False: _Model(np.array(m["without_weight"]["coef"], float), float(m["without_weight"]["sd_cm"])),
-            }
-            for key, m in data["measurements"].items()
-        }
+        def model(m: dict, fit: dict) -> _Model:
+            return _Model(np.array(fit["coef"], float), float(fit["sd_cm"]), m.get("kind", "full"),
+                          tuple(m.get("bmi_range", (0.0, 1e9))), tuple(m.get("ratio_range", (0.0, 1e9))))
+        models = {MeasurementType(key): {True: model(m, m["with_weight"]), False: model(m, m["without_weight"])}
+                  for key, m in data["measurements"].items()}
         return cls(models, data["version"])
 
     def estimate(self, input_: AnalysisInput) -> dict[MeasurementType, Estimate]:
@@ -78,10 +91,10 @@ class BodyPrior:
             model = by_weight[with_weight]
             if input_.gender is Gender.UNSPECIFIED:
                 # Unknown gender: halfway between the two, with the gap added to the spread.
-                values = [model.predict(prior_features(input_.height_cm, input_.weight_kg, f)) for f in (1.0, 0.0)]
+                values = [model.predict(input_.height_cm, input_.weight_kg, f) for f in (1.0, 0.0)]
                 value, sd = float(np.mean(values)), float(np.hypot(model.sd_cm, (values[0] - values[1]) / 2))
             else:
                 female = 1.0 if input_.gender is Gender.FEMALE else 0.0
-                value, sd = model.predict(prior_features(input_.height_cm, input_.weight_kg, female)), model.sd_cm
+                value, sd = model.predict(input_.height_cm, input_.weight_kg, female), model.sd_cm
             out[type_] = Estimate(value, sd)
         return out
