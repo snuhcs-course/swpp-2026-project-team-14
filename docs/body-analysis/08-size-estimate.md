@@ -43,6 +43,20 @@ Every estimated value is shown with low confidence, and the result carries the w
 - Every estimate stays within the 0.5-99.5 % range of measurement / height of the training people, widened by 10 %.
 - `tests/test_prior.py` checks heights 100-220 cm and weights 30-200 kg.
 
+**Thin bodies and the app's definitions (version body-prior-1.2).**
+- BodyM measures some places differently from the app: its waist sits lower, and its thigh and calf higher. Each BodyM estimate is now scaled to the app's definitions by the median ratio of synthetic truth to estimate on the synthetic training bodies:
+
+  | Measurement | Factor | Held-out synthetic MAE |
+  |---|---|---|
+  | Waist | × 0.93 | 4.0 → 3.0 cm |
+  | Hip | × 1.04 | 4.1 → 2.1 cm |
+  | Thigh | × 1.09 | 4.9 → 1.2 cm |
+  | Calf | × 1.10 | 4.6 → 2.2 cm |
+
+- BMI is held from the 0.25th percentile of BodyM (BMI ~16.6), not the 1st (18.1), so very thin people get their own estimate.
+- Under detected loose clothing a circumference takes the smaller of the photo value and the estimate: the garment's outline is an upper bound on the body, so a thin person in a slightly loose top keeps the photo's smaller value.
+- Held-out synthetic bodies with BMI < 19 in loose clothing: waist error 6.8 → 2.0 cm, hip 3.6 → 2.6 cm, chest 2.3 → 1.9 cm.
+
 ## 3. Results
 
 **The estimate alone, on people it was not fitted on.** Mean absolute error in cm:
@@ -67,7 +81,7 @@ Without the weight, circumferences are about three times less accurate. This is 
 |---|---|---|
 | underwear | 98.7 % (0.54 cm) | 98.7 % (0.54 cm) |
 | tight | 98.8 % (0.53 cm) | 98.8 % (0.53 cm) |
-| loose | 81.5 % (9.84 cm), lowest 21.2 % | **96.2 % (2.07 cm)**, lowest 79.2 % |
+| loose | 81.5 % (9.84 cm), lowest 21.2 % | **97.4 % (1.39 cm)**, lowest 87.4 % |
 
 **Held-out synthetic bodies** (`samples.csv`, 39 per condition):
 - In loose clothing the chest error drops from 19.5 to 2.9 cm, the waist from 24.8 to 5.4 cm and the inseam from 8.7 to 0.6 cm.
