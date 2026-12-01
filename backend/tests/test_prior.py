@@ -150,3 +150,23 @@ def test_under_a_loose_top_a_photo_value_below_the_estimate_is_kept():
     estimated = apply_size_estimate(values, estimates, {M.CHEST, M.WAIST, M.TORSO_LENGTH})
     assert values == {M.CHEST: 78.0, M.WAIST: 68, M.TORSO_LENGTH: 33}
     assert estimated == {M.CHEST, M.WAIST, M.TORSO_LENGTH}
+
+
+def test_silhouette_profiles_leave_out_the_arms_and_scale_with_the_body():
+    import numpy as np
+    from body_analysis.silhouette import features, front_profile
+    mask = np.zeros((400, 300), bool)
+    mask[20:380, 120:180] = True          # body 60 px wide, 360 px tall
+    mask[100:250, 60:80] = True           # an arm hanging apart from the body
+    profile = front_profile(mask)
+    assert np.allclose(profile, 60 / 359, atol=0.01)     # the arm is not counted
+    small = mask[::2, ::2]
+    assert np.allclose(front_profile(small), profile, atol=0.02)  # independent of image size
+    assert features(mask, mask)["se_10"] > 0
+
+
+def test_blending_touches_only_fitted_circumferences():
+    from body_analysis.pipeline import blend_silhouette
+    values = {M.CHEST: 80.0, M.WAIST: 70.0}
+    touched = blend_silhouette(values, {M.CHEST: 84.0, M.WAIST: 90.0, M.HIP: 95.0}, {M.WAIST}, share=0.5)
+    assert values == {M.CHEST: 82.0, M.WAIST: 70.0} and touched == {M.CHEST}

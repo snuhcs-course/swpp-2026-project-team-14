@@ -93,7 +93,27 @@ Without the weight, circumferences are about three times less accurate. This is 
 
 Body analysis now starts with **기본 정보**: gender (여성 / 남성), height and weight. It uses the onboarding page style. The photo screen shows them as a summary with a 수정 button.
 
-## 5. Further options (not done)
+## 5. Real-people silhouette model (evaluated, not deployed)
+
+`body_analysis/silhouette.py` reads width (front, without the arms) and depth (side) profiles from a body silhouette at 33 heights. The app gets the same silhouette from MediaPipe's mask of the photo.
+
+`scripts/train_silhouette_model.py` fits ridge models on BodyM's real front/side silhouettes plus height, weight and gender. It uses 2,018 people (6,133 photos) and tests on other people: `testA` (lab, 1,684 photos) and `testB` (in the wild, 1,160 photos). Mean error in cm:
+
+| | chest | waist | hip | thigh | calf | bicep | wrist |
+|---|---|---|---|---|---|---|---|
+| Height/weight/gender only (testA+B) | 3.04 | 3.39 | 2.32 | 1.71 | 1.47 | 1.22 | 0.57 |
+| Silhouette + height/weight, testA | **2.16** | **2.27** | **1.36** | **1.47** | **0.80** | 1.18 | 0.51 |
+| Silhouette + height/weight, testB | 2.89 | 3.70 | 2.15 | 1.90 | 1.23 | 1.35 | 0.59 |
+
+**On the app's own masks** (the 8 rendered benchmark bodies, through MediaPipe):
+- The model is within 2-3 cm, about as on real people.
+- The synthetic-trained correction is within 0.6 cm on these synthetic bodies, but it has never been checked on real people.
+
+**Blending** the two 50/50 for circumferences in fitted clothing gives 98.3 % instead of 98.7 % on the synthetic benchmark. The team chose to keep the synthetic model for fitted clothing, so the deployed pipeline does not load this model.
+
+Under loose clothing the height/weight estimate is equal or better (the silhouette also traces the garment). The model stays for evaluation: `accuracy_report.py --silhouette`.
+
+## 6. Further options (not done)
 
 | Option | What it would add | Cost or risk |
 |---|---|---|

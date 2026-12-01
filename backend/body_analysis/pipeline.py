@@ -9,6 +9,8 @@ from .geometry import largest_component, vertical_extent
 from .measurer import RawMeasurements, measure
 from .pose import PoseEstimator, PoseResult
 from .prior import BodyPrior, Estimate
+from .silhouette import features as silhouette_features
+from .silhouette_model import SilhouetteModel
 from .clothing import ClothingDetector
 from .reference import ReferenceSet, erase_marker
 from .regressor import MeasurementCorrector
@@ -109,6 +111,22 @@ ABSURD_SHARE = 0.3
 # Typical ratios of the geometric underbust and armhole to the chest (synthetic bodies in underwear), used
 # when the chest had to be estimated and these two, measured on the same garment, cannot be trusted.
 DERIVED_FROM_CHEST = {MeasurementType.UNDERBUST: 0.918, MeasurementType.ARMHOLE: 0.378}
+# Share of the real-people silhouette model in a circumference measured in fitted clothing, when a
+# pipeline is given one; the rest is the learned correction. Not deployed: the team kept the synthetic
+# model for fitted clothing (docs/body-analysis/08-size-estimate.md §5); scripts can pass the model in.
+SILHOUETTE_SHARE = 0.5
+
+
+def blend_silhouette(values: dict[MeasurementType, float], silhouette: dict[MeasurementType, float],
+                     distorted: set[MeasurementType], share: float = SILHOUETTE_SHARE) -> set[MeasurementType]:
+    """Mixes the real-people model into each circumference the photo measured in fitted clothing, in
+    place. Returns the measurements it touched."""
+    blended = set()
+    for type_, value in silhouette.items():
+        if type_ in values and type_ not in distorted:
+            values[type_] = (1 - share) * values[type_] + share * value
+            blended.add(type_)
+    return blended
 
 
 def apply_size_estimate(
@@ -188,17 +206,20 @@ class BodyAnalysisPipeline:
         detector: ClothingDetector | None = None,
         references: ReferenceSet | None = None,
         prior: BodyPrior | None = None,
+        silhouette: SilhouetteModel | None = None,
     ):
         """`corrector`: learned correction (MeasurementCorrector.load()); None = pure geometry.
         `detector`: loose-clothing detector (ClothingDetector.load()); None = assume fitted clothing.
         `references`: benchmark bodies with known measurements (ReferenceSet.load()); None = never
         report a reference.
-        `prior`: height/weight/gender size estimate (BodyPrior.load()); None = trust the photo values."""
+        `prior`: height/weight/gender size estimate (BodyPrior.load()); None = trust the photo values.
+        `silhouette`: circumferences learned on real people (SilhouetteModel.load()); None = leave out."""
         self.estimator = estimator
         self.corrector = corrector
         self.detector = detector
         self.references = references
         self.prior = prior
+        self.silhouette = silhouette
 
     def analyze_images(
         self,
@@ -229,6 +250,14 @@ class BodyAnalysisPipeline:
             raw.values = self.corrector.correct(raw.values, raw.features, input_, skip=clothing.affected())
             raw.derived.update(_derived_from(raw.values, input_.height_cm))
             version += f"+{self.corrector.version}"
+        if self.silhouette is not None and self.prior is not None:
+            shape = silhouette_features(largest_component(front.mask), largest_component(side.mask))
+            if shape is not None:
+                # BodyM measures some places differently: scale to the app's definitions as the prior does.
+                factors = {t: m[True].definition_factor for t, m in self.prior.models.items()}
+                real = {t: v * factors.get(t, 1.0) for t, v in self.silhouette.predict(shape, input_).items()}
+                blend_silhouette(raw.values, real, clothing.affected())
+                version += f"+{self.silhouette.version}"
         estimated: set[MeasurementType] = set()
         if self.prior is not None:
             estimated = apply_size_estimate(raw.values, self.prior.estimate(input_), clothing.affected())
