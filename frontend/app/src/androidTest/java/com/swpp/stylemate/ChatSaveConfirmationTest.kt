@@ -19,51 +19,20 @@ import com.swpp.stylemate.data.recommendation.OutfitGarment
 import com.swpp.stylemate.ui.chat.ChatScreen
 import com.swpp.stylemate.ui.chat.ChatState
 import com.swpp.stylemate.ui.chat.ChatTurn
-import com.swpp.stylemate.ui.profile.*
 import com.swpp.stylemate.ui.theme.StyleMateTheme
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** Issue #131: chat save confirmation, frame type, accuracy help and the photo-deletion notice. */
-class BodyAndChatExtrasTest {
+/** Issue #131: what "코디북에 저장해줘" did, under the reply. */
+class ChatSaveConfirmationTest {
     @get:Rule val compose = createComposeRule()
 
     /** Set `-e holdMs 15000` to keep each screen up long enough for a screenshot. */
     private fun hold() {
         val ms = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("holdMs")?.toLongOrNull() ?: 0
         if (ms > 0) { compose.waitForIdle(); Thread.sleep(ms) }
-    }
-
-    private val measurements = listOf(
-        MeasurementType.SHOULDER_WIDTH to 35.0, MeasurementType.CHEST to 80.0, MeasurementType.WAIST to 60.0,
-        MeasurementType.HIP to 96.0, MeasurementType.WRIST to 14.5, MeasurementType.BICEP to 24.5,
-        MeasurementType.THIGH to 55.0, MeasurementType.INSEAM to 72.0,
-    ).map { (type, value) -> BodyMeasurement(type, value, if (type == MeasurementType.WAIST) Confidence.LOW else Confidence.MEDIUM) }
-
-    @Test fun photoScreenLeadsWithTheDeletionNotice() {
-        compose.setContent { StyleMateTheme { PhotoInputScreen(
-            SetupState(heightText = "160", weightText = "50", gender = Gender.FEMALE), {}, { _, _ -> }, {}, {}, {}) } }
-        compose.onNodeWithText("사진은 분석 즉시 삭제돼요").assertIsDisplayed()
-        compose.onNodeWithText("즉시 삭제").assertIsDisplayed()
-        hold()
-    }
-
-    @Test fun frameTypeAndAccuracyHelpOnTheResult() {
-        var measuring: MeasurementType? = null
-        compose.setContent { StyleMateTheme { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
-            BodyFrameSection(bodyFrameOf(measurements, 160, Gender.FEMALE))
-            AccuracyBoostSection(measurements, DetectedClothing(topLoose = true), estimated = true, onRetake = {},
-                onMeasure = { measuring = it.type })
-        } } }
-        compose.onNodeWithText("웨이브").assertIsDisplayed()
-        compose.onNodeWithText("치수 비율로 본 경향", substring = true).performScrollTo().assertIsDisplayed()
-        hold()
-        compose.onNodeWithText("몸에 붙는 옷으로 다시 찍기").performScrollTo().assertIsDisplayed()
-        compose.onAllNodesWithText("입력")[1].performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(MeasurementType.WAIST, measuring) }
-        hold()
     }
 
     @Test fun chatShowsWhatTheSaveRequestDid() {

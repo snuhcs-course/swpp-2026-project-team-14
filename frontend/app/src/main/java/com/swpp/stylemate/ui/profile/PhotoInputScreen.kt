@@ -156,8 +156,6 @@ fun PhotoInputScreen(
             }
 
             Spacer(Modifier.height(12.dp))
-            PrivacyNote()
-            Spacer(Modifier.height(12.dp))
             ClothingTip()
 
             SectionTitle("기본 정보", "키로 치수를 계산해요")
@@ -182,6 +180,7 @@ fun PhotoInputScreen(
             Spacer(Modifier.height(12.dp))
             GenderSelector(selected = state.gender, onSelect = onGender)
             Spacer(Modifier.height(20.dp))
+            PrivacyNote()
             Spacer(Modifier.height(24.dp))
         }
     }

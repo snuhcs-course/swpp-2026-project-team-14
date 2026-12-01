@@ -67,7 +67,6 @@ private fun BodyDetailsScreen(
         BodySummaryFigure(profile)
         profile.reference?.let { ReferenceNote(it, profile.input.heightCm) }
 
-        BodyFrameSection(com.swpp.stylemate.data.bodyFrameOf(profile))
         InsightSection(buildInsights(profile))
 
         AllMeasurementsSection(profile.measurements, onClick = null, reference = profile.reference)

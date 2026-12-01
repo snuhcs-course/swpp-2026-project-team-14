@@ -83,8 +83,6 @@ fun AnalyzingScreen() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(28.dp))
-            PhotosDeletedLine("분석이 끝나는 즉시 사진을 삭제해요")
         }
     }
 }
@@ -125,8 +123,6 @@ fun ReviewScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(6.dp))
-            PhotosDeletedLine("사진은 삭제했어요. 치수 숫자만 남아요.")
             state.warnings.forEach { WarningBanner(it) }
             state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.reference?.let { ReferenceNote(it, state.lastInput?.heightCm) }
@@ -138,13 +134,9 @@ fun ReviewScreen(
                 onEdit = { editing = it },
                 reference = state.reference,
             )
-            AccuracyBoostSection(state.measurements, state.detectedClothing,
-                estimated = com.swpp.stylemate.data.warningText("estimated_from_size") in state.warnings, onRetake = onRetake, onMeasure = { editing = it })
 
             val heightCm = state.lastInput?.heightCm ?: state.heightCm
             if (heightCm != null) {
-                BodyFrameSection(com.swpp.stylemate.data.bodyFrameOf(state.measurements, heightCm,
-                    state.lastInput?.gender ?: state.gender, state.detectedClothing))
                 InsightSection(buildInsights(state.measurements, heightCm, state.detectedClothing))
             }
 
