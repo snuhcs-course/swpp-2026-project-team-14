@@ -83,6 +83,8 @@ fun isConnectionProblem(message: String?, online: Boolean): Boolean = message !=
     message in setOf(ErrorMessages.NETWORK, ErrorMessages.TIMEOUT, ErrorMessages.BUSY, ErrorMessages.UNAVAILABLE,
         ErrorMessages.SERVER) || "연결하지 못했어요" in message || "연결을 확인" in message)
 
+private val INFORMATIVE = setOf(ErrorMessages.TIMEOUT, ErrorMessages.BUSY, ErrorMessages.UNAVAILABLE)
+
 /** Calls [onRetry] once when the connection comes back while [waiting]: no button press needed. */
 @Composable
 fun RetryWhenOnline(waiting: Boolean, onRetry: () -> Unit) {
@@ -115,7 +117,9 @@ fun ConnectionErrorState(
         Text(if (online) "서버와 잠시 연결이 끊겼어요" else "인터넷에 연결되어 있지 않아요",
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Text(if (online) message?.takeIf { it != ErrorMessages.NETWORK } ?: "잠시 후 다시 시도해 주세요.\n내 옷장과 저장한 코디는 그대로 있어요."
+        // Only messages that add something (a slow or busy server) replace the default lines; a generic
+        // "could not connect" would just repeat the title.
+        Text(if (online) message?.takeIf { it in INFORMATIVE } ?: "잠시 후 다시 시도해 주세요.\n내 옷장과 저장한 코디는 그대로 있어요."
             else "와이파이나 모바일 데이터를 켜 주세요.\n연결되면 자동으로 다시 불러올게요.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
