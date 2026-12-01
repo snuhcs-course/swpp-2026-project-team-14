@@ -47,10 +47,10 @@ class ChatSaveConfirmationTest {
         var toggled = 0
         compose.setContent { StyleMateTheme { ChatScreen(state, {}, {}, {}, {}, {}, {}, {}, {}, {}, onSave = { toggled++ },
             photo = { _, m -> Box(m.background(Color(0xFFE8E5E0))) }) } }
-        compose.onNodeWithText("코디북에 저장됐어요").assertIsDisplayed()
+        compose.onNodeWithText("코디북에 담긴 코디").assertIsDisplayed()
         compose.onNodeWithText("코디북 저장").assertIsDisplayed()
         hold()
-        compose.onNodeWithText("되돌리기").performClick()
+        compose.onNodeWithTag("chat-save-toggle").assertTextContains("저장됨").performClick()
         compose.runOnIdle { assertEquals(1, toggled) }
     }
 
@@ -66,10 +66,11 @@ class ChatSaveConfirmationTest {
         val saves = mutableListOf<String>()
         compose.setContent { StyleMateTheme { ChatScreen(state, {}, {}, {}, {}, {}, {}, {}, {}, {}, onSave = { saves += it.key },
             photo = { _, m -> Box(m.background(Color(0xFFE8E5E0))) }) } }
-        compose.onNodeWithText("이 코디 코디북에 저장").assertIsDisplayed().performClick()
+        // One toggle: tap to save, tap again to take it out (no separate 되돌리기).
+        compose.onNodeWithTag("chat-save-toggle").assertTextContains("저장").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(listOf(edited.key), saves); state = state.copy(savedKeys = setOf(edited.key)) }
-        compose.onNodeWithText("코디북에 저장됨").assertIsDisplayed()
-        compose.onNodeWithText("되돌리기").performClick()
+        compose.onNodeWithText("코디북에 담긴 코디").assertIsDisplayed()
+        compose.onNodeWithTag("chat-save-toggle").assertTextContains("저장됨").performClick()
         compose.runOnIdle { assertEquals(listOf(edited.key, edited.key), saves) }
     }
 }
