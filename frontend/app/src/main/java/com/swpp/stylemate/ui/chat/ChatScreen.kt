@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import com.swpp.stylemate.R
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -198,9 +200,12 @@ fun ChatScreen(
                                         "unchanged" -> "변경 없음"
                                         "clarify", "unlock" -> "확인이 필요해요"
                                         "undo" -> "수정 취소"
+                                        "save" -> "코디북 저장"
+                                        "unsave" -> "코디북에서 빼기"
                                         else -> null
                                     })
                                     if (result.changes.isNotEmpty()) ChangeReasons(result.changes)
+                                    turn.savedOutfit?.let { target -> SaveConfirmation(target, state, onSave, photo) }
                                     if (result.status == "unlock" && state.turns.lastOrNull()?.id == turn.id) {
                                         OutlinedButton(onClick = { onUnlock(turn.id) },
                                             enabled = !state.busy && outfit.key == turn.request.current.key,
@@ -249,6 +254,55 @@ private fun ChangeReasons(changes: List<com.swpp.stylemate.data.chat.ChatChange>
                 Text(change.reason, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/**
+ * Under a "코디북에 저장해줘" reply: the outfit, whether it is in the 코디북 now, and one action to take it
+ * back or save it again. It follows the saved state, so the star in the top bar and this card agree.
+ */
+@Composable
+private fun SaveConfirmation(outfit: Outfit, state: ChatState, onSave: (Outfit) -> Unit,
+                             photo: @Composable (OutfitGarment, Modifier) -> Unit) {
+    val saved = outfit.key in state.savedKeys
+    val saving = outfit.key in state.savingKeys
+    val error = state.saveErrors[outfit.key]
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.background,
+        border = BorderStroke(1.dp, if (saved) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().testTag("chat-save-confirmation")) {
+        Row(Modifier.padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy((-14).dp)) {
+                outfit.items.take(3).forEach { item ->
+                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.background), modifier = Modifier.size(40.dp)) {
+                        photo(item, Modifier.fillMaxSize())
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {
+                liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+            }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    when {
+                        saving -> CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        saved -> Icon(Icons.Filled.Star, null, Modifier.size(16.dp))
+                        else -> Icon(painterResource(R.drawable.ic_star_outline), null, Modifier.size(16.dp))
+                    }
+                    Text(when {
+                        saving -> "코디북에 반영하는 중"
+                        error != null -> "코디북에 반영하지 못했어요"
+                        saved -> "코디북에 저장됐어요"
+                        else -> "코디북에 없는 코디예요"
+                    }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Text(error ?: if (saved) "코디북 탭에서 언제든 다시 볼 수 있어요." else "저장하면 코디북 탭에 모여요.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = { onSave(outfit) }, enabled = !saving && !state.busy,
+                modifier = Modifier.heightIn(min = 48.dp)) { Text(if (saved) "되돌리기" else "저장") }
         }
     }
 }

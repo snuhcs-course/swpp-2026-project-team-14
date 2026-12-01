@@ -445,4 +445,45 @@ class ChatViewModelTest {
         assertTrue(start.key in state.savedKeys)
         assertEquals("취소 서버 오류", state.saveErrors[start.key])
     }
+
+    // "코디북에 저장해줘" in chat (issue #131): the server reads the request, the app saves the outfit.
+    private fun saveReply(action: String, status: String = action, outfit: JSONObject? = null) =
+        json(JSONObject().put("status", status).put("message", "코디북").put("outfit", outfit ?: JSONObject.NULL)
+            .put("changed_ids", JSONArray()).put("locked_ids", JSONArray()).put("unlock_ids", JSONArray())
+            .put("notes", JSONArray()).put("save_action", action).toString())
+
+    @Test fun aSaveRequestSavesTheShownOutfitAndShowsItUnderTheReply() {
+        server.on("POST /api/outfits/chat/", saveReply("save"))
+        server.on("POST /api/outfits/", json(outfitJson("saved-1", "a", "b", saved = true).toString()))
+        send("코디북에 저장해줘")
+        val state = viewModel.state.await { start.key in it.savedKeys && start.key !in it.savingKeys }
+        assertEquals(start.key, state.turns.last().savedOutfit?.key)
+        assertEquals(1, server.requests("POST /api/outfits/").size)
+    }
+
+    @Test fun anEditWithASaveSavesTheEditedOutfit() {
+        server.on("POST /api/outfits/chat/", saveReply("save", status = "updated", outfit = edited))
+        server.on("POST /api/outfits/", json(outfitJson("saved-2", "c", "b", saved = true).toString()))
+        send("상의 바꾸고 저장해줘")
+        val key = OutfitRepository.parseOutfit(edited).key
+        val state = viewModel.state.await { key in it.savedKeys && key !in it.savingKeys }
+        assertEquals(key, state.current?.key)
+        assertFalse(start.key in state.savedKeys)
+        assertEquals(listOf("c", "b"), server.requests("POST /api/outfits/").single().getJSONArray("garment_ids").let { ids ->
+            (0 until ids.length()).map { ids.getString(it) } })
+    }
+
+    @Test fun anUnsaveRequestTakesASavedOutfitOutAndSaysSoWhenItWasNotSaved() {
+        server.on("POST /api/outfits/chat/", saveReply("unsave"), saveReply("unsave"))
+        server.on("POST /api/outfits/", json(outfitJson("saved-1", "a", "b", saved = true).toString()))
+        server.on("PUT /api/outfits/saved-1/", json(outfitJson("saved-1", "a", "b").toString()))
+        send("저장 취소해줘")
+        assertEquals("이 코디는 코디북에 없어요.", settled().turns.last().result?.message)
+        assertTrue(server.requests("PUT /api/outfits/saved-1/").isEmpty())
+        viewModel.toggleSave(start)
+        viewModel.state.await { start.key in it.savedKeys && start.key !in it.savingKeys }
+        send("코디북에서 빼줘")
+        viewModel.state.await { start.key !in it.savedKeys && start.key !in it.savingKeys && !it.busy }
+        assertEquals(false, server.requests("PUT /api/outfits/saved-1/").single().getBoolean("saved"))
+    }
 }

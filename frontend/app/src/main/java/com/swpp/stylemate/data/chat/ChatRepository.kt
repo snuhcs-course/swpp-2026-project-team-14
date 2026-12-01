@@ -43,6 +43,8 @@ data class ChatResult(
     val unlockIds: Set<String>,
     val notes: List<String>,
     val changes: List<ChatChange> = emptyList(),
+    /** "save" or "unsave" when the request asked for the 코디북 ("코디북에 저장해줘"); the app does it. */
+    val saveAction: String? = null,
 )
 
 /** Why one garment changed in a chat edit: before and after names (null when added or removed) and the reason. */
@@ -75,7 +77,8 @@ class ChatRepository(
             ChatResult(json.getString("status"), json.getString("message"),
                 json.optJSONObject("outfit")?.let(OutfitRepository::parseOutfit),
                 strings(json, "changed_ids").toSet(), input.lockedIds,
-                strings(json, "unlock_ids").toSet(), strings(json, "notes"), changes(json))
+                strings(json, "unlock_ids").toSet(), strings(json, "notes"), changes(json),
+                json.optString("save_action").takeIf { it == "save" || it == "unsave" })
         } catch (e: JSONException) {
             throw OutfitApiException("INVALID_RESPONSE", "응답을 읽지 못했어요. 다시 시도해 주세요.")
         }

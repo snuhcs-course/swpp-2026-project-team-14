@@ -276,3 +276,36 @@ class ChatTripTests(ChatFixture):
         with patch('recommendation.weather.daily') as lookup:
             self.post()
         lookup.assert_not_called()
+
+
+class ChatSaveTests(ChatFixture):
+    """"코디북에 저장해줘" in chat (issue #131): read by rules; the app does the save itself."""
+
+    def test_a_save_request_needs_no_model_and_saves_nothing_on_the_server(self):
+        with patch('recommendation.chat_intent.parse', side_effect=AssertionError('a save needs no AI')):
+            for text, action in (('코디북에 저장해줘', 'save'), ('저장 취소해줘', 'unsave')):
+                data = self.post(text=text, directions=[]).json()
+                self.assertEqual((data['status'], data['save_action'], data['parsed_by']), (action, action, 'rules'))
+                self.assertIsNone(data['outfit'])
+        self.assertFalse(Outfit.objects.exists())
+
+    def test_an_edit_with_a_save_edits_first_and_asks_to_save_the_result(self):
+        parsed = chat_intent.empty() | {'change_slots': ['top'], 'wants': [{'slot': 'top', 'want': 'brighter'}]}
+        with patch('recommendation.chat_intent.parse', return_value=(parsed, 'gemini', None)) as parse:
+            data = self.post(text='상의 밝게 바꾸고 저장해줘', directions=[]).json()
+        self.assertEqual(parse.call_args.args[0], '상의 밝게 바꾸고')  # the save phrase never reaches the model
+        self.assertEqual((data['status'], data['save_action']), ('updated', 'save'))
+        self.assertIn(str(self.bright.id), {i['garment_id'] for i in data['outfit']['items']})
+
+    def test_a_save_with_a_failed_edit_says_nothing_was_saved(self):
+        parsed = chat_intent.empty() | {'action': 'clarify', 'question': '어떤 색으로 바꿀까요?'}
+        with patch('recommendation.chat_intent.parse', return_value=(parsed, 'gemini', None)):
+            data = self.post(text='색 바꾸고 저장해줘', directions=[]).json()
+        self.assertEqual(data['status'], 'clarify')
+        self.assertIsNone(data['save_action'])
+        self.assertIn('코디북에는 저장하지 않았어요', ' '.join(data['notes']))
+
+    def test_a_save_with_direction_buttons_edits_then_saves(self):
+        with patch('recommendation.chat_intent.parse', side_effect=AssertionError('buttons and a save need no AI')):
+            data = self.post(text='저장해줘', directions=['brighter'], locked_ids=[str(self.bottom.id)]).json()
+        self.assertEqual((data['status'], data['save_action']), ('updated', 'save'))

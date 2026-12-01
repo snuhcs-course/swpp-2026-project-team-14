@@ -13,7 +13,7 @@ from apps.body_profiles.profile import body_or_unknown
 from apps.users.auth import require_auth
 from apps.usage.recording import record_recommendations
 from apps.wardrobe.models import Garment
-from recommendation import chat_intent, chat_reasons, intent, season, trip, weather
+from recommendation import chat_intent, chat_reasons, chat_save, intent, season, trip, weather
 from recommendation.search import RecommendError, Request, recommend
 from recommendation.stylist import _want_score
 from recommendation.vocab import WARDROBE_CATEGORY
@@ -128,6 +128,13 @@ def process(garments, body, current_ids, locked, directions, text, history, pref
     items = [i for i in (views._garment_item(g, body) for g in garments.values()) if i]
     by_id = {i.id[2:]: i for i in items}
     before = {slot: by_id[gid] for slot, gid in current.items()}
+    # "코디북에 저장해줘" is read by rules; what is left (if anything) is the edit request (issue #131).
+    save_action, text = chat_save.read(text)
+    if save_action and not text and not [d for d in directions if d != 'different']:
+        return views._json({'status': save_action, 'outfit': None, 'changed_ids': [], 'locked_ids': locked,
+                            'unlock_ids': [], 'notes': [], 'parsed_by': 'rules', 'save_action': save_action,
+                            'message': '지금 코디를 코디북에 저장할게요.' if save_action == chat_save.SAVE
+                            else '지금 코디를 코디북에서 뺄게요.'})
     extraction, parsed_by, notice = (chat_intent.parse(text, {
         'current': [{'slot': slot, 'name': i.name} for slot, i in before.items()],
         'locked_slots': [slot for slot, gid in current.items() if gid in locked], 'history': history,
@@ -139,8 +146,12 @@ def process(garments, body, current_ids, locked, directions, text, history, pref
     }) if text else (chat_intent.empty(), 'buttons', None))
     notes = [notice] if notice else []
     def response(status, message, **extra):
+        # A save asked together with an edit applies to the edited outfit, so only once it exists.
+        if save_action and status != 'updated':
+            extra['notes'] = [*extra.get('notes', notes), '코디가 바뀌지 않아 코디북에는 저장하지 않았어요.']
         return views._json({'status': status, 'message': message, 'outfit': None, 'changed_ids': [],
-                            'locked_ids': locked, 'unlock_ids': [], 'notes': notes, 'parsed_by': parsed_by, **extra})
+                            'locked_ids': locked, 'unlock_ids': [], 'notes': notes, 'parsed_by': parsed_by,
+                            'save_action': save_action if status == 'updated' else None, **extra})
     if extraction['action'] == 'undo':
         return response('undo', '이전 코디로 되돌릴게요.')
     if extraction['action'] == 'clarify':
