@@ -20,11 +20,11 @@ class SavableRangeTest {
         flow.value = flow.value.copy(step = SetupStep.REVIEW, lastInput = AnalysisInput(168, 44, Gender.FEMALE),
             measurements = listOf(BodyMeasurement(MeasurementType.CHEST, 80.0, Confidence.MEDIUM),
                 BodyMeasurement(MeasurementType.THIGH, 45.0, Confidence.MEDIUM)))
-        model.editMeasurement(MeasurementType.THIGH, 25.0)
+        model.editMeasurement(MeasurementType.THIGH, 10.0)
         model.confirmProfile()
         assertNull(store.load())
         assertTrue(model.setup.value.errorMessage!!.contains("허벅지둘레"))
-        assertTrue(model.setup.value.errorMessage!!.contains("30~100"))
+        assertTrue(model.setup.value.errorMessage!!.contains("15~120"))
 
         model.editMeasurement(MeasurementType.THIGH, 44.0)
         model.confirmProfile()
@@ -32,8 +32,18 @@ class SavableRangeTest {
     }
 
     @Test fun savableRangesMatchTheServer() {
-        assertEquals(30.0..100.0, MeasurementType.THIGH.savableRange)
-        assertEquals(50.0..180.0, MeasurementType.CHEST.savableRange)
+        assertEquals(15.0..120.0, MeasurementType.THIGH.savableRange)
+        assertEquals(40.0..200.0, MeasurementType.CHEST.savableRange)
         assertTrue(MeasurementType.entries.all { it.savableRange.start >= 5.0 && it.savableRange.endInclusive <= 250.0 })
+    }
+
+    @Test fun extremeButRealBodiesFitTheRanges() {
+        // Very thin (thigh 35, waist 55), very large (waist 170, hip 180), very short and very tall people.
+        val real = mapOf(MeasurementType.THIGH to listOf(35.0, 95.0), MeasurementType.WAIST to listOf(55.0, 170.0),
+            MeasurementType.HIP to listOf(70.0, 180.0), MeasurementType.CHEST to listOf(65.0, 165.0),
+            MeasurementType.INSEAM to listOf(55.0, 105.0), MeasurementType.SHOULDER_WIDTH to listOf(30.0, 60.0))
+        real.forEach { (type, values) -> values.forEach { assertTrue("$type $it", it in type.savableRange) } }
+        assertFalse(-5.0 in MeasurementType.WAIST.savableRange)
+        assertFalse(999.0 in MeasurementType.CHEST.savableRange)
     }
 }

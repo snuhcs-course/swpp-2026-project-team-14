@@ -56,15 +56,15 @@ enum class MeasurementType(
      */
     val savableRange: ClosedFloatingPointRange<Double>
         get() = when (this) {
-            CHEST -> 50.0..180.0
-            WAIST -> 40.0..180.0
-            HIP -> 50.0..190.0
-            SHOULDER_WIDTH -> 25.0..70.0
-            INSEAM -> 40.0..120.0
-            TORSO_LENGTH -> 30.0..90.0
-            SLEEVE_LENGTH -> 30.0..100.0
-            OUTSEAM -> 60.0..140.0
-            THIGH -> 30.0..100.0
+            CHEST -> 40.0..200.0
+            WAIST -> 30.0..200.0
+            HIP -> 40.0..220.0
+            SHOULDER_WIDTH -> 15.0..80.0
+            INSEAM -> 20.0..130.0
+            TORSO_LENGTH -> 20.0..110.0
+            SLEEVE_LENGTH -> 20.0..120.0
+            OUTSEAM -> 40.0..160.0
+            THIGH -> 15.0..120.0
             else -> 5.0..250.0
         }
 
