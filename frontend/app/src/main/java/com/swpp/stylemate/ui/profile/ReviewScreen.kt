@@ -137,6 +137,8 @@ fun ReviewScreen(
 
             val heightCm = state.lastInput?.heightCm ?: state.heightCm
             if (heightCm != null) {
+                BodyFrameSection(com.swpp.stylemate.data.bodyFrameOf(state.measurements, heightCm,
+                    state.lastInput?.gender ?: state.gender, state.detectedClothing))
                 InsightSection(buildInsights(state.measurements, heightCm, state.detectedClothing))
             }
 
