@@ -220,6 +220,13 @@ internal fun RegionSheet(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant))
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics {
+                contentDescription = "선택한 지역, ${chosen.name}, ${chosen.area}"
+            }) {
+                Text("선택한 지역 · ${chosen.name}", style = MaterialTheme.typography.titleSmall)
+                if (chosen.area.isNotBlank()) Text(chosen.area,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             // As you type, the listed regions narrow down (also by initial consonants); a submitted search adds
             // places from the map service below them.
             val shown = HomeRegion.OPTIONS.filter { matchesRegion(query, it.name) }
