@@ -2,6 +2,7 @@
 package com.swpp.stylemate.ui.profile
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +38,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.swpp.stylemate.data.BodyFrame
 import com.swpp.stylemate.data.BodyFrameResult
+import com.swpp.stylemate.data.BodySilhouette
+import com.swpp.stylemate.data.BodySilhouetteResult
 import com.swpp.stylemate.ui.components.SectionTitle
 import com.swpp.stylemate.ui.theme.StyleMateTheme
 import kotlin.math.roundToInt
@@ -67,6 +73,7 @@ fun BodyFrameSection(result: BodyFrameResult?) {
                     }
                 }
             }
+            result.silhouette?.let { SilhouetteRow(it) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("이렇게 입으면 잘 어울려요", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -116,6 +123,70 @@ private fun ShareBar(result: BodyFrameResult) {
     }
 }
 
+/** 실루엣 체형: the user's own front outline next to the shape's name, what it means and one tip. */
+@Composable
+private fun SilhouetteRow(silhouette: BodySilhouetteResult) {
+    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f),
+        modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            SilhouetteFigure(silhouette, Modifier.size(width = 52.dp, height = 84.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("실루엣", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${silhouette.shape.label} (${silhouette.shape.letter}자형)",
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(silhouette.shape.summary, style = MaterialTheme.typography.bodySmall)
+                Text(silhouette.shape.tip, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/**
+ * Shoulder, chest, waist and hip widths joined into one outline, scaled so the widest fills the box. It is
+ * drawn from the user's numbers, so two hourglasses do not look the same.
+ */
+@Composable
+private fun SilhouetteFigure(silhouette: BodySilhouetteResult, modifier: Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier.semantics { contentDescription = "${silhouette.shape.label} 실루엣" }) {
+        val widest = maxOf(silhouette.shoulderCm, silhouette.chestCm, silhouette.waistCm, silhouette.hipCm)
+        fun half(cm: Double) = (size.width / 2) * (cm / widest).toFloat()
+        val cx = size.width / 2
+        // shoulder, chest, waist, hip, then the thighs narrowing towards the hem of the box
+        val rows = listOf(0.20f to half(silhouette.shoulderCm), 0.34f to half(silhouette.chestCm),
+            0.54f to half(silhouette.waistCm), 0.74f to half(silhouette.hipCm), 1f to half(silhouette.hipCm) * .72f)
+            .map { (y, w) -> y * size.height to w }
+        // Each side is a smooth curve through the measured widths (Catmull-Rom), so the outline keeps its
+        // real proportions; the shoulder line and the hem stay straight.
+        val left = rows.map { (y, w) -> Offset(cx - w, y) }
+        val right = rows.map { (y, w) -> Offset(cx + w, y) }.reversed()
+        fun Path.through(points: List<Offset>) {
+            for (i in 0 until points.lastIndex) {
+                val before = points[maxOf(i - 1, 0)]
+                val from = points[i]
+                val to = points[i + 1]
+                val after = points[minOf(i + 2, points.lastIndex)]
+                cubicTo(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6,
+                    to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6, to.x, to.y)
+            }
+        }
+        val outline = Path().apply {
+            moveTo(left.first().x, left.first().y)
+            through(left)
+            lineTo(right.first().x, right.first().y)
+            through(right)
+            close()
+        }
+        drawPath(outline, ink.copy(alpha = .10f))
+        drawPath(outline, ink, style = Stroke(width = 1.5.dp.toPx()))
+        drawCircle(ink, radius = size.height * .07f, center = Offset(cx, size.height * .09f),
+            style = Stroke(width = 1.5.dp.toPx()))
+    }
+}
+
 private fun percent(share: Double): Int = (share * 100).roundToInt()
 
 /** "웨이브와", "내추럴과": the particle follows whether the last syllable ends in a consonant. */
@@ -131,7 +202,8 @@ private fun BodyFramePreview() {
     StyleMateTheme {
         Column(Modifier.padding(20.dp)) {
             BodyFrameSection(BodyFrameResult(BodyFrame.WAVE,
-                mapOf(BodyFrame.WAVE to .58, BodyFrame.STRAIGHT to .27, BodyFrame.NATURAL to .15), null))
+                mapOf(BodyFrame.WAVE to .58, BodyFrame.STRAIGHT to .27, BodyFrame.NATURAL to .15), null,
+                BodySilhouetteResult(BodySilhouette.HOURGLASS, 37.0, 29.0, 21.0, 32.0)))
         }
     }
 }

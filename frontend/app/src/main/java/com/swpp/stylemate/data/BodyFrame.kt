@@ -45,8 +45,12 @@ enum class BodyFrame(
     ),
 }
 
-/** The most likely type, how sure the measurements are of each, and a close second when it is a mix. */
-data class BodyFrameResult(val frame: BodyFrame, val shares: Map<BodyFrame, Double>, val second: BodyFrame?) {
+/**
+ * The most likely type, how sure the measurements are of each, a close second when it is a mix, and the
+ * 실루엣 체형 from the same measurements.
+ */
+data class BodyFrameResult(val frame: BodyFrame, val shares: Map<BodyFrame, Double>, val second: BodyFrame?,
+                           val silhouette: BodySilhouetteResult? = null) {
     val title: String get() = if (second == null) frame.label else "${frame.label} · ${second.label}"
 }
 
@@ -124,7 +128,7 @@ fun bodyFrameOf(measurements: List<BodyMeasurement>, heightCm: Int, gender: Gend
     val shares = scores.mapValues { exp(it.value / BodyFrameModel.TEMPERATURE) / total }
     val ranked = shares.entries.sortedByDescending { it.value }
     val second = ranked[1].key.takeIf { ranked[0].value - ranked[1].value < BodyFrameModel.MIXED_MARGIN }
-    return BodyFrameResult(ranked[0].key, shares, second)
+    return BodyFrameResult(ranked[0].key, shares, second, bodySilhouetteOf(chest, waist, hip, shoulder, heightCm, gender))
 }
 
 fun bodyFrameOf(profile: BodyProfile): BodyFrameResult? =
