@@ -515,7 +515,7 @@ fun WardrobeRoute(
         } else {
             ScreenScaffold(
                 title = if (editingId != null) "옷 정보" else "촬영한 옷",
-                primaryLabel = if (editingId != null || result != null) null else if (analysis.busy) "분석 중" else "분석하기",
+                primaryLabel = if (editingId != null || result != null) null else if (analysis.busy) "분석 중" else "옷 정보 분석하기",
                 primaryEnabled = !analysis.busy && !measurementBusy && preview != null && (!needsFront || frontPreview != null),
                 onPrimary = { analysisPhoto?.let { wardrobeModel.beginRegistration(); analysisModel.analyze(context, it, garmentType) } },
                 onBack = back,
