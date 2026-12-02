@@ -83,6 +83,8 @@ fun AnalyzingScreen() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(28.dp))
+            PhotosDeletedLine("분석이 끝나는 즉시 사진을 삭제해요")
         }
     }
 }
@@ -123,6 +125,8 @@ fun ReviewScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(6.dp))
+            PhotosDeletedLine("사진은 삭제했어요. 치수 숫자만 남아요.")
             state.warnings.forEach { WarningBanner(it) }
             state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.reference?.let { ReferenceNote(it, state.lastInput?.heightCm) }
