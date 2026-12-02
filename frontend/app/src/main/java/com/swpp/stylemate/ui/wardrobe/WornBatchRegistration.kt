@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -61,10 +62,23 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
     var catalog by remember { mutableStateOf<JSONObject?>(null) }
     var catalogError by remember { mutableStateOf<String?>(null) }
     val store = remember(account.userId) { LocalUserStore.forContext(context, account.userId) }
-    val model: WornBatchViewModel = viewModel(key = "worn-batch", factory = viewModelFactory {
+    val model: WornBatchViewModel = viewModel(key = "worn-batch-${account.userId}", factory = viewModelFactory {
         initializer { WornBatchViewModel(account, onAttempt, onFailure, onRatingPrompt) }
     })
     val state by model.state.collectAsStateWithLifecycle()
+    val photoCount by model.photoCount.collectAsStateWithLifecycle()
+    val photoIndex by model.photoIndex.collectAsStateWithLifecycle()
+    val registrationScroll = rememberScrollState()
+    LaunchedEffect(photoError, state.error, catalogError) {
+        if (photoError != null || state.error != null || catalogError != null) registrationScroll.animateScrollTo(0)
+    }
+    var leaving by remember { mutableStateOf(false) }
+    fun leave() {
+        val saved = model.hasSavedPhotos()
+        model.reset()
+        if (saved) onBatchSaved() else onBack()
+    }
+    fun requestLeave() { if (photoCount > 1) leaving = true else leave() }
     val busy = state.busy || reading
     LaunchedEffect(Unit) { onAttempt() }
     LaunchedEffect(photoError) {
@@ -75,20 +89,17 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { catalogError = "옷 정보 선택지를 불러오지 못했어요. 다시 들어와 주세요." }
     }
-    LaunchedEffect(state.savedCount) { if (state.savedCount > 0) { model.reset(); onBatchSaved() } }
+    LaunchedEffect(state.savedCount) { if (state.savedCount > 0 && model.allPhotosSaved()) { model.reset(); onBatchSaved() } }
     BackHandler { if (!busy) {
-        if (editing != null) editing = null else { model.reset(); onBack() }
+        if (editing != null) editing = null else { requestLeave() }
     } }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            reading = true
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(5)) { uris ->
+        if (uris.size > 5) photoError = "사진은 최대 5장까지 선택할 수 있어요."
+        else if (uris.isNotEmpty()) {
             photoError = null
-            try {
-                val bitmap = decodeDownscaled(context, uri, maxSide = 1536)
-                if (bitmap != null) model.detect(bitmap) else photoError = "사진을 읽을 수 없어요. 다른 사진을 골라 주세요."
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { photoError = "사진을 읽을 수 없어요. 다른 사진을 골라 주세요." }
-            finally { reading = false }
+            model.detectPhotos(uris.distinct().map { uri -> suspend {
+                checkNotNull(decodeDownscaled(context, uri, maxSide = 1536)) { "사진을 읽을 수 없어요. 다른 사진을 골라 주세요." }
+            } })
         }
     }
     // Camera capture goes to a temporary cache file that is deleted right after it is decoded.
@@ -132,7 +143,22 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
     val candidates = state.photo?.optJSONArray("candidates")?.let { rows ->
         (0 until rows.length()).map { rows.getJSONObject(it) }
     }.orEmpty()
-    if (reviewing) WornBatchReviewScreen(state.copy(error = state.error ?: catalogError), catalog, onBack = { model.reset(); onBack() }, onSave = model::save,
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        if (photoCount > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(photoCount) { index ->
+                FilterChip(selected = index == photoIndex, enabled = !busy,
+                    onClick = { model.selectPhoto(index) }, label = { Text("사진 ${index + 1} · ${model.photoStatus(index)}") })
+            }
+        }
+        Box(Modifier.weight(1f)) {
+    if (state.savedCount > 0) ScreenScaffold("등록 완료", null, false, {}, onBack = { requestLeave() }) { padding ->
+        Column(Modifier.padding(padding).padding(20.dp)) {
+            Text("이 사진에서 ${state.savedCount}벌을 등록했어요. 다른 사진을 선택해 이어서 등록해 주세요.")
+            TextButton(onClick = { requestLeave() }) { Text("등록 마치기") }
+        }
+    }
+    else if (reviewing) WornBatchReviewScreen(state.copy(error = state.error ?: catalogError), catalog, onBack = { requestLeave() }, onSave = model::save,
         onInclude = model::include, onCrop = { confirmation = "crop" to it },
         onRegenerate = { confirmation = "regenerate" to it }, onRefresh = model::refresh,
         onEdit = { editing = it },
@@ -140,7 +166,7 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
             ComparisonPhoto(label, path, account, requestId, modifier, contentScale = scale, framed = false)
         })
     else ScreenScaffold(title = "사진으로 등록",
-        onBack = { model.reset(); onBack() }, navigationEnabled = !busy,
+        onBack = { requestLeave() }, navigationEnabled = !busy,
         primaryLabel = when {
             state.original == null -> null
             busy -> "분석 중"
@@ -149,11 +175,15 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
             else -> "선택한 ${state.selected.size}벌 사진 만들기"
         },
         primaryEnabled = !busy && catalog != null && candidates.isNotEmpty() && state.selected.isNotEmpty(),
-        onPrimary = model::generateSelected) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+        onPrimary = { confirmation = "generate" to "" }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(registrationScroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                listOfNotNull(photoError, state.error, catalogError).distinct().forEach {
+                    com.swpp.stylemate.ui.components.ErrorNotice(it)
+                }
+                if (state.error != null && !busy) TextButton(onClick = model::retrySelectedPhoto) { Text("이 사진 다시 분석") }
                 if (busy) WornBusyOverlay(state.progress.ifBlank { "사진 읽는 중" })
-                Text("옷이 잘 보이는 사진을 골라 주세요. 옷만 찍은 사진도 가능하고, 두 명 이상 나온 사진은 사용할 수 없어요.")
+                Text("사진은 한 번에 최대 5장까지 선택할 수 있어요. 옷이 잘 보이는 사진을 골라 주세요. 옷만 찍은 사진도 가능하고, 두 명 이상 나온 사진은 사용할 수 없어요.")
                 WornPhotoUpload(hasPhoto = state.original != null, enabled = !busy, onPick = {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }, onCamera = ::takePhoto)
@@ -164,9 +194,16 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
                 if (!busy && state.original != null && (state.photo == null || state.photo?.optString("status") == "detecting")) {
                     TextButton(onClick = model::refreshPhoto) { Text("찾은 결과 확인") }
                 }
-            listOfNotNull(photoError, state.error, catalogError).forEach { Text(it, color = MaterialTheme.colorScheme.error) }
+
         }
     }
+    }
+    }
+    if (leaving) AlertDialog(onDismissRequest = { leaving = false },
+        title = { Text("사진 등록을 마칠까요?") },
+        text = { Text("이미 등록한 옷은 유지돼요. 아직 등록하지 않은 사진의 결과는 닫혀요.") },
+        confirmButton = { TextButton(onClick = { leaving = false; leave() }) { Text("등록 마치기") } },
+        dismissButton = { TextButton(onClick = { leaving = false }) { Text("계속 등록") } })
     confirmation?.let { (action, id) ->
         AlertDialog(onDismissRequest = { confirmation = null },
             title = { Text(when (action) {
