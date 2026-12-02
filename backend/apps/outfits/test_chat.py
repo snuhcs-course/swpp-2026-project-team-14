@@ -283,10 +283,13 @@ class ChatSaveTests(ChatFixture):
 
     def test_a_save_request_needs_no_model_and_saves_nothing_on_the_server(self):
         with patch('recommendation.chat_intent.parse', side_effect=AssertionError('a save needs no AI')):
-            for text, action in (('코디북에 저장해줘', 'save'), ('저장 취소해줘', 'unsave')):
-                data = self.post(text=text, directions=[]).json()
-                self.assertEqual((data['status'], data['save_action'], data['parsed_by']), (action, action, 'rules'))
-                self.assertIsNone(data['outfit'])
+            data = self.post(text='코디북에 저장해줘', directions=[]).json()
+            self.assertEqual((data['status'], data['save_action'], data['parsed_by']), ('save', 'save', 'rules'))
+            self.assertIsNone(data['outfit'])
+            # Chat only saves: taking it back is the star's job, and the phrase is never read as a save.
+            data = self.post(text='저장 취소해줘', directions=[]).json()
+            self.assertEqual((data['status'], data['save_action']), ('clarify', None))
+            self.assertIn('별', data['message'])
         self.assertFalse(Outfit.objects.exists())
 
     def test_an_edit_with_a_save_edits_first_and_asks_to_save_the_result(self):

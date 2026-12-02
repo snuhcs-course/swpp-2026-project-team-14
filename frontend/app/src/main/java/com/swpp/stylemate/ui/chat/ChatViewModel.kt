@@ -37,8 +37,6 @@ data class ChatTurn(
     val error: String? = null,
     val loading: Boolean = true,
     val before: ChatCheckpoint? = null,
-    /** The outfit this request saved to or took out of the 코디북, shown as a confirmation under the reply. */
-    val savedOutfit: Outfit? = null,
 )
 
 data class ChatState(
@@ -165,15 +163,11 @@ class ChatViewModel(private val repository: ChatRepository, private val taste: T
                     "updated" -> if (result.outfit == null || result.outfit.items.map { it.garmentId }.toSet() ==
                         turn.request.current.items.map { it.garmentId }.toSet()) attempt.failure("OUTFIT_EDIT_FAILED") else attempt.success("updated")
                     "unchanged" -> attempt.failure("OUTFIT_EDIT_FAILED", "unchanged")
-                    "clarify", "unlock", "undo", "save", "unsave" -> attempt.success(result.status)
+                    "clarify", "unlock", "undo", "save" -> attempt.success(result.status)
                     else -> attempt.failure("INVALID_RESPONSE")
                 }
                 // "코디북에 저장해줘": the edited outfit when the request also changed it, otherwise the one shown.
-                val saveTarget = when (result.saveAction) {
-                    "save" -> result.outfit ?: turn.request.current
-                    "unsave" -> turn.request.current
-                    else -> null
-                }
+                val saveTarget = if (result.saveAction == "save") result.outfit ?: turn.request.current else null
                 update(sessionId) { s ->
                     if (s.turns.none { it.id == turn.id }) return@update s  // the user took this request back
                     val undo = result.status == "undo"
@@ -184,19 +178,11 @@ class ChatViewModel(private val repository: ChatRepository, private val taste: T
                             else -> s.snapshots },
                         lockedIds = s.lockedIds
                             .intersect(current?.items?.map { it.garmentId }?.toSet() ?: emptySet()),
-                        turns = s.turns.map { t -> if (t.id == turn.id) turn.copy(loading = false, savedOutfit = saveTarget,
-                            result = when {
-                                undo && s.snapshots.isEmpty() -> result.copy(message = "되돌릴 이전 코디가 없어요.")
-                                result.status == "unsave" && saveTarget?.key !in s.savedKeys ->
-                                    result.copy(message = "이 코디는 코디북에 없어요.")
-                                else -> result
-                            }) else t })
+                        turns = s.turns.map { t -> if (t.id == turn.id) turn.copy(loading = false,
+                            result = if (undo && s.snapshots.isEmpty()) result.copy(message = "되돌릴 이전 코디가 없어요.") else result) else t })
                 }
-                if (saveTarget != null && activeId == sessionId) {
-                    val saved = saveTarget.key in mutableState.value.savedKeys
-                    if (result.saveAction == "save" && !saved) save(saveTarget)
-                    if (result.saveAction == "unsave" && saved) unsave(saveTarget)
-                }
+                // Saves through the same path as the star in the top bar, so the star shows it.
+                if (saveTarget != null && activeId == sessionId && saveTarget.key !in mutableState.value.savedKeys) save(saveTarget)
             } catch (e: CancellationException) { attempt.cancel(); throw e }
             catch (e: OutfitApiException) {
                 attempt.failure(e.code)

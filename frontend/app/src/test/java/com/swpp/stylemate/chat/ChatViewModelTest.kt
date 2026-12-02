@@ -452,12 +452,12 @@ class ChatViewModelTest {
             .put("changed_ids", JSONArray()).put("locked_ids", JSONArray()).put("unlock_ids", JSONArray())
             .put("notes", JSONArray()).put("save_action", action).toString())
 
-    @Test fun aSaveRequestSavesTheShownOutfitAndShowsItUnderTheReply() {
+    @Test fun aSaveRequestSavesTheShownOutfit() {
         server.on("POST /api/outfits/chat/", saveReply("save"))
         server.on("POST /api/outfits/", json(outfitJson("saved-1", "a", "b", saved = true).toString()))
         send("코디북에 저장해줘")
         val state = viewModel.state.await { start.key in it.savedKeys && start.key !in it.savingKeys }
-        assertEquals(start.key, state.turns.last().savedOutfit?.key)
+        assertEquals("save", state.turns.last().result?.status)
         assertEquals(1, server.requests("POST /api/outfits/").size)
     }
 
@@ -473,17 +473,13 @@ class ChatViewModelTest {
             (0 until ids.length()).map { ids.getString(it) } })
     }
 
-    @Test fun anUnsaveRequestTakesASavedOutfitOutAndSaysSoWhenItWasNotSaved() {
-        server.on("POST /api/outfits/chat/", saveReply("unsave"), saveReply("unsave"))
+    @Test fun anAlreadySavedOutfitIsNotSavedTwice() {
         server.on("POST /api/outfits/", json(outfitJson("saved-1", "a", "b", saved = true).toString()))
-        server.on("PUT /api/outfits/saved-1/", json(outfitJson("saved-1", "a", "b").toString()))
-        send("저장 취소해줘")
-        assertEquals("이 코디는 코디북에 없어요.", settled().turns.last().result?.message)
-        assertTrue(server.requests("PUT /api/outfits/saved-1/").isEmpty())
+        server.on("POST /api/outfits/chat/", saveReply("save"))
         viewModel.toggleSave(start)
         viewModel.state.await { start.key in it.savedKeys && start.key !in it.savingKeys }
-        send("코디북에서 빼줘")
-        viewModel.state.await { start.key !in it.savedKeys && start.key !in it.savingKeys && !it.busy }
-        assertEquals(false, server.requests("PUT /api/outfits/saved-1/").single().getBoolean("saved"))
+        send("코디북에 저장해줘")
+        settled()
+        assertEquals(1, server.requests("POST /api/outfits/").size)
     }
 }

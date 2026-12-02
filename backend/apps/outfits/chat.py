@@ -130,11 +130,19 @@ def process(garments, body, current_ids, locked, directions, text, history, pref
     before = {slot: by_id[gid] for slot, gid in current.items()}
     # "코디북에 저장해줘" is read by rules; what is left (if anything) is the edit request (issue #131).
     save_action, text = chat_save.read(text)
-    if save_action and not text and not [d for d in directions if d != 'different']:
+    only_save = not text and not [d for d in directions if d != 'different']
+    if save_action == chat_save.UNSAVE:
+        # Chat only saves; taking a save back stays with the star in the top bar. Read anyway, so that
+        # "저장 취소해줘" is never taken for a save.
+        save_action = None
+        if only_save:
+            return views._json({'status': 'clarify', 'outfit': None, 'changed_ids': [], 'locked_ids': locked,
+                                'unlock_ids': [], 'notes': [], 'parsed_by': 'rules', 'save_action': None,
+                                'message': '코디북에서 빼려면 오른쪽 위 별을 다시 눌러 주세요.'})
+    if save_action and only_save:
         return views._json({'status': save_action, 'outfit': None, 'changed_ids': [], 'locked_ids': locked,
                             'unlock_ids': [], 'notes': [], 'parsed_by': 'rules', 'save_action': save_action,
-                            'message': '지금 코디를 코디북에 저장할게요.' if save_action == chat_save.SAVE
-                            else '지금 코디를 코디북에서 뺄게요.'})
+                            'message': '지금 코디를 코디북에 저장했어요. 오른쪽 위 별로 확인할 수 있어요.'})
     extraction, parsed_by, notice = (chat_intent.parse(text, {
         'current': [{'slot': slot, 'name': i.name} for slot, i in before.items()],
         'locked_slots': [slot for slot, gid in current.items() if gid in locked], 'history': history,

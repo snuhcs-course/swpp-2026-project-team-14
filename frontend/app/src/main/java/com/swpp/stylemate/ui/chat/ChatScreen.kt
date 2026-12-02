@@ -17,12 +17,6 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -34,8 +28,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import com.swpp.stylemate.R
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -207,14 +199,9 @@ fun ChatScreen(
                                         "clarify", "unlock" -> "확인이 필요해요"
                                         "undo" -> "수정 취소"
                                         "save" -> "코디북 저장"
-                                        "unsave" -> "코디북에서 빼기"
                                         else -> null
                                     })
                                     if (result.changes.isNotEmpty()) ChangeReasons(result.changes)
-                                    // Most people will not think to type "저장해줘", so each new outfit offers it; a typed
-                                    // save shows the same card for the outfit it saved.
-                                    (turn.savedOutfit ?: result.outfit?.takeIf { result.status == "updated" })
-                                        ?.let { target -> OutfitSaveCard(target, state, onSave, photo) }
                                     if (result.status == "unlock" && state.turns.lastOrNull()?.id == turn.id) {
                                         OutlinedButton(onClick = { onUnlock(turn.id) },
                                             enabled = !state.busy && outfit.key == turn.request.current.key,
@@ -263,74 +250,6 @@ private fun ChangeReasons(changes: List<com.swpp.stylemate.data.chat.ChatChange>
                 Text(change.reason, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-    }
-}
-
-/**
- * Under each outfit the chat made, and under a "코디북에 저장해줘" reply: the outfit's garments, whether it is
- * in the 코디북, and one toggle — tap to save, tap again to take it out. Follows the same saved state as
- * the star in the top bar.
- */
-@Composable
-private fun OutfitSaveCard(outfit: Outfit, state: ChatState, onSave: (Outfit) -> Unit,
-                           photo: @Composable (OutfitGarment, Modifier) -> Unit) {
-    val saved = outfit.key in state.savedKeys
-    val saving = outfit.key in state.savingKeys
-    val error = state.saveErrors[outfit.key]
-    val ink = MaterialTheme.colorScheme.onSurface
-    val paper = MaterialTheme.colorScheme.background
-    val border by animateColorAsState(if (saved) ink else MaterialTheme.colorScheme.outlineVariant, label = "saveBorder")
-    Surface(shape = MaterialTheme.shapes.large, color = paper, border = BorderStroke(1.dp, border),
-        modifier = Modifier.fillMaxWidth().testTag("chat-save-card")) {
-        Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-12).dp)) {
-                outfit.items.take(3).forEach { item ->
-                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.5.dp, paper), modifier = Modifier.size(42.dp)) {
-                        photo(item, Modifier.fillMaxSize())
-                    }
-                }
-            }
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {
-                liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
-            }) {
-                Text(if (saved) "코디북에 담긴 코디" else "이 코디가 마음에 들면", style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold)
-                Text(error ?: if (saved) "다시 누르면 빠져요" else "코디북에 담아 두세요",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            SaveToggle(saved, saving, enabled = !saving && !state.busy) { onSave(outfit) }
-        }
-    }
-}
-
-/** "☆ 저장" outlined, "★ 저장됨" in ink: one pill that saves and unsaves. */
-@Composable
-private fun SaveToggle(saved: Boolean, saving: Boolean, enabled: Boolean, onToggle: () -> Unit) {
-    val ink = MaterialTheme.colorScheme.onSurface
-    val paper = MaterialTheme.colorScheme.background
-    val fill by animateColorAsState(if (saved) ink else paper, label = "saveFill")
-    val content by animateColorAsState(if (saved) paper else ink, label = "saveContent")
-    val pop by animateFloatAsState(if (saved) 1f else 0f, spring(dampingRatio = .45f, stiffness = 500f), label = "savePop")
-    Surface(onClick = onToggle, enabled = enabled, shape = RoundedCornerShape(50), color = fill, contentColor = content,
-        border = BorderStroke(1.dp, ink),
-        modifier = Modifier.heightIn(min = 40.dp).testTag("chat-save-toggle").semantics {
-            role = androidx.compose.ui.semantics.Role.Switch
-            stateDescription = if (saving) "저장 중" else if (saved) "코디북에 저장됨" else "저장 안 됨"
-            contentDescription = if (saved) "이 코디 코디북에서 빼기" else "이 코디 코디북에 저장"
-        }) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            when {
-                saving -> CircularProgressIndicator(Modifier.size(16.dp), color = content, strokeWidth = 2.dp)
-                saved -> Icon(Icons.Filled.Star, null, Modifier.size(16.dp).graphicsLayer {
-                    val s = .8f + .2f * pop; scaleX = s; scaleY = s })
-                else -> Icon(painterResource(R.drawable.ic_star_outline), null, Modifier.size(16.dp))
-            }
-            Text(if (saved) "저장됨" else "저장", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

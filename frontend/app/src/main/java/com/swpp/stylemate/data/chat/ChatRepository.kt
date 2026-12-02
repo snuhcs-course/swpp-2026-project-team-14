@@ -43,7 +43,7 @@ data class ChatResult(
     val unlockIds: Set<String>,
     val notes: List<String>,
     val changes: List<ChatChange> = emptyList(),
-    /** "save" or "unsave" when the request asked for the 코디북 ("코디북에 저장해줘"); the app does it. */
+    /** "save" when the request asked to save to the 코디북 ("코디북에 저장해줘"); the app does it. */
     val saveAction: String? = null,
 )
 
@@ -78,7 +78,7 @@ class ChatRepository(
                 json.optJSONObject("outfit")?.let(OutfitRepository::parseOutfit),
                 strings(json, "changed_ids").toSet(), input.lockedIds,
                 strings(json, "unlock_ids").toSet(), strings(json, "notes"), changes(json),
-                json.optString("save_action").takeIf { it == "save" || it == "unsave" })
+                json.optString("save_action").takeIf { it == "save" })
         } catch (e: JSONException) {
             throw OutfitApiException("INVALID_RESPONSE", "응답을 읽지 못했어요. 다시 시도해 주세요.")
         }
