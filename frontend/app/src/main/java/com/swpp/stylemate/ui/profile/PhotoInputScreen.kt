@@ -156,7 +156,7 @@ fun PhotoInputScreen(
             }
 
             Spacer(Modifier.height(12.dp))
-            PrivacyNote()
+            PrivacyNote(showSteps = false)
             Spacer(Modifier.height(12.dp))
             ClothingTip()
 

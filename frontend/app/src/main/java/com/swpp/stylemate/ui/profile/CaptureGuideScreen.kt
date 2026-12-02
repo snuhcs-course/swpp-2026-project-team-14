@@ -99,7 +99,7 @@ fun CaptureGuideScreen(onStart: () -> Unit, onSkip: () -> Unit, returnToInput: B
 }
 
 @Composable
-fun PrivacyNote() {
+fun PrivacyNote(showSteps: Boolean = true) {
     // Body photos can show underwear, so where they are chosen the deletion is the loudest thing on the
     // screen: an ink card, and what happens to the photo as three steps (issue #139). The server analyses
     // them in memory and drops them (backend body_analysis/pipeline.py); the app drops its copies too.
@@ -126,7 +126,8 @@ fun PrivacyNote() {
                     color = paper.copy(alpha = .75f))
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The photo screen keeps the card short so the photo slots and inputs stay in view.
+        if (showSteps) Row(verticalAlignment = Alignment.CenterVertically) {
             listOf("전송", "치수 분석", "즉시 삭제").forEachIndexed { index, step ->
                 if (index > 0) Box(Modifier.weight(1f).height(1.dp).background(paper.copy(alpha = .35f)))
                 val last = index == 2
