@@ -328,7 +328,7 @@ fun WardrobeRoute(
 
     val editing = wardrobe.records.find { it.getString("id") == editingId }
     if (wornRegistration) {
-        WornRegistration(account, onBack = { wardrobeModel.cancelRegistration(); wornRegistration = false }, onBatchSaved = {
+        WornRegistration(account, onBack = { wardrobeModel.cancelRegistration(); wornRegistration = false; if (initialCategory == "photo") onCancel?.invoke() }, onBatchSaved = {
             wardrobeModel.completeRegistration()
             wornRegistration = false
             wardrobePages.removeState("collection")

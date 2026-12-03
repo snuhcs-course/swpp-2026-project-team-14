@@ -79,13 +79,6 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
     var records by remember { mutableStateOf(emptyList<JSONObject>()) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
-    var registeringPhotos by rememberSaveable { mutableStateOf(false) }
-    if (registeringPhotos) {
-        com.swpp.stylemate.ui.wardrobe.WornRegistration(account,
-            onBack = { registeringPhotos = false; refresh++ },
-            onBatchSaved = { registeringPhotos = false; refresh++ })
-        return
-    }
     var checkingExistingAccount by remember { mutableStateOf(progress.step == 1) }
     LaunchedEffect(progress.step, refresh) {
         if (progress.step in setOf(1, 6, 8)) {

@@ -288,14 +288,21 @@ internal fun WornProcessingIndicator(message: String) {
 internal fun WornBusyOverlay(message: String) {
     androidx.compose.ui.window.Dialog(onDismissRequest = {}, properties = androidx.compose.ui.window.DialogProperties(
         dismissOnBackPress = false, dismissOnClickOutside = false)) {
-        var displayed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(message) }
-        val latest by androidx.compose.runtime.rememberUpdatedState(message)
-        androidx.compose.runtime.LaunchedEffect(Unit) {
-            while (true) {
-                kotlinx.coroutines.delay(4000)
-                displayed = latest
-            }
-        }
-        WornProcessingIndicator(displayed)
+        WornProcessingIndicator(rememberProgressMessage(message))
     }
+}
+
+
+/** Keep brief intermediate states from flashing, without delaying completion or errors. */
+@Composable
+internal fun rememberProgressMessage(message: String): String {
+    var displayed by remember { mutableStateOf(message) }
+    val latest by rememberUpdatedState(message)
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(4000)
+            displayed = latest
+        }
+    }
+    return displayed
 }
