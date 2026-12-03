@@ -1,159 +1,208 @@
-<p align="center">
-  <img src="frontend/app/src/main/res/drawable-nodpi/stylemate_icon.png" alt="StyleMate wardrobe icon" width="112" />
-</p>
+# StyleMate – AI Fashion Partner · Iteration 5 Demo
 
-<h1 align="center">StyleMate</h1>
+SWPP 2026 Fall · Team 14 ([Hyeon U Jeong](https://github.com/jhu-01), [Dongkun Moon](https://github.com/moondongkun), [Kihwan Kim](https://github.com/LOV-ING-U), [Juhyeon Choi](https://github.com/cheeze-hyeon))
 
-<p align="center"><strong>Your wardrobe, styled for you.</strong></p>
+StyleMate is an Android app that uses the user's wardrobe, body profile and preferences to suggest outfits. Iteration 5 improves outfit browsing, recommendation and chat feedback, virtual fitting, release connectivity and beta-test instrumentation.
 
-<p align="center">
-  <a href="https://m.onestore.co.kr/v2/ko-kr/app/0001012451">Get it on ONE store</a> ·
-  <a href="https://github.com/snuhcs-course/swpp-2026-project-team-14/releases/latest">Download APK</a> ·
-  <a href="https://github.com/snuhcs-course/swpp-2026-project-team-14/wiki">Project Wiki</a> ·
-  <a href="LICENSE">MIT License</a>
-</p>
+This submission uses `main` at [`a327430`](https://github.com/snuhcs-course/swpp-2026-project-team-14/commit/a327430a4bb68ffc4808472d022986944db7c8f6), verified on 3 December 2026. App version: **0.2.4** (`versionCode 6`). Submission branch: `iteration-5-demo`; tracking issue: [#144](https://github.com/snuhcs-course/swpp-2026-project-team-14/issues/144).
 
-StyleMate is an Android app for people who want to spend less time deciding what to wear. Build a digital wardrobe from photos, get outfit recommendations for your weather and preferences, refine them through chat, and preview the result with virtual try-on.
+## Demo video
 
-Developed by **Team 14** for Software Development Principles and Practice at Seoul National University, Fall 2026. The app interface is in Korean.
+The Iteration 5 recording has not been attached yet. **Try the demo** below describes the current walkthrough.
 
-## Screenshots
+---
 
-| Select clothes from a photo | Review before saving | Your wardrobe | Virtual try-on result |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/readme/photo-selection.png" alt="Selecting a cardigan and jeans detected in a worn photo" width="190" /> | <img src="docs/readme/registration-review.png" alt="Reviewing extracted garment images and editable attributes" width="190" /> | <img src="docs/readme/wardrobe.png" alt="The wardrobe with saved clothes and category filters" width="190" /> | <img src="docs/readme/virtual-fitting-result.png" alt="A completed virtual fitting of a cardigan and jeans" width="190" /> |
+## What this demo demonstrates
 
-## Features
+### Features implemented
 
-- **Photo wardrobe:** identify garments and suggest names, categories and colours. Separate clothes from a worn photo with virtual try-off, review the generated images and attributes, and save selected items.
-- **Body profile:** estimate body measurements from front and side photos and your height.
-- **Outfit recommendations:** combine clothes you own using the weather, your style preferences and an optional body profile.
-- **Chat-based editing:** ask for changes in natural language, keep selected garments locked, and see why an outfit was suggested.
-- **Codi Book:** save outfits, revisit them and leave feedback on recommendations.
-- **Virtual try-on:** preview an outfit on your own photo or a built-in virtual model, with background generation and a completion notification.
-- **Matching items:** find complementary items and open product searches for clothes you may want to add.
+- **Accounts and profiles:** required sign-in, account-owned wardrobes and outfits, style preferences, and optional body measurements from front/side photos and height.
+- **Photo wardrobe and try-off:** identify garments in a garment-only photo or a photo of one person, select garments, generate standalone images, review attributes and save. Browse the hanging wardrobe, search/filter items and open garment details. AR/manual measurement is a separate registration path.
+- **Outfit recommendations and Codi Book:** weather-aware outfits from owned garments, alternatives with explanations, refresh, feedback and saved outfits. Start a recommendation from a selected garment to keep it included.
+- **Conversational editing:** keep selected garments locked, send conditions or a free-text request, read the reason for the change and save the result. Place/date requests use forecast context when available.
+- **Matching and wardrobe analysis:** find partners for one garment or identify missing items across the wardrobe, inspect supporting owned garments and open Musinsa searches.
+- **Virtual fitting:** use a gallery photo or a built-in body-matched model, follow generation progress, reopen the result and save it to the gallery. Completion notifications follow the user's setting and permission.
+- **Beta evaluation:** feature timing, failures, outfit duplicates, satisfaction prompts and crash/ANR diagnostics support the beta evaluation.
 
-## Getting Started
+### Major progress made during Iteration 5
 
-### Prerequisites
+| Area | Iteration 4 | Iteration 5 |
+| --- | --- | --- |
+| Release and connectivity | School HTTP endpoint used by debug builds | Release HTTP exception limited to the school host, gateway verification before API requests, updated launcher artwork and version 0.2.4 ([#88](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/88), [#90](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/90), [#92](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/92), [#128](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/128)) |
+| Account data flow | Required sign-in with legacy guest-import code retained | Removed guest-snapshot import and consolidated the account-based flow ([#96](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/96)) |
+| Recommendations and chat | Outfit alternatives, edits and saving | Less repetition on refresh, immediate explanations and duplicate outfit-save prevention ([#94](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/94)) |
+| Wardrobe and outfit UI | Monochrome cards and garment browsing | Hanging wardrobe rail, background-free cutouts, styled layouts and press-to-spread outfit previews ([#107](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/107), [#109](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/109), [#112](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/112), [#125](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/125)) |
+| Context and selection | General recommendations and region selection | Recommendations anchored to a selected garment, searchable map-based regions and corrected same-name place selection ([#118](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/118), [#125](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/125), [#127](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/127)) |
+| Virtual fitting | Background generation and result viewing | Progress stages, scan-reveal loading, person/full-body checks, improved retry/result handling and parallel garment-photo downloads ([#94](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/94), [#98](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/98), [#114](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/114), [#116](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/116)) |
+| Beta evaluation and reliability | Regression tests and evaluation scripts | Usage metrics and CSV exports, satisfaction prompts, crash/ANR diagnostics, server alerts and daily-backup configuration ([#100](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/100), [#104](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/104), [#111](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/111), [#120](https://github.com/snuhcs-course/swpp-2026-project-team-14/pull/120)) |
 
-**To use the app**
+Known limitations in this demo:
+- Vision, free-text chat and image generation need server-side provider credentials, internet access and available credit. Image generation can take tens of seconds.
+- Fitting jobs use a process-local queue; restarting the backend can interrupt unfinished jobs.
+- The deployed API uses the school HTTP exception. Release builds block other cleartext destinations.
+- Physical AR measurement requires an ARCore-supported phone. The validation below used an emulator for app interactions.
 
-- An Android phone running **Android 8.0 or later** (API 26+) and an internet connection.
-- An account created in the app. Body analysis and wardrobe registration can be skipped during onboarding.
-- Photos for the features you want to try: a clothing or worn-outfit photo for registration, front and side photos plus height for body analysis, and a personal photo or built-in model for virtual try-on.
+---
 
-The camera is used when taking photos. AR garment measurement requires an ARCore-supported device; other app features can be used without ARCore. Calendar and notification permissions are requested for the corresponding features.
+## How to run the demo
 
-**To build from source**
+### Environment we used
 
-- Android Studio with Android SDK **36** and **JDK 21**. The repository includes the Gradle wrapper.
-- Kotlin and other Android dependencies are resolved by Gradle; see the [version catalog](frontend/gradle/libs.versions.toml).
-- For a self-hosted backend: **Python 3.12**, **MySQL 8.4**, and a server-side **OpenRouter API key**. Docker builds prepare the local inference models. A GPU is not required by the current runtime.
+| Component | Environment |
+| --- | --- |
+| OS | Windows 11 |
+| Android development | Android Studio, SDK platform 36, build tools 36.0.0 |
+| Java and build | JDK 21, Gradle wrapper 9.3.1, AGP 9.1.1 |
+| App testing / supported OS | Android API 36 x86_64 emulator; minimum Android 8.0 (API 26) |
+| Backend | Python 3.12, Django 5.2.17, MySQL 8.4, ONNX Runtime and MediaPipe; CPU execution |
+| Deployment | Docker/Gunicorn, K3s and Argo CD on the school server |
+| External APIs | OpenRouter for vision/chat/image generation; Open-Meteo for weather; Nominatim/OpenStreetMap for place search |
 
-### Installation
+An Android phone or emulator is sufficient for the main walkthrough. Allow camera access when taking photos; calendar and notification permissions are used by their corresponding features. Models run on the backend, so the phone does not need a model download or dedicated GPU.
 
-Install StyleMate from **[ONE store](https://m.onestore.co.kr/v2/ko-kr/app/0001012451)**, or download the signed `.apk` from [GitHub Releases](https://github.com/snuhcs-course/swpp-2026-project-team-14/releases/latest).
+### Option A: use the deployed server
 
-Open the app, sign up or log in, and complete your style preferences. Add tops and bottoms to your wardrobe to start outfit recommendations. Body analysis is optional.
+Store page: [StyleMate on ONE store](https://m.onestore.co.kr/v2/ko-kr/app/0001012451). To run the exact submission source:
 
-### Build the Android app
+1. Clone the submission branch and open `frontend/` in Android Studio:
 
-```bash
-git clone --branch main https://github.com/snuhcs-course/swpp-2026-project-team-14.git
-cd swpp-2026-project-team-14/frontend
-./gradlew -Pstylemate.apiBaseUrl=http://swpp26t14.147-46-242-169.sslip.io assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```powershell
+   git clone --branch iteration-5-demo --single-branch https://github.com/snuhcs-course/swpp-2026-project-team-14.git
+   cd swpp-2026-project-team-14
+   ```
+
+2. Install SDK platform 36 and build tools 36.0.0. Let Android Studio create `frontend/local.properties` with your SDK path. Build from `frontend/`, explicitly selecting the school API:
+
+   ```powershell
+   cd frontend
+   .\gradlew.bat -Pstylemate.apiBaseUrl=http://swpp26t14.147-46-242-169.sslip.io assembleDebug
+   ```
+
+3. Start an Android emulator or connect an unlocked USB-debugging phone, then install:
+
+   ```powershell
+   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+The application ID is `com.swpp.stylemate`. A CI-built debug APK is also available from [the main Frontend CI run](https://github.com/snuhcs-course/swpp-2026-project-team-14/actions/runs/46062513571), under `stylemate-debug-apk`.
+
+The API is `http://swpp26t14.147-46-242-169.sslip.io`; its health endpoint returns `{"status":"ok"}`. The app verifies the school's gateway before API calls. The hosted backend follows deployment of `main`; option B runs this snapshot's backend locally. Rebuild after changing the API address.
+
+### Option B: run everything locally
+
+**1. Start the backend** (PowerShell, from the repository root)
+
+Prepare a MySQL database and application user, then create the Python environment:
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-On Windows, use `.\gradlew.bat` instead of `./gradlew`. To use the deployed backend in Android Studio, open `frontend/`, add `stylemate.apiBaseUrl=http://swpp26t14.147-46-242-169.sslip.io` to `frontend/local.properties`, sync Gradle, and run the `app` configuration.
+Fill in `backend/.env`: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `DJANGO_SECRET_KEY` and `OPENROUTER_API_KEY`. Set `CHAT_PROVIDER=openrouter`. Set `DJANGO_ALLOWED_HOSTS` for the address you use; the example already lists localhost, 127.0.0.1 and 10.0.2.2. Keep credentials out of Git. Authentication and account-owned service data require MySQL.
 
-The command above connects to the team's deployed backend. For a local backend, set `stylemate.apiBaseUrl` in `frontend/local.properties` or pass it with `-P`: use `http://10.0.2.2:8000` for the Android emulator, or follow the [USB and Wi-Fi connection instructions](docs/wardrobe/local-development.md#6-android-연결) for a physical device.
+Prepare the pose and clothing-segmentation models:
 
-### Run your own backend
+```powershell
+New-Item -ItemType Directory -Force models | Out-Null
+curl.exe --fail -L -o models/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
+if ((Get-FileHash models/pose_landmarker_heavy.task -Algorithm SHA256).Hash.ToLowerInvariant() -ne '64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b') { throw 'Pose model checksum mismatch' }
+.\.venv\Scripts\python.exe manage.py prepare_worn_model
+```
 
-1. Prepare a MySQL database and user, then copy `backend/.env.example` to `backend/.env`.
-2. Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `OPENROUTER_API_KEY`. Set `CHAT_PROVIDER=openrouter` to use OpenRouter for chat as well. Keep API keys on the server.
-3. Prepare the MediaPipe, HRNet and SegFormer models. The [Dockerfile](backend/Dockerfile) downloads and verifies the required files during the build; native Python setup is described in the [backend guide](backend/README.md) and [model preparation instructions](docs/wardrobe/local-development.md#4-모델-준비).
-4. Run `python manage.py migrate`, then `python manage.py runserver 0.0.0.0:8000` from `backend/` in the configured Python environment. The Docker image uses Gunicorn instead of the development server.
+Export the garment landmark model in a separate environment:
 
-Protected service APIs require an authenticated account and a configured MySQL database. Registration, login and `GET /healthz/` are public. Deployment configuration is in [`infra/`](infra/) and the [school server guide](docs/deployment/school-cpu.md).
+```powershell
+py -3.12 -m venv private/model-export-venv
+.\private\model-export-venv\Scripts\python.exe -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+.\private\model-export-venv\Scripts\python.exe -m pip install onnx==1.19.0
+.\private\model-export-venv\Scripts\python.exe scripts/prepare_landmarks.py
+```
 
-## Technology
+The model scripts download pinned weights and verify checksums. Recommendation models are included; the original K-Fashion dataset is unnecessary for execution. Initial model downloads and export need extra time and disk space.
 
-| Layer | Stack |
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+$env:DJANGO_DEBUG = '1'
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --noreload
+```
+
+Keep the server terminal open and check `http://127.0.0.1:8000/healthz/`. The [Dockerfile](backend/Dockerfile) prepares the models during image build. See [backend setup](backend/README.md), [wardrobe development](docs/wardrobe/local-development.md) and [deployment](docs/deployment/school-cpu.md) for database, model and storage details.
+
+**2. Run the app**
+
+Set the debug API address in `frontend/local.properties`, or pass `-Pstylemate.apiBaseUrl=...` when building:
+
+| Connection | API base URL |
 | --- | --- |
-| Android app | Kotlin, Jetpack Compose, Material 3, WorkManager, OkHttp; ARCore for garment measurement |
-| Backend | Python 3.12, Django, Gunicorn |
-| Local model inference | MediaPipe, ONNX Runtime, NumPy, OpenCV |
-| Application database | MySQL 8.4 |
-| Deployment | Docker, Kubernetes/k3s, Argo CD, GitHub Actions |
+| Android emulator | `http://10.0.2.2:8000` |
+| USB phone with reverse forwarding | `http://127.0.0.1:8000` |
 
-## APIs and AI Models
+For USB, run this in another terminal and repeat it after reconnecting:
 
-### Hosted AI services
+```powershell
+adb -d reverse tcp:8000 tcp:8000
+```
 
-The following model IDs are the defaults in the `main` source. Vision, try-off and chat models can be changed through server configuration; virtual try-on currently uses a fixed model ID.
+Build and install as in option A, using the local API address. USB reverse must remain active for the phone to reach the PC's loopback address.
 
-| Feature | Provider and model | Implementation |
-| --- | --- | --- |
-| Garment attributes and worn-photo detection | Google via OpenRouter: `google/gemini-3.5-flash-lite` | [Vision settings](backend/config/settings.py), [garment analysis](backend/apps/wardrobe/analysis.py) |
-| Virtual try-off image generation | Google via OpenRouter: `google/gemini-2.5-flash-image` | [Try-off generation](backend/apps/wardrobe/worn.py) |
-| Natural-language chat requests | Google via OpenRouter: `google/gemini-3.1-flash-lite`; direct Gemini API also supported as `gemini-3.1-flash-lite` | [Provider selection](backend/recommendation/chat_intent.py) |
-| Virtual try-on | Google via OpenRouter: `google/gemini-nano-banana-2.1`, 2K output | [Fitting generation](backend/apps/fittings/generation.py) |
+### Try the demo
 
-Sources: [OpenRouter model catalog](https://openrouter.ai/models), [Google Gemini documentation](https://ai.google.dev/gemini-api/docs). API use is governed by the [OpenRouter terms](https://openrouter.ai/terms) and the applicable [Google Gemini terms](https://ai.google.dev/gemini-api/terms).
+Prepare two outfit photos showing one person with different tops and bottoms; one can include an open coat. For body analysis, prepare front and side photos of the same person and enter height. A built-in model can be used for fitting without a personal photo.
 
-### Local models
+1. **Register/sign in:** create an account and choose fit and mood preferences. A new account starts with an empty wardrobe.
+2. **Body profile (optional):** enter height and select front/side photos, analyse and review the measurements. You can continue with recommendations without body analysis.
+3. **Add clothes:** open **옷장 → 등록하기 → 사진으로 등록**, select an outfit photo, review the detected clothes, choose images and save. Repeat with the second photo to prepare alternatives. The validation used two tops, two bottoms and one outerwear item.
+4. **Home and Codi Book:** inspect the recommended outfit, swipe between alternatives, read its explanation, refresh and save. Open the Codi Book to check the saved entry.
+5. **Chat:** open **대화로 수정하기**, lock the bottom and request `하의는 그대로 두고 상의를 더 밝게 바꿔줘`. Check the changed top, retained bottom and explanation, then save the result.
+6. **Garment-based recommendations and matching:** open a garment and request an outfit including it. Also inspect its matching suggestions and the wardrobe analysis, then open a Musinsa search. Overall wardrobe analysis needs at least four garments including a top and bottom.
+7. **Virtual fitting:** from an outfit, open **가상 피팅**, choose a gallery photo or enter gender/height/weight for a virtual model, follow progress and save the generated result to the gallery.
+8. **Account navigation:** open **MY → 계정 설정 → 로그아웃**, confirm and check that the login screen returns.
 
-| Model and source | Use in StyleMate | Upstream licence or terms |
-| --- | --- | --- |
-| [MediaPipe Pose Landmarker Heavy / BlazePose GHUM](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) — Google | Body landmarks and person segmentation for measurement estimation | [MediaPipe Apache-2.0](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE); [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf) |
-| [GarmentIQ HRNet](https://huggingface.co/lygitdata/garmentiq) — lygitdata | Garment landmarks for measurement assistance | [MIT](https://github.com/lygitdata/GarmentIQ/blob/6eba6d65f462647b48e9eed24440d609e9e671d6/LICENSE) |
-| [SegFormer B2 Clothes](https://huggingface.co/mattmdjaga/segformer_b2_clothes/blob/584abc1e1d260e23c0fc627c5217a09b2b461046/README.md) — mattmdjaga / NVIDIA | Garment segmentation before virtual try-off generation | [NVIDIA SegFormer licence](https://github.com/NVlabs/SegFormer/blob/master/LICENSE): non-commercial research and evaluation use |
-| StyleMate recommendation models — Team 14 | Outfit compatibility statistics, calibration and a masked-attribute Transformer | Trained using K-Fashion; see the data attribution below and [recommendation documentation](docs/recommendation/README.md) |
-| StyleMate measurement correction and clothing classifier — Team 14 | Body-measurement correction and clothing-condition estimation | Trained on synthetic Anny bodies; see the data attribution below |
+### Tests
 
-### Other services and data APIs
+From the repository root (PowerShell):
 
-| Source | Use in StyleMate | Attribution and terms |
-| --- | --- | --- |
-| [Open-Meteo](https://open-meteo.com/) | Current weather and forecasts for outfit recommendations | Weather data by Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [data licence](https://open-meteo.com/en/licence). The [free API terms](https://open-meteo.com/en/terms) cover non-commercial use. StyleMate derives weather bands from the returned values. |
-| [Nominatim](https://nominatim.org/) / OpenStreetMap | Place search for selecting the weather region | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The public service has a [usage policy](https://operations.osmfoundation.org/policies/nominatim/) covering attribution, identification, caching and rate limits. |
-| [Musinsa](https://www.musinsa.com/search/goods) | Opens external product search results for matching items | Links to the retailer's search page; product data is not supplied through a Musinsa API. |
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe manage.py test apps.users apps.wardrobe apps.outfits apps.fittings apps.usage --settings=config.test_settings --noinput
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run --settings=config.test_settings
+cd ..\frontend
+.\gradlew.bat -Pstylemate.apiBaseUrl=http://swpp26t14.147-46-242-169.sslip.io assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug
+.\gradlew.bat assembleRelease
+```
 
-## Database and Dataset Sources
+Fresh validation on **3 December 2026**, against the same application source as this branch:
 
-| Resource and source | Use in StyleMate | Licence or data terms |
-| --- | --- | --- |
-| [MySQL Community Server 8.4](https://dev.mysql.com/doc/refman/8.4/en/) — Oracle / MySQL contributors | Stores accounts, body profiles, garments, outfits and feedback | [GPL-2.0 with the upstream additional permissions](https://github.com/mysql/mysql-server/blob/8.4/LICENSE). The database server is a separate backend service. |
-| [K-Fashion Image dataset](https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=51) — AI Hub / NIA; built by Opinionlive | Training and validation of the outfit recommendation models and compatibility statistics | [AI Hub data-use policy](https://www.aihub.or.kr/intrcn/guid/usagepolicy.do?currMenu=151&topMenu=105). The project credits AI Hub/NIA for the data. Raw dataset images and annotations are excluded from this repository and the deployed runtime. |
-| Team-generated synthetic bodies based on [NAVER Anny](https://github.com/naver/anny) | Training and benchmarking the body-measurement correction and clothing classifier | [Anny licensing](https://github.com/naver/anny#license): Apache-2.0 code and CC0 base body assets; see upstream notices for individual assets. |
+| Check | Result |
+| --- | --- |
+| Android builds and lint | Debug, AndroidTest and Release built; lintDebug: 0 errors, 44 warnings and 5 hints; lintVitalRelease passed |
+| Android JVM tests | 466 passed, no failures or skips |
+| Backend | 330 pytest cases passed, 1 model-file-dependent case skipped; 330 Django tests passed |
+| Real pose model | Main code loaded the checksum-verified MediaPipe heavy model and ran a blank-image CPU inference successfully |
+| Migrations | No changes detected |
+| Selected device tests | 70 run: 65 passed, 5 failed due to stale UI paths/text or an invalid weather fixture |
+| Release network policy and live connection | 6/6 passed on a non-debuggable release APK signed with a temporary test key |
+| School-server API and app walkthrough | Account/profile, five-garment registration, one real try-off, body analysis, recommendation, locked chat editing, outfit saving, virtual fitting and gallery saving succeeded |
 
-The application schema and Django migrations are developed by Team 14. Automated API tests use an isolated in-memory SQLite database. Account data and user-uploaded photos are separate from the training datasets.
+The selected device suites were `AuthenticationFlowTest`, `OnboardingTest`, `ChatScreenTest`, `WornRegistrationTest`, `WornPreviewTest`, `PhotoFittingTest`, `FittingFlowTest` and `FittingWorkerTest`. Failures came from the old logout path, an authentication fixture returning user JSON for weather requests, the old registration/upload labels and a non-unique `처리 중` selector. Actual logout, registration navigation and photo-picker opening succeeded in the manual walkthrough. Malformed HTTP 200 weather JSON still needs stronger exception handling.
 
-## Project Documentation
+Automated backend tests used isolated SQLite and mocked paid providers. The separate live walkthrough used a new test account and synthetic UAT photos on the school server. Body analysis also returned the expected errors for no-person photos, height below the accepted range and a missing side photo. Physical AR measurement and real-person measurement accuracy were not evaluated in this run. The server health response does not identify the deployed commit; these live checks establish compatibility with this snapshot, while local tests ran the pinned source directly.
 
-- [GitHub Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-14/wiki) — requirements, design, testing and iteration deliverables
-- [Backend setup and API overview](backend/README.md)
-- [Wardrobe implementation](docs/wardrobe/wardrobe-spec.md)
-- [Recommendation and chat](docs/recommendation/README.md)
-- [Body analysis](docs/body-analysis/02-design.md)
-- [Virtual try-on](docs/tryon/README.md)
-- [Deployment and monitoring](docs/deployment/school-cpu.md)
+---
 
-## Team
+## Repository layout
 
-- [Hyeon U Jeong](https://github.com/jhu-01)
-- [Dongkun Moon](https://github.com/moondongkun)
-- [Juhyeon Choi](https://github.com/cheeze-hyeon)
-- [Kihwan Kim](https://github.com/LOV-ING-U)
+| Path | Contents |
+| --- | --- |
+| `frontend/` | Android screens, repositories, stores and tests |
+| `backend/` | Django API, body analysis, recommendation models, wardrobe and fitting services |
+| `backend/eval/` | Fixed AI evaluation cases, rubrics and results |
+| `backend/loadtest/` | Recommendation API load-test scripts |
+| `infra/` | Kubernetes manifests managed by Argo CD |
+| `docs/` | Design, API, development, deployment and screenshot assets |
 
-## License
-
-StyleMate's original source code is licensed under the **[MIT License](LICENSE)**.
-
-Third-party code, libraries, model weights, datasets and API services retain their own licences and terms, including the model and data conditions listed above. The MIT licence for StyleMate does not replace those conditions.
-
-The app icon and built-in illustrative images were created by Team 14 with Codex ImageGen. The screenshots above were captured from the app. App text uses the device's system font.
-
+Requirements, design and testing documents are on the [GitHub Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-14/wiki). The [main snapshot README](https://github.com/snuhcs-course/swpp-2026-project-team-14/blob/a327430a4bb68ffc4808472d022986944db7c8f6/README.md#apis-and-ai-models) lists API, model and dataset sources. Original project code uses the [MIT License](LICENSE); third-party components retain their own terms.
