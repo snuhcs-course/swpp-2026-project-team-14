@@ -198,6 +198,7 @@ fun ChatScreen(
                                         "unchanged" -> "변경 없음"
                                         "clarify", "unlock" -> "확인이 필요해요"
                                         "undo" -> "수정 취소"
+                                        "save" -> "코디북 저장"
                                         else -> null
                                     })
                                     if (result.changes.isNotEmpty()) ChangeReasons(result.changes)
