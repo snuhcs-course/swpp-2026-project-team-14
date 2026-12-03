@@ -78,6 +78,31 @@ class WardrobeRedesignTest {
         }
     }
 
+    @Test fun gridDensityCanBeChangedWithoutGestures() {
+        compose.setContent { StyleMateTheme { WardrobeScreen(fixtures(), null, false, {}) } }
+        openFullGrid()
+        compose.onNodeWithText("2열").assertIsSelected()
+        compose.onNodeWithText("4열").performClick().assertIsSelected()
+        compose.onNodeWithText("3열").performClick().assertIsSelected()
+        compose.onNodeWithText("2열").performClick().assertIsSelected()
+        compose.onNodeWithText("등록하기").assertIsDisplayed()
+    }
+
+    @Test fun pinchingChangesOnlyOneGridStepPerGesture() {
+        compose.setContent { StyleMateTheme { WardrobeScreen(fixtures(), null, false, {}) } }
+        openFullGrid()
+        compose.onNodeWithTag("wardrobe-adjustable-grid").performTouchInput {
+            down(0, androidx.compose.ui.geometry.Offset(width * .2f, height * .5f))
+            down(1, androidx.compose.ui.geometry.Offset(width * .8f, height * .5f))
+            repeat(5) { step ->
+                moveTo(0, androidx.compose.ui.geometry.Offset(width * (.2f + .04f * (step + 1)), height * .5f))
+                moveTo(1, androidx.compose.ui.geometry.Offset(width * (.8f - .04f * (step + 1)), height * .5f))
+            }
+            up(0); up(1)
+        }
+        compose.onNodeWithText("3열").assertIsSelected()
+    }
+
     @Test fun captureReferenceWardrobe() {
         val items = fixtures()
         compose.setContent { StyleMateTheme { WardrobeScreen(items, null, false, {}, onDelete = {}) } }

@@ -83,6 +83,8 @@ fun AnalyzingScreen() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(28.dp))
+            PhotosDeletedLine("분석이 끝나는 즉시 사진을 삭제해요")
         }
     }
 }
@@ -123,6 +125,8 @@ fun ReviewScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(6.dp))
+            PhotosDeletedLine("사진은 삭제했어요. 치수 숫자만 남아요.")
             state.warnings.forEach { WarningBanner(it) }
             state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.reference?.let { ReferenceNote(it, state.lastInput?.heightCm) }
@@ -137,6 +141,8 @@ fun ReviewScreen(
 
             val heightCm = state.lastInput?.heightCm ?: state.heightCm
             if (heightCm != null) {
+                BodyFrameSection(com.swpp.stylemate.data.bodyFrameOf(state.measurements, heightCm,
+                    state.lastInput?.gender ?: state.gender, state.detectedClothing))
                 InsightSection(buildInsights(state.measurements, heightCm, state.detectedClothing))
             }
 
@@ -276,7 +282,8 @@ private fun EditMeasurementDialog(
     onSave: (Double) -> Unit,
 ) {
     var text by remember { mutableStateOf(formatNumber(measurement.valueCm)) }
-    val value = text.toDoubleOrNull()?.takeIf { it in 5.0..250.0 }
+    val range = measurement.type.savableRange
+    val value = text.toDoubleOrNull()?.takeIf { it in range }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${measurement.type.label} 수정") },
@@ -287,6 +294,7 @@ private fun EditMeasurementDialog(
                 label = { Text("cm") },
                 singleLine = true,
                 isError = value == null,
+                supportingText = { Text("${formatNumber(range.start)}~${formatNumber(range.endInclusive)} cm 사이로 입력") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
         },

@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from recommendation.body import Body, UnknownBody
 
-# plausible ranges (cm) so a typo cannot turn every garment into "too small"
+# Wide ranges (cm) that only stop impossible values (a typo, a stray minus) from turning every garment
+# into "too small". They cover very thin, very large, very short and very tall bodies (#129).
 RANGES = {
-    "height": (100, 230), "chest": (50, 180), "waist": (40, 180), "hip": (50, 190), "shoulder": (25, 70),
-    "inseam": (40, 120), "torso_length": (30, 90), "sleeve_length": (30, 100), "outseam": (60, 140),
-    "thigh": (30, 100),
+    "height": (100, 230), "chest": (40, 200), "waist": (30, 200), "hip": (40, 220), "shoulder": (15, 80),
+    "inseam": (20, 130), "torso_length": (20, 110), "sleeve_length": (20, 120), "outseam": (40, 160),
+    "thigh": (15, 120),
 }
 GENDERS = ("female", "male", "unspecified")
 

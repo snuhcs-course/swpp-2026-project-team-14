@@ -88,6 +88,88 @@ class WornBatchViewModel internal constructor(
     private var upload: ByteArray? = null
     private var job: Job? = null
 
+    private data class PhotoDraft(val state: WornBatchState, val bytes: ByteArray?, val operationId: String)
+    private val drafts = mutableListOf<PhotoDraft>()
+    private var photoLoaders = emptyList<suspend () -> Pair<Bitmap?, ByteArray>>()
+    private val mutablePhotoIndex = MutableStateFlow(0)
+    val photoIndex = mutablePhotoIndex.asStateFlow()
+    private val mutablePhotoCount = MutableStateFlow(0)
+    val photoCount = mutablePhotoCount.asStateFlow()
+
+    fun selectPhoto(index: Int) {
+        if (mutable.value.busy || index !in drafts.indices) return
+        drafts[mutablePhotoIndex.value] = PhotoDraft(mutable.value, upload, uploadId)
+        activatePhoto(index)
+    }
+
+    private fun activatePhoto(index: Int) {
+        val draft = drafts[index]
+        mutablePhotoIndex.value = index
+        upload = draft.bytes
+        uploadId = draft.operationId
+        mutable.value = draft.state.copy(busy = false)
+    }
+
+    fun photoStatus(index: Int): String {
+        val value = if (index == mutablePhotoIndex.value) mutable.value else drafts.getOrNull(index)?.state
+        return when {
+            value == null -> "대기"
+            value.savedCount > 0 -> "등록 완료"
+            value.error != null -> "확인 필요"
+            value.busy -> "처리 중"
+            else -> "결과 확인"
+        }
+    }
+
+    fun hasSavedPhotos() = mutable.value.savedCount > 0 || drafts.any { it.state.savedCount > 0 }
+
+    fun allPhotosSaved(): Boolean {
+        if (drafts.isEmpty()) return mutable.value.savedCount > 0
+        return drafts.indices.all { index ->
+            (if (index == mutablePhotoIndex.value) mutable.value else drafts[index].state).savedCount > 0
+        }
+    }
+
+    /** Decode and analyze sequentially; failed photos keep their own retry operation. */
+    fun detectPhotos(loaders: List<suspend () -> Bitmap>) = detectSources(loaders.map { load -> suspend {
+        val bitmap = load()
+        bitmap to withContext(Dispatchers.IO) { ByteArrayOutputStream().also {
+            check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it))
+        }.toByteArray() }
+    } })
+
+    internal fun detectSources(loaders: List<suspend () -> Pair<Bitmap?, ByteArray>>) {
+        if (mutable.value.busy) return
+        require(loaders.size in 1..5)
+        photoLoaders = loaders
+        drafts.clear()
+        mutablePhotoIndex.value = 0
+        mutablePhotoCount.value = loaders.size
+        mutable.value = WornBatchState()
+        run {
+            for ((index, load) in loaders.withIndex()) {
+                uploadId = UUID.randomUUID().toString()
+                upload = null
+                mutable.value = WornBatchState(busy = true, progress = "사진 분석 중 · ${index + 1}/${loaders.size}")
+                try {
+                    val (bitmap, bytes) = load()
+                    currentCoroutineContext().ensureActive()
+                    mutable.value = mutable.value.copy(original = bitmap)
+                    upload = bytes
+                    uploadAndPoll()
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    if (error is com.swpp.stylemate.data.AuthException) throw error
+                    onFailure(com.swpp.stylemate.data.usage.usageErrorCode(error))
+                    mutable.value = mutable.value.copy(error = error.message ?: "사진을 읽지 못했어요.")
+                }
+                drafts.add(PhotoDraft(mutable.value.copy(busy = false), upload, uploadId))
+            }
+            activatePhoto(0)
+        }
+    }
+
     private fun run(action: suspend () -> Unit) {
         if (mutable.value.busy) return
         onAttempt()
@@ -116,6 +198,10 @@ class WornBatchViewModel internal constructor(
 
     internal fun detect(original: Bitmap? = null, encode: suspend () -> ByteArray) {
         if (mutable.value.busy) return
+        drafts.clear()
+        photoLoaders = emptyList()
+        mutablePhotoIndex.value = 0
+        mutablePhotoCount.value = 0
         uploadId = UUID.randomUUID().toString()
         upload = null
         mutable.value = WornBatchState(original = original)
@@ -124,6 +210,19 @@ class WornBatchViewModel internal constructor(
             upload = encode()
             uploadAndPoll()
         }
+    }
+
+    fun retrySelectedPhoto() = run {
+        if (upload == null || mutable.value.photo?.optString("status") == "failed") {
+            val loaded = photoLoaders.getOrNull(mutablePhotoIndex.value)?.invoke()
+            if (loaded != null) {
+                upload = loaded.second
+                mutable.value = mutable.value.copy(original = loaded.first, photo = null)
+            } else checkNotNull(upload)
+            uploadId = UUID.randomUUID().toString()
+
+        }
+        uploadAndPoll()
     }
 
     /** Reuse the same operation ID after a lost response; never reanalyze automatically. */
@@ -137,11 +236,13 @@ class WornBatchViewModel internal constructor(
 
     private suspend fun uploadAndPoll() {
         var result = uploadPhoto(checkNotNull(upload), uploadId)
+        currentCoroutineContext().ensureActive()
         acceptPhoto(result)
         repeat(35) {
             if (result.optString("status") != "detecting") return
             delay(1200)
             result = requestPhoto(result.getString("id"), "", null)
+            currentCoroutineContext().ensureActive()
             acceptPhoto(result)
         }
     }
@@ -234,6 +335,7 @@ class WornBatchViewModel internal constructor(
 
     fun save() = run {
         val state = mutable.value
+        check(state.savedCount == 0)
         check(canSaveWornBatch(state.items))
         mutable.value = state.copy(busy = true, progress = "옷장에 함께 저장 중", error = null)
         val rows = state.items.filter { it.included }.map { item -> JSONObject(item.payload.toString())
@@ -249,6 +351,10 @@ class WornBatchViewModel internal constructor(
 
     fun reset() {
         job?.cancel()
+        photoLoaders = emptyList()
+        drafts.clear()
+        mutablePhotoCount.value = 0
+        mutablePhotoIndex.value = 0
         upload = null
         uploadId = UUID.randomUUID().toString()
         mutable.value = WornBatchState()

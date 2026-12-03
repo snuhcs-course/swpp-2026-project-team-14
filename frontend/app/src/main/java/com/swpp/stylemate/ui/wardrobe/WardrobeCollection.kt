@@ -25,6 +25,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -258,26 +263,47 @@ private fun WardrobeGridCollection(
     onAnalyze: (() -> Unit)? = null,
     photo: @Composable (WardrobeItem) -> Unit,
 ) {
+    var chosenColumns by rememberSaveable { mutableStateOf(2) }
     Scaffold(
         // MainTabs owns system-bar and shared navigation insets.
         contentWindowInsets = WindowInsets(0),
         containerColor = WardrobeStyle.Canvas,
         bottomBar = { WardrobeRegistrationBar(cameraBusy, onRegister, onAnalyze, !loading && deletingId == null) },
     ) { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-            val fontScale = LocalDensity.current.fontScale
-            val columns = when {
-                maxWidth < 300.dp || (fontScale >= 1.6f && maxWidth < 600.dp) -> 1
-                maxWidth >= 600.dp -> 3
-                else -> 2
-            }
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            val columns = chosenColumns
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().testTag("wardrobe-adjustable-grid").pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var zoom = 1f
+                        var changed = false
+                        do {
+                            val event = awaitPointerEvent()
+                            if (event.changes.count { it.pressed } >= 2) {
+                                zoom *= event.calculateZoom()
+                                if (!changed && (zoom > 1.15f || zoom < .85f)) {
+                                    chosenColumns = (chosenColumns + if (zoom > 1f) -1 else 1).coerceIn(2, 4)
+                                    changed = true
+                                }
+                                if (changed) event.changes.forEach { it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                },
                 contentPadding = PaddingValues(horizontal = WardrobeStyle.PageInset, vertical = 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                item(key = "grid-density", span = { GridItemSpan(maxLineSpan) }) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (2..4).forEach { count ->
+                            FilterChip(selected = columns == count, onClick = { chosenColumns = count },
+                                label = { Text("${count}열") })
+                        }
+                    }
+                }
                 item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         PageHeader("옷장", horizontalPadding = 0.dp,
@@ -435,7 +461,7 @@ private fun WardrobeRegistrationBar(busy: Boolean, onClick: () -> Unit, onAnalyz
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onAnalyze != null) OutlinedButton(onClick = onAnalyze, enabled = analysisEnabled && !busy,
                     shape = WardrobeStyle.ImageShape, contentPadding = PaddingValues(horizontal = 8.dp),
-                    modifier = Modifier.weight(.4f).heightIn(min = 52.dp)) {
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     val ink = LocalContentColor.current
                     androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
                         listOf(.45f, .75f, .58f).forEachIndexed { index, height ->
@@ -449,7 +475,7 @@ private fun WardrobeRegistrationBar(busy: Boolean, onClick: () -> Unit, onAnalyz
                     Text(ANALYZE_BUTTON_TEXT)
                 }
                 Button(onClick = onClick, enabled = !busy, shape = WardrobeStyle.ImageShape,
-                    modifier = Modifier.weight(.6f).heightIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = WardrobeStyle.Ink, contentColor = WardrobeStyle.Canvas,
                         disabledContainerColor = WardrobeStyle.Disabled, disabledContentColor = WardrobeStyle.DisabledInk)) {
                     Icon(Icons.Default.Add, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp))

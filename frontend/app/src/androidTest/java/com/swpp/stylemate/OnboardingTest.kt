@@ -88,9 +88,11 @@ class OnboardingTest {
         compose.onNodeWithText("키 (cm) *").performScrollTo().performTextInput("170")
         compose.runOnIdle { current = model(); generation++ }
         compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("170")
-        compose.onNodeWithText("건너뛰기").performClick()
+        compose.onNodeWithText("나중에 하기").performClick()
         compose.waitUntil(5_000) { current.onboarding.value.step == 6 }
-        compose.onNodeWithText("건너뛰기").performClick()
+        compose.onNodeWithText("총 8단계 중 6단계 · 2단계 남음").assertIsDisplayed()
+        compose.onNodeWithText("사진으로 여러 벌 등록 · 최대 5장").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("나중에 하기").performClick()
         compose.waitUntil(5_000) { current.onboarding.value.step == 8 }
         compose.onNodeWithText("첫 코디 보러 가기").assertDoesNotExist()
         compose.onNodeWithText("체형 분석은 나중에 이어서 할 수 있어요.").performScrollTo().assertIsDisplayed()

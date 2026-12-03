@@ -122,8 +122,8 @@ fun CodiBookScreen(
                 if (com.swpp.stylemate.ui.components.isConnectionProblem(state.error, online)) {
                     com.swpp.stylemate.ui.components.ConnectionBanner(online, onRetry, enabled = enabled)
                 } else {
-                    Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = onRetry, enabled = enabled) { Text("다시 불러오기") }
+                    com.swpp.stylemate.ui.components.ErrorNotice(state.error, onRetry = onRetry,
+                        retryEnabled = enabled, retryLabel = "다시 불러오기")
                 }
             }
         }
@@ -172,7 +172,8 @@ fun CodiBookScreen(
                         }
                         if (ids.size > 1) CodiBookDots(ids, index, enabled && !pager.isScrollInProgress) { page ->
                             scope.launch { pager.animateScrollToPage(page) }
-                        } else Spacer(Modifier.height(16.dp))
+                        }
+                        Spacer(Modifier.height(16.dp))
                         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(current.displayName(), style = MaterialTheme.typography.titleMedium,

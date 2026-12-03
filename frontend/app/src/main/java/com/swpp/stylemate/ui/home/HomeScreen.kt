@@ -47,8 +47,6 @@ import com.swpp.stylemate.ui.components.OutfitFeedbackButtons
 import com.swpp.stylemate.ui.components.PageHeader
 import com.swpp.stylemate.ui.wardrobe.OutfitDressed
 import com.swpp.stylemate.ui.components.OutfitSaveButton
-import com.swpp.stylemate.ui.components.StarRating
-import com.swpp.stylemate.ui.components.starsOf
 import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
@@ -93,6 +91,14 @@ fun HomeScreen(
             val boardHeight = (maxHeight * 0.38f).coerceIn(170.dp, 280.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 PageHeader("오늘의 코디", subtitleContent = { WeatherLine(state, onRegion, Modifier, regionWeather, region, placeSearch) })
+                if (outfit != null) {
+                    OutlinedButton(onClick = onRefresh, enabled = ready, shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp).heightIn(min = 48.dp)) {
+                        Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("새로 추천")
+                    }
+                }
                 state.pinnedGarment?.let { garment ->
                     PinnedGarmentCard(garment, onUnpin, enabled = !state.acting)
                 }
@@ -116,22 +122,13 @@ fun HomeScreen(
                             if (com.swpp.stylemate.ui.components.isConnectionProblem(error, online)) {
                                 com.swpp.stylemate.ui.components.ConnectionBanner(online, onRefresh,
                                     Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp), enabled = ready)
-                            } else Column(Modifier.padding(horizontal = 20.dp)) {
-                                Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                                TextButton(onClick = onRefresh, enabled = ready) { Text("다시 시도") }
+                            } else {
+                                com.swpp.stylemate.ui.components.ErrorNotice(error,
+                                    Modifier.padding(horizontal = 20.dp), onRetry = onRefresh, retryEnabled = ready)
                             }
                         }
                         OutfitCarousel(state, pager, boardHeight, onSelect, photo)
                         Column(Modifier.padding(horizontal = 20.dp)) {
-                            outfit.score?.let { score ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Text("추천 별점", style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Spacer(Modifier.width(8.dp))
-                                    StarRating(starsOf(score), size = 18.dp)
-                                }
-                            }
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 fitting?.invoke(outfit, Modifier.weight(1f), ready)
@@ -146,12 +143,6 @@ fun HomeScreen(
                                     OutfitSaveButton(outfit.saved, ready, onSave, m)
                                 })
                             OutfitInformation(outfit, state.notes)
-                            OutlinedButton(onClick = onRefresh, enabled = ready, shape = MaterialTheme.shapes.medium,
-                                modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
-                                Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("새로 추천")
-                            }
                         }
                     }
                 }
