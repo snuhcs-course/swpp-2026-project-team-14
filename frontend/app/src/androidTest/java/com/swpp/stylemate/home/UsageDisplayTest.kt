@@ -44,7 +44,8 @@ class UsageDisplayTest {
                 onResultDisplayed = { count.incrementAndGet() })
         } }
         compose.runOnIdle { assertEquals(0, count.get()); pending.value = false }
-        compose.waitUntil(5_000) { count.get() == 1 }
+        // The reveal is drawn frame by frame: about 5 s on one emulator run and 20 s on another.
+        compose.waitUntil(60_000) { count.get() == 1 }
         compose.onNodeWithContentDescription("생성된 피팅 이미지").assertIsDisplayed()
         compose.runOnIdle { saving.value = true }
         compose.waitForIdle()
@@ -55,7 +56,7 @@ class UsageDisplayTest {
         }
         compose.waitForIdle()
         compose.runOnIdle { assertEquals(1, count.get()); pending.value = false }
-        compose.waitUntil(5_000) { count.get() == 2 }
+        compose.waitUntil(60_000) { count.get() == 2 }
         compose.onNodeWithContentDescription("생성된 피팅 이미지").assertIsDisplayed()
         compose.runOnIdle { assertEquals(2, count.get()) }
     }
