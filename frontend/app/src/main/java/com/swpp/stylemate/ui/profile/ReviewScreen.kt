@@ -276,7 +276,8 @@ private fun EditMeasurementDialog(
     onSave: (Double) -> Unit,
 ) {
     var text by remember { mutableStateOf(formatNumber(measurement.valueCm)) }
-    val value = text.toDoubleOrNull()?.takeIf { it in 5.0..250.0 }
+    val range = measurement.type.savableRange
+    val value = text.toDoubleOrNull()?.takeIf { it in range }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${measurement.type.label} 수정") },
@@ -287,6 +288,7 @@ private fun EditMeasurementDialog(
                 label = { Text("cm") },
                 singleLine = true,
                 isError = value == null,
+                supportingText = { Text("${formatNumber(range.start)}~${formatNumber(range.endInclusive)} cm 사이로 입력") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
         },
