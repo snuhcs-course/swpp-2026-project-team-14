@@ -325,9 +325,9 @@ internal fun WornPhotoUpload(hasPhoto: Boolean, enabled: Boolean, onCamera: (() 
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Default.Add, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(12.dp))
-                Text(if (hasPhoto) "다른 사진 올리기" else "옷 사진 올리기", style = MaterialTheme.typography.titleMedium)
+                Text(if (hasPhoto) "다른 사진 고르기" else "옷 사진 고르기", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
-                Text("눌러서 앨범에서 선택", style = MaterialTheme.typography.bodyMedium,
+                Text("앨범에서 최대 5장 선택", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

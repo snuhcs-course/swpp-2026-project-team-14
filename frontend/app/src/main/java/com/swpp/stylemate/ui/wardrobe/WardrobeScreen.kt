@@ -94,7 +94,7 @@ fun WardrobeRoute(
     var frontPreview by remember { mutableStateOf<ImageBitmap?>(null) }
     var frontLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var wornRegistration by rememberSaveable { mutableStateOf(false) }
+    var wornRegistration by rememberSaveable { mutableStateOf(initialCategory == "photo") }
     val measured = remember(selectedMeasurements) { selectedMeasurements?.let { runCatching { JSONObject(it) }.getOrNull() } }
     val needsFront = needsFrontPhoto(measured?.optString("category"))
     val garmentType = measured?.let { if (it.isNull("garment_type")) null else it.optString("garment_type") }

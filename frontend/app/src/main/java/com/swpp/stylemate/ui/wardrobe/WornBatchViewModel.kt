@@ -282,7 +282,7 @@ class WornBatchViewModel internal constructor(
         })
         // Each selected garment is a separate paid call. Never regenerate a completed draft.
         for ((index, item) in mutable.value.items.withIndex()) {
-            mutable.value = mutable.value.copy(progress = "옷 분리·이미지 생성 중 · ${index + 1}/${records.length()}")
+            mutable.value = mutable.value.copy(progress = "옷장에 담기 좋게 가지런히 펴고 있어요 · ${index + 1}/${records.length()}")
             if (item.generation.optString("status") == "pending") {
                 try { generateOne(item.id, item.requestId) }
                 catch (cancelled: CancellationException) { throw cancelled }
@@ -314,14 +314,14 @@ class WornBatchViewModel internal constructor(
     }
 
     fun refresh(id: String) = run {
-        mutable.value = mutable.value.copy(progress = "생성 결과 확인 중")
+        mutable.value = mutable.value.copy(progress = "완성된 옷 사진을 확인하고 있어요")
         val result = requestGeneration(id, "generation", null)
         update(id) { it.copy(generation = result, error = null,
             imageChoice = it.imageChoice ?: if (result.optString("status") == "ready") "generated" else null) }
     }
 
     fun regenerate(id: String) = run {
-        mutable.value = mutable.value.copy(progress = "선택한 옷 이미지 생성 중")
+        mutable.value = mutable.value.copy(progress = "옷장에 담기 좋게 가지런히 펴고 있어요")
         generateOne(id, UUID.randomUUID().toString())
     }
 
@@ -341,7 +341,7 @@ class WornBatchViewModel internal constructor(
         val state = mutable.value
         check(state.savedCount == 0)
         check(canSaveWornBatch(state.items))
-        mutable.value = state.copy(busy = true, progress = "옷장에 함께 저장 중", error = null)
+        mutable.value = state.copy(busy = true, progress = "옷장에 차곡차곡 담고 있어요", error = null)
         val rows = state.items.filter { it.included }.map { item -> JSONObject(item.payload.toString())
             .put("id", item.id).put("image_choice", item.imageChoice).apply {
                 getJSONObject("labels").put("confirmed", true)

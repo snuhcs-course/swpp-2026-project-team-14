@@ -187,6 +187,7 @@ private fun ProfileSetupFlow(viewModel: BodyProfileViewModel, canCancel: Boolean
             BackHandler(enabled = canCancel) { viewModel.cancelSetup() }
             CaptureGuideScreen(
                 onStart = viewModel::startCapture,
+                canSkip = !canCancel,
                 onSkip = if (canCancel) viewModel::cancelSetup else viewModel::skipSetup,
             )
         }

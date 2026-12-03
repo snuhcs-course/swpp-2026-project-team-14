@@ -121,7 +121,7 @@ fun ReviewScreen(
                 .padding(horizontal = 20.dp),
         ) {
             Text(
-                "사진으로 추정한 값이에요. 몸의 부위를 누르면 치수를 보고 고칠 수 있어요.",
+                "사진으로 추정한 값이에요. 치수 표시를 누르거나 전체 치수 보기에서 값을 고칠 수 있어요.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -132,12 +132,8 @@ fun ReviewScreen(
             state.reference?.let { ReferenceNote(it, state.lastInput?.heightCm) }
             Spacer(Modifier.height(16.dp))
 
-            BodyFigureCard(
-                measurements = state.measurements,
-                gender = state.lastInput?.gender ?: state.gender,
-                onEdit = { editing = it },
-                reference = state.reference,
-            )
+            BodySummaryFigure(state.measurements, onEdit = { editing = it })
+
 
             val heightCm = state.lastInput?.heightCm ?: state.heightCm
             if (heightCm != null) {

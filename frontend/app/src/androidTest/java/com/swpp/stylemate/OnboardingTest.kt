@@ -68,6 +68,10 @@ class OnboardingTest {
         } } }
         compose.onNodeWithText("이미 계정이 있나요? 로그인").assertDoesNotExist()
         compose.waitUntil(5000) { compose.onAllNodesWithText("시작하기").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("건너뛰기").assertDoesNotExist()
+        compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
+        compose.onNodeWithText("StyleMate").assertDoesNotExist()
+        compose.onNodeWithText("내 옷으로, 오늘의 코디를 찾아요").assertExists()
         compose.onNodeWithText("시작하기").performClick()
         compose.onNodeWithText("와이드").performClick()
         compose.onNodeWithText("다음").performClick()
@@ -90,14 +94,50 @@ class OnboardingTest {
         compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("170")
         compose.onNodeWithText("나중에 하기").performClick()
         compose.waitUntil(5_000) { current.onboarding.value.step == 6 }
-        compose.onNodeWithText("총 8단계 중 6단계 · 2단계 남음").assertIsDisplayed()
-        compose.onNodeWithText("사진으로 여러 벌 등록 · 최대 5장").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("나중에 하기").performClick()
+        compose.onNodeWithText("옷 등록하기").assertExists()
+        compose.onNodeWithText("상의 추가").assertDoesNotExist()
+        compose.onNodeWithText("나중에 등록하기").performClick()
         compose.waitUntil(5_000) { current.onboarding.value.step == 8 }
         compose.onNodeWithText("첫 코디 보러 가기").assertDoesNotExist()
         compose.onNodeWithText("체형 분석은 나중에 이어서 할 수 있어요.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("홈으로 가기").performClick()
         compose.runOnIdle { assertTrue(store.onboarding().completed); assertNull(current.app.value.profile) }
+    }
+
+    @Test fun clothesPrimaryOpensPhotoRegistrationInsteadOfFinishingOnboarding() {
+        val current = model()
+        current.moveOnboarding(6)
+        compose.setContent { StyleMateTheme { CompositionLocalProvider(LocalAccountAccess provides checkNotNull(repository.account())) {
+            OnboardingRoute(current, store)
+        } } }
+        compose.onNodeWithText("옷 등록하기").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("옷 사진 고르기").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("앨범에서 최대 5장 선택").assertExists()
+        compose.runOnIdle { assertEquals(7, current.onboarding.value.step); assertFalse(store.onboarding().completed) }
+    }
+
+    @Test fun progressCopyDoesNotChangeBeforeFourSeconds() {
+        var message by mutableStateOf("사진 속 옷을 찾고 있어요")
+        compose.mainClock.autoAdvance = false
+        compose.setContent { StyleMateTheme { com.swpp.stylemate.ui.wardrobe.WornBusyOverlay(message) } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { message = "옷장에 차곡차곡 담고 있어요" }
+        compose.mainClock.advanceTimeBy(2000)
+        compose.onNodeWithText("사진 속 옷을 찾고 있어요").assertExists()
+        compose.onNodeWithText("옷장에 차곡차곡 담고 있어요").assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(2200)
+        compose.onNodeWithText("옷장에 차곡차곡 담고 있어요").assertExists()
+    }
+
+    @Test fun reanalysisGuideHasBackAndNoSkip() {
+        var returned = false
+        compose.setContent { StyleMateTheme {
+            CaptureGuideScreen(onStart = {}, onSkip = { returned = true }, canSkip = false)
+        } }
+        compose.onNodeWithText("건너뛰기").assertDoesNotExist()
+        compose.onNodeWithText("사진 찍으러 가기").assertExists()
+        compose.onNodeWithContentDescription("뒤로").performClick()
+        compose.runOnIdle { assertTrue(returned) }
     }
 
     @Test fun failedAccountPreferenceSaveKeepsOnboardingStepAndAllowsRetry() {

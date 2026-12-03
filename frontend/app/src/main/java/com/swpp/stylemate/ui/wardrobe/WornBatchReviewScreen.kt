@@ -288,6 +288,14 @@ internal fun WornProcessingIndicator(message: String) {
 internal fun WornBusyOverlay(message: String) {
     androidx.compose.ui.window.Dialog(onDismissRequest = {}, properties = androidx.compose.ui.window.DialogProperties(
         dismissOnBackPress = false, dismissOnClickOutside = false)) {
-        WornProcessingIndicator(message)
+        var displayed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(message) }
+        val latest by androidx.compose.runtime.rememberUpdatedState(message)
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            while (true) {
+                kotlinx.coroutines.delay(4000)
+                displayed = latest
+            }
+        }
+        WornProcessingIndicator(displayed)
     }
 }
