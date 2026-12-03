@@ -115,6 +115,31 @@ class WornBatchViewModelTest {
         assertEquals(1, api.photos.count { it.action == "save" })
     }
 
+    @Test fun replacingSourcesKeepsEarlierSavedGarmentsInTheCompletionSignal() = runTest(main.dispatcher) {
+        val model = model()
+        assertFalse(model.hasPhotoDrafts())
+        model.detectSources(List(2) { suspend { null to byteArrayOf(1) } })
+        advanceUntilIdle()
+        assertTrue(model.hasPhotoDrafts())
+        api.photoReply = { call ->
+            if (call.action == "prepare") JSONObject().put("items", JSONArray().put(wornDraft(status = "ready")))
+            else JSONObject().put("items", JSONArray().put(JSONObject().put("id", WORN_FIRST)))
+        }
+        model.generateSelected()
+        advanceUntilIdle()
+        model.save()
+        advanceUntilIdle()
+        assertTrue(model.hasSavedPhotos())
+        model.selectPhoto(1)
+        model.detectSources(listOf(suspend { null to byteArrayOf(3) }))
+        advanceUntilIdle()
+        assertEquals(0, model.state.value.savedCount)
+        assertTrue(model.hasSavedPhotos())
+        model.reset()
+        assertFalse(model.hasSavedPhotos())
+        assertFalse(model.hasPhotoDrafts())
+    }
+
     @Test fun latePhotoDecodeAfterResetCannotUploadOrRestoreOldAccountState() = runTest(main.dispatcher) {
         val model = model()
         val gate = CompletableDeferred<Unit>()

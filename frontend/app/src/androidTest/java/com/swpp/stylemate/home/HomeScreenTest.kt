@@ -81,6 +81,15 @@ class HomeScreenTest {
         compose.runOnIdle { assertEquals(listOf("refresh", "unpin"), events) }
     }
 
+    @Test fun connectionFailureWithExistingOutfitsShowsAPersistentRetryBanner() {
+        val events = mutableListOf<String>()
+        show(HomeState(outfits = listOf(outfit), error = com.swpp.stylemate.data.recommendation.ErrorMessages.NETWORK), events)
+        compose.onNodeWithTag("connection-banner").assertIsDisplayed()
+        compose.onNodeWithText("사진:베이지 니트").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("다시 시도").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf("refresh"), events) }
+    }
+
     @Test fun aPinCanBeClearedWhileItsRecommendationIsLoading() {
         val events = mutableListOf<String>()
         show(HomeState(loading = true, pinnedGarment = PinnedGarment("a", "베이지 니트")), events)

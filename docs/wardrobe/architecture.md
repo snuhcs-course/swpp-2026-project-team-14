@@ -88,9 +88,9 @@ swpp-2026-project-team-14/
 |   |           |-- GarmentChoiceField.kt        # 기본 속성/라벨 공용 선택 시트·단일/다중 선택·저장 코드 유지
 |   |           |-- GarmentEditor.kt             # 특징·실측·메모 편집·초안 복원·버리기 확인·하단 고정 저장
 |   |           |-- GarmentEstimates.kt          # 실측과 분리한 단일 추정 범위·대표값 대체·편집 후 무효화
-|   |           |-- WornBatchRegistration.kt     # 최대 5장 사진 선택·사진별 결과 탭·후보 선택·생성 비용 확인·기존 편집과 승인 저장 연결
+|   |           |-- WornBatchRegistration.kt     # 최대 5장 사진 선택·재선택 시 초안 폐기 확인·사진별 결과 탭·생성 비용 확인·승인 저장 연결
 |   |           |-- WornBatchReviewScreen.kt     # 서비스/미리보기 공용 카드·전체 선택·원본 비교·접이식 치수·처리 스피너
-|   |           |-- WornBatchViewModel.kt        # 최대 5개 사진별 초안·순차 분석·개별 재시도·원본 멱등성·생성/저장·취소 후 상태 보호
+|   |           |-- WornBatchViewModel.kt        # 최대 5개 사진별 초안·순차 분석·개별 재시도·원본 멱등성·재선택 후 저장 이력·취소 후 상태 보호
 |   |           |-- WornRegistration.kt          # 한 벌 직접 사각형 드래그·대상 분석 보관, 앱 진입 버튼 숨김
 |   |           |-- WornGenerationViewModel.kt   # 원본 분석·생성 요청 ID·상태 조회·승인·촬영 파일 수명·취소 상태 보호
 |   |           |-- WornGenerationReview.kt      # 원본/생성 이미지 비교·승인/거절·명시적 크롭/유료 재생성 선택

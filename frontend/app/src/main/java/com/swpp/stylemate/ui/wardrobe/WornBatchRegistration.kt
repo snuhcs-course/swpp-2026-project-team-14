@@ -184,7 +184,7 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
                 if (state.error != null && !busy) TextButton(onClick = model::retrySelectedPhoto) { Text("이 사진 다시 분석") }
                 if (busy) WornBusyOverlay(state.progress.ifBlank { "사진 읽는 중" })
                 Text("사진은 한 번에 최대 5장까지 선택할 수 있어요. 옷이 잘 보이는 사진을 골라 주세요. 옷만 찍은 사진도 가능하고, 두 명 이상 나온 사진은 사용할 수 없어요.")
-                WornPhotoUpload(hasPhoto = state.original != null, enabled = !busy, onPick = {
+                WornPhotoUpload(hasPhoto = state.original != null, enabled = !busy, hasDrafts = model.hasPhotoDrafts(), onPick = {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }, onCamera = ::takePhoto)
                 if (state.original != null) AutoGarmentCandidates(checkNotNull(state.original), candidates,
@@ -312,9 +312,12 @@ private fun WornBatchEditor(item: WornBatchItem, catalog: JSONObject, account: A
 
 /** Gallery entry styled like the existing body-profile photo slots, with an optional camera button. */
 @Composable
-internal fun WornPhotoUpload(hasPhoto: Boolean, enabled: Boolean, onCamera: (() -> Unit)? = null, onPick: () -> Unit) {
+internal fun WornPhotoUpload(hasPhoto: Boolean, enabled: Boolean, onCamera: (() -> Unit)? = null,
+                            hasDrafts: Boolean = false, onPick: () -> Unit) {
+    var pendingSource by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun chooseSource(open: () -> Unit) { if (hasDrafts) pendingSource = open else open() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Surface(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onPick)
+        Surface(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = { chooseSource(onPick) })
             .semantics { contentDescription = if (hasPhoto) "다른 옷 사진 업로드" else "옷 사진 업로드" },
             shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
@@ -328,9 +331,15 @@ internal fun WornPhotoUpload(hasPhoto: Boolean, enabled: Boolean, onCamera: (() 
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (onCamera != null) OutlinedButton(onClick = onCamera, enabled = enabled, modifier = Modifier.fillMaxWidth(),
+        if (onCamera != null) OutlinedButton(onClick = { chooseSource(onCamera) }, enabled = enabled, modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium) {
             Text("카메라로 찍기")
         }
+    }
+    pendingSource?.let { open ->
+        AlertDialog(onDismissRequest = { pendingSource = null }, title = { Text("사진을 새로 선택할까요?") },
+            text = { Text("새 사진을 선택하면 기존 사진 전체의 미등록 결과와 편집 내용이 닫혀요. 이미 등록한 옷은 유지돼요.") },
+            confirmButton = { TextButton(onClick = { pendingSource = null; open() }) { Text("계속하기") } },
+            dismissButton = { TextButton(onClick = { pendingSource = null }) { Text("취소") } })
     }
 }
