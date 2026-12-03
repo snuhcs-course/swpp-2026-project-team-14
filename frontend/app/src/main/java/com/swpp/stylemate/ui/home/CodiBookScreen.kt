@@ -61,7 +61,7 @@ fun CodiBookScreen(
     onClearRemoveError: () -> Unit = {},
 ) {
     val online by com.swpp.stylemate.ui.components.rememberOnline()
-    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null) { onRetry() }
+    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null, online = online) { onRetry() }
     var view by rememberSaveable { mutableStateOf(CodiBookView.SLIDES) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var lastIndex by rememberSaveable { mutableIntStateOf(0) }

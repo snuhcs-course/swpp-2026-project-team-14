@@ -61,11 +61,14 @@ fun rememberOnline(): State<Boolean> {
     val online = remember(manager) { mutableStateOf(manager?.let(::hasInternet) ?: true) }
     if (manager == null || LocalInspectionMode.current) return online
     DisposableEffect(manager) {
+        var currentNetwork = manager.activeNetwork
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) { online.value = hasInternet(manager) }
-            override fun onLost(network: Network) { online.value = hasInternet(manager) }
+            override fun onAvailable(network: Network) { currentNetwork = network }
+            override fun onLost(network: Network) {
+                if (network == currentNetwork) { currentNetwork = null; online.value = false }
+            }
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                online.value = hasInternet(manager)
+                if (network == currentNetwork) online.value = hasValidatedInternet(capabilities)
             }
         }
         val registered = runCatching { manager.registerDefaultNetworkCallback(callback) }.isSuccess
@@ -75,8 +78,12 @@ fun rememberOnline(): State<Boolean> {
 }
 
 private fun hasInternet(manager: ConnectivityManager): Boolean = runCatching {
-    manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    hasValidatedInternet(manager.getNetworkCapabilities(manager.activeNetwork))
 }.getOrDefault(true)
+
+internal fun hasValidatedInternet(capabilities: NetworkCapabilities?): Boolean =
+    capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 
 /** Messages that mean the server could not be reached, as opposed to a refusal of the request itself. */
 fun isConnectionProblem(message: String?, online: Boolean): Boolean = message != null && (!online ||
@@ -87,13 +94,13 @@ private val INFORMATIVE = setOf(ErrorMessages.TIMEOUT, ErrorMessages.BUSY, Error
 
 /** Calls [onRetry] once when the connection comes back while [waiting]: no button press needed. */
 @Composable
-fun RetryWhenOnline(waiting: Boolean, onRetry: () -> Unit) {
-    val online by rememberOnline()
+fun RetryWhenOnline(waiting: Boolean, online: Boolean, onRetry: () -> Unit) {
     val retry by rememberUpdatedState(onRetry)
     val wasOffline = remember { mutableStateOf(!online) }
     LaunchedEffect(online, waiting) {
-        if (!online) wasOffline.value = true
-        else if (wasOffline.value && waiting) { wasOffline.value = false; retry() }
+        val reconnected = wasOffline.value && online
+        wasOffline.value = !online
+        if (reconnected && waiting) retry()
     }
 }
 

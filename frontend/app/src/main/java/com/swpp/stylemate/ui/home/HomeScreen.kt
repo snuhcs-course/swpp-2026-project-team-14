@@ -77,7 +77,7 @@ fun HomeScreen(
     onUnpin: () -> Unit = {},
 ) {
     val online by com.swpp.stylemate.ui.components.rememberOnline()
-    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null) { onRefresh() }
+    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null, online = online) { onRefresh() }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.message) {
         state.message?.let { snackbar.showSnackbar(it, duration = if (it.length > 25) SnackbarDuration.Long else SnackbarDuration.Short); onMessageShown() }

@@ -87,6 +87,7 @@ class WornBatchViewModel internal constructor(
     private var uploadId = UUID.randomUUID().toString()
     private var upload: ByteArray? = null
     private var job: Job? = null
+    private var savedDuringRegistration = false
 
     private data class PhotoDraft(val state: WornBatchState, val bytes: ByteArray?, val operationId: String)
     private val drafts = mutableListOf<PhotoDraft>()
@@ -121,7 +122,10 @@ class WornBatchViewModel internal constructor(
         }
     }
 
-    fun hasSavedPhotos() = mutable.value.savedCount > 0 || drafts.any { it.state.savedCount > 0 }
+    fun hasSavedPhotos() = savedDuringRegistration || mutable.value.savedCount > 0 || drafts.any { it.state.savedCount > 0 }
+
+    fun hasPhotoDrafts() = mutablePhotoCount.value > 0 || mutable.value.original != null ||
+        mutable.value.photo != null || mutable.value.items.isNotEmpty()
 
     fun allPhotosSaved(): Boolean {
         if (drafts.isEmpty()) return mutable.value.savedCount > 0
@@ -345,12 +349,14 @@ class WornBatchViewModel internal constructor(
         val result = requestPhoto(state.photo!!.getString("id"), "save",
             JSONObject().put("items", JSONArray(rows)))
         mutable.value = mutable.value.copy(savedCount = result.getJSONArray("items").length())
+        if (mutable.value.savedCount > 0) savedDuringRegistration = true
         // 배치 전체에 한 번만 묻는다.
         if (result.optBoolean("rating_prompt")) onRatingPrompt()
     }
 
     fun reset() {
         job?.cancel()
+        savedDuringRegistration = false
         photoLoaders = emptyList()
         drafts.clear()
         mutablePhotoCount.value = 0

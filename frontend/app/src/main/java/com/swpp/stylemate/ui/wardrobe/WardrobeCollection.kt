@@ -119,7 +119,7 @@ internal fun WardrobeCollection(
     val online by com.swpp.stylemate.ui.components.rememberOnline()
     // Offline or server down: one clear state instead of a rail of hangers that each failed to load (#133).
     val unreachable = onRetry != null && com.swpp.stylemate.ui.components.isConnectionProblem(message, online)
-    onRetry?.let { com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = message != null, onRetry = it) }
+    onRetry?.let { com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = message != null, online = online, onRetry = it) }
     Scaffold(contentWindowInsets = WindowInsets(0), containerColor = WardrobeStyle.Canvas,
         bottomBar = { WardrobeRegistrationBar(cameraBusy, onRegister, onAnalyze, !loading && deletingId == null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 20.dp)) {

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.swpp.stylemate.ui.components.ConnectionBanner
 import com.swpp.stylemate.ui.components.ConnectionErrorState
+import com.swpp.stylemate.ui.components.RetryWhenOnline
 import com.swpp.stylemate.ui.theme.StyleMateTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -38,5 +39,21 @@ class ConnectionStateTest {
         compose.onNodeWithText("이전에 불러온 내용을 보여주고 있어요.").assertIsDisplayed()
         compose.onNodeWithText("다시 시도").performClick()
         compose.runOnIdle { assertEquals(1, retries) }
+    }
+
+    @Test fun reconnectionRetriesOnceAndDoesNotRetryUnrelatedLaterErrors() {
+        var online by mutableStateOf(false)
+        var waiting by mutableStateOf(true)
+        var retries = 0
+        compose.setContent { RetryWhenOnline(waiting, online) { retries++ } }
+        compose.runOnIdle { assertEquals(0, retries); online = true }
+        compose.runOnIdle { assertEquals(1, retries); waiting = false }
+        compose.runOnIdle { waiting = true }
+        compose.runOnIdle { assertEquals(1, retries); waiting = false; online = false }
+        compose.runOnIdle { online = true }
+        compose.runOnIdle { waiting = true }
+        compose.runOnIdle { assertEquals(1, retries); online = false }
+        compose.runOnIdle { online = true }
+        compose.runOnIdle { assertEquals(2, retries) }
     }
 }

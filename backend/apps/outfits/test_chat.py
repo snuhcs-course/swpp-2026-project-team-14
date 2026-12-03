@@ -312,3 +312,13 @@ class ChatSaveTests(ChatFixture):
         with patch('recommendation.chat_intent.parse', side_effect=AssertionError('buttons and a save need no AI')):
             data = self.post(text='저장해줘', directions=['brighter'], locked_ids=[str(self.bottom.id)]).json()
         self.assertEqual((data['status'], data['save_action']), ('updated', 'save'))
+
+    def test_negation_and_saved_outfit_references_reach_the_parser_without_saving(self):
+        parsed = chat_intent.empty() | {'action': 'clarify', 'question': '요청을 확인해 주세요.'}
+        for text in ('저장하지마', '코디북에 저장하지마', '코디북에 저장된 코디처럼 바꿔줘'):
+            with self.subTest(text=text), patch('recommendation.chat_intent.parse', return_value=(parsed, 'rules', None)) as parse:
+                data = self.post(text=text, directions=[]).json()
+                self.assertEqual(data['status'], 'clarify')
+                self.assertIsNone(data['save_action'])
+                self.assertEqual(parse.call_args.args[0], text)
+        self.assertFalse(Outfit.objects.exists())
