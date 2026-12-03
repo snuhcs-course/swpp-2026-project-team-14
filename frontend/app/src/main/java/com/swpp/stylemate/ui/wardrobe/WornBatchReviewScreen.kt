@@ -69,7 +69,7 @@ internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, 
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (state.busy) WornBusyOverlay(state.progress)
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+            state.error?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("사진에서 ${items.size}벌의 옷을 찾았어요.", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text("등록할 옷을 고르고, 필요한 정보만 수정해 주세요.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

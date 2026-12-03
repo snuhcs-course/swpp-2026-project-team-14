@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,10 +60,10 @@ fun OnboardingHeader(step: Int, onBack: () -> Unit, onSkip: () -> Unit, enabled:
             navigationIcon = { IconButton(onClick = onBack, enabled = enabled && step > 1) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
             } },
-            actions = { TextButton(onClick = onSkip, enabled = enabled) { Text("건너뛰기", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            actions = { TextButton(onClick = onSkip, enabled = enabled) { Text(if (step in setOf(4, 5, 6, 7)) "나중에 하기" else "건너뛰기", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("STEP ${step.toString().padStart(2, '0')} / 08", style = MaterialTheme.typography.labelSmall,
+            Text("총 8단계 중 ${step}단계 · ${8 - step}단계 남음", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             LinearProgressIndicator(progress = { step / 8f }, modifier = Modifier.fillMaxWidth(),
                 drawStopIndicator = {})
@@ -81,6 +82,13 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
     var records by remember { mutableStateOf(emptyList<JSONObject>()) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
+    var registeringPhotos by rememberSaveable { mutableStateOf(false) }
+    if (registeringPhotos) {
+        com.swpp.stylemate.ui.wardrobe.WornRegistration(account,
+            onBack = { registeringPhotos = false; refresh++ },
+            onBatchSaved = { registeringPhotos = false; refresh++ })
+        return
+    }
     var checkingExistingAccount by remember { mutableStateOf(progress.step == 1) }
     LaunchedEffect(progress.step, refresh) {
         if (progress.step in setOf(1, 6, 8)) {
@@ -177,7 +185,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                                 }
                             }
                         } }
-                        body.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
                     }
                     3 -> {
                         OnboardingTitle("어떤 분위기를 좋아하세요?")
@@ -204,7 +212,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                                 }
                             }
                         }
-                        body.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
                     }
                     6 -> {
                         OnboardingTitle("자주 입는 옷부터 담아볼까요?")
@@ -214,11 +222,13 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                                 listOf(Triple("top", "상의", 2), Triple("bottom", "하의", 2), Triple("outerwear", "아우터", 1)).forEachIndexed { index, (category, label, target) ->
                                     if (index > 0) VerticalDivider(Modifier.height(20.dp), color = MaterialTheme.colorScheme.outlineVariant)
                                     Text("$label ${records.count { it.getJSONObject("attributes").optString("category") == category }}/$target",
-                                        Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 1)
+                                        Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                                 }
                             }
                         }
                         loadError?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = { refresh++ }) { Text("다시 불러오기") } }
+                        OutlinedButton(onClick = { registeringPhotos = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("사진으로 여러 벌 등록 · 최대 5장") }
                         for ((category, label) in listOf("top" to "상의 추가", "bottom" to "하의 추가", "outerwear" to "아우터 추가")) {
                             OutlinedButton(onClick = { model.startOnboardingGarment(category) }, modifier = Modifier.fillMaxWidth()) { Text("+ $label") }
                         }

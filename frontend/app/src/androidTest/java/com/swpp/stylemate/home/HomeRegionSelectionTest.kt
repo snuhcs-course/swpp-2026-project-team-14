@@ -92,7 +92,7 @@ class HomeRegionSelectionTest {
         fun openPicker(expected: Region) {
             compose.onNodeWithText("송도").performClick()
             compose.onNodeWithText(expected.area).assertIsDisplayed()
-            compose.onNodeWithContentDescription("지역 지도, 송도 선택됨").assertIsDisplayed()
+            compose.onNodeWithContentDescription("선택한 지역, 송도, ${expected.area}").assertIsDisplayed()
         }
         fun pick(place: Region) {
             val searchField = compose.onNode(hasSetTextAction())
