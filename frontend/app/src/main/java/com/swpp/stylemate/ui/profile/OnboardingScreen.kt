@@ -54,13 +54,12 @@ private val MOOD_HINTS = mapOf("minimal" to "무채색 · 깔끔한 실루엣", 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OnboardingHeader(step: Int, onBack: () -> Unit, onSkip: () -> Unit, enabled: Boolean = true) {
+fun OnboardingHeader(step: Int, onBack: () -> Unit, enabled: Boolean = true) {
     Column(Modifier.statusBarsPadding()) {
-        if (step > 1) com.swpp.stylemate.ui.components.PageHeader("", onBack = onBack, enabled = enabled,
-            actions = { TextButton(onClick = onSkip, enabled = enabled) { Text(if (step == 6) "나중에 등록하기" else if (step in setOf(4, 5, 7)) "나중에 하기" else "건너뛰기") } })
-        else Spacer(Modifier.height(20.dp))
+        if (step > 1) com.swpp.stylemate.ui.components.PageHeader("", onBack = onBack, enabled = enabled)
+        else Spacer(Modifier.height(64.dp))
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("총 8단계 중 ${step}단계 · ${8 - step}단계 남음", style = MaterialTheme.typography.labelSmall,
+            Text("STEP ${step.toString().padStart(2, '0')} / 08", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             LinearProgressIndicator(progress = { step / 8f }, modifier = Modifier.fillMaxWidth(),
                 drawStopIndicator = {})
@@ -117,19 +116,9 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             else -> model.moveOnboarding((step - 1).coerceAtLeast(1))
         }
     }
-    val skip = {
-        when (step) {
-            1, 8 -> model.skipSetup()
-            2 -> model.confirmOnboardingFits()
-            3 -> model.confirmOnboardingStyles()
-            4, 5 -> model.skipOnboardingBody()
-            6 -> model.moveOnboarding(8)
-            else -> model.finishOnboardingGarment()
-        }
-    }
     BackHandler(enabled = step > 1 && !busy, onBack = back)
     BackHandler(enabled = busy) {}
-    val header: @Composable () -> Unit = { OnboardingHeader(step, back, skip, !busy) }
+    val header: @Composable () -> Unit = { OnboardingHeader(step, back, !busy) }
     when (step) {
         1 -> OnboardingWelcome(header, { model.moveOnboarding(2) })
         4 -> if (body.step == SetupStep.ANALYZING) Column(Modifier.fillMaxSize()) {
@@ -142,7 +131,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             localStore = store,
             onDraftChange = model::saveOnboardingGarment, onSaved = model::finishOnboardingGarment,
             onCancel = model::finishOnboardingGarment,
-            onboardingTopBar = { routeBack, enabled -> OnboardingHeader(7, routeBack, routeBack, enabled && !busy) })
+            onboardingTopBar = { routeBack, enabled -> OnboardingHeader(7, routeBack, enabled && !busy) })
         else -> ScreenScaffold(title = "StyleMate", primaryLabel = when (step) {
             6 -> "옷 등록하기"
             8 -> "홈으로 가기"
@@ -206,8 +195,8 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                         body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
                     }
                     6 -> {
-                        OnboardingTitle("옷장에 첫 옷을 담아볼까요?")
-                        Text("자주 입는 옷 사진을 골라주세요. 여러 장을 한 번에 선택할 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OnboardingTitle("등록할 옷을 골라주세요")
+                        Text("사진을 여러 장 고르고, 등록할 옷을 선택하세요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("등록한 옷 ${records.size}벌", style = MaterialTheme.typography.titleMedium)
                         loadError?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = { refresh++ }) { Text("다시 불러오기") } }
                         if (records.isNotEmpty()) OutlinedButton(onClick = { model.moveOnboarding(8) }, modifier = Modifier.fillMaxWidth()) { Text("온보딩 마치기") }

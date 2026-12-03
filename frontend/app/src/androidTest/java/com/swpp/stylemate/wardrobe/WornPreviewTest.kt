@@ -33,9 +33,9 @@ class WornPreviewTest {
         show()
         compose.onNodeWithText("오프라인 미리보기 · 예시 정보 · 실제 저장 없음").assertIsDisplayed()
         compose.onNodeWithText("전체 선택 (2/2)").assertIsDisplayed()
-        compose.onNodeWithText("선택한 2벌 내 옷장에 등록").assertIsEnabled()
+        compose.onNodeWithText("선택한 옷 2벌 등록하기").assertIsEnabled()
         compose.onNodeWithContentDescription("코트 등록 선택").performScrollTo().performClick()
-        compose.onNodeWithText("선택한 1벌 내 옷장에 등록").performClick()
+        compose.onNodeWithText("선택한 옷 1벌 등록하기").performClick()
         compose.onNodeWithText("1벌 등록 동작을 확인했어요. 실제 저장은 하지 않았어요.").assertIsDisplayed()
     }
 
@@ -43,31 +43,31 @@ class WornPreviewTest {
         show()
         compose.onNodeWithContentDescription("미리보기 설정").performClick()
         compose.onNodeWithText("일부 실패").performClick()
-        compose.onNodeWithText("선택한 2벌 내 옷장에 등록").assertIsNotEnabled()
+        compose.onNodeWithText("선택한 옷 2벌 등록하기").assertIsNotEnabled()
         compose.onNodeWithText("사진을 만들지 못한 옷이 있어요. 다시 만들거나, 착용 사진을 사용하거나, 선택에서 빼 주세요.").assertIsDisplayed()
         compose.onNodeWithContentDescription("바지 등록 선택").performScrollTo().performClick()
-        compose.onNodeWithText("선택한 1벌 내 옷장에 등록").assertIsEnabled()
+        compose.onNodeWithText("선택한 옷 1벌 등록하기").assertIsEnabled()
     }
 
     @Test fun unknownFitDoesNotBlockAndFullScreenComparisonCanSwitchOriginal() {
         show()
         compose.onNodeWithContentDescription("미리보기 설정").performClick()
         compose.onNodeWithText("정보 미정").performClick()
-        compose.onNodeWithText("선택한 2벌 내 옷장에 등록").assertIsEnabled()
+        compose.onNodeWithText("선택한 옷 2벌 등록하기").assertIsEnabled()
         compose.onAllNodesWithText("원본 비교").onFirst().performScrollTo().performClick()
         compose.onNodeWithText("원본").performClick()
         compose.onNodeWithText("원본 옷 영역").assertIsDisplayed()
         compose.onNodeWithText("닫기").performClick()
-        compose.onNodeWithText("선택한 2벌 내 옷장에 등록").assertIsEnabled()
+        compose.onNodeWithText("선택한 옷 2벌 등록하기").assertIsEnabled()
     }
 
     @Test fun selectAllCanToggleWithoutEditingAnyGarment() {
         show()
         compose.onNodeWithContentDescription("전체 선택").performClick()
         compose.onNodeWithText("전체 선택 (0/2)").assertIsDisplayed()
-        compose.onNodeWithText("선택한 0벌 내 옷장에 등록").assertIsNotEnabled()
+        compose.onNodeWithText("선택한 옷 0벌 등록하기").assertIsNotEnabled()
         compose.onNodeWithContentDescription("전체 선택").performClick()
-        compose.onNodeWithText("선택한 2벌 내 옷장에 등록").assertIsEnabled()
+        compose.onNodeWithText("선택한 옷 2벌 등록하기").assertIsEnabled()
     }
 
     @Test fun estimatesStayCompactUntilExpanded() {

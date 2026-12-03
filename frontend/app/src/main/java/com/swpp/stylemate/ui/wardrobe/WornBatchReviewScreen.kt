@@ -48,7 +48,7 @@ internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, 
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp, letterSpacing = 0.sp)) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background,
         topBar = { com.swpp.stylemate.ui.components.PageHeader("등록할 옷 확인", onBack = onBack,
-            enabled = !state.busy, actions = { previewActions() }) },
+            enabled = !state.busy, modifier = Modifier.statusBarsPadding(), actions = { previewActions() }) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
@@ -60,7 +60,7 @@ internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, 
                         shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
                         if (!state.busy) Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (state.busy) "처리 중" else "선택한 ${selected}벌 내 옷장에 등록", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(if (state.busy) "처리 중" else "선택한 옷 ${selected}벌 등록하기", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                     notice()
                 }

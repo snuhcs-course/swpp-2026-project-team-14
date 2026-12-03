@@ -59,7 +59,7 @@ class OnboardingTest {
     @After fun cleanup() { root.deleteRecursively() }
     private fun model() = BodyProfileViewModel(FakeBodyAnalyzer(0), LocalBodyProfileStore(store), repository.account())
 
-    @Test fun accountOnboardingSavesPreferencesResumesDraftAndCanSkipOptionalBodyAndClothes() {
+    @Test fun accountOnboardingSavesPreferencesResumesDraftWithoutSkipActions() {
         var current by mutableStateOf(model())
         var generation by mutableIntStateOf(0)
         val account = checkNotNull(repository.account())
@@ -92,16 +92,23 @@ class OnboardingTest {
         compose.onNodeWithText("키 (cm) *").performScrollTo().performTextInput("170")
         compose.runOnIdle { current = model(); generation++ }
         compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("170")
-        compose.onNodeWithText("나중에 하기").performClick()
-        compose.waitUntil(5_000) { current.onboarding.value.step == 6 }
-        compose.onNodeWithText("옷 등록하기").assertExists()
-        compose.onNodeWithText("상의 추가").assertDoesNotExist()
-        compose.onNodeWithText("나중에 등록하기").performClick()
-        compose.waitUntil(5_000) { current.onboarding.value.step == 8 }
-        compose.onNodeWithText("첫 코디 보러 가기").assertDoesNotExist()
-        compose.onNodeWithText("체형 분석은 나중에 이어서 할 수 있어요.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("홈으로 가기").performClick()
-        compose.runOnIdle { assertTrue(store.onboarding().completed); assertNull(current.app.value.profile) }
+        compose.onNodeWithText("나중에 하기").assertDoesNotExist()
+        compose.onNodeWithText("건너뛰기").assertDoesNotExist()
+
+    }
+
+    @Test fun everyOnboardingStepKeepsTheSameProgressPositionWithoutSkip() {
+        var step by mutableIntStateOf(1)
+        compose.setContent { StyleMateTheme { OnboardingHeader(step, {}) } }
+        val top = compose.onNodeWithText("STEP 01 / 08").fetchSemanticsNode().boundsInRoot.top
+        for (value in 1..8) {
+            compose.runOnIdle { step = value }
+            val label = "STEP ${value.toString().padStart(2, '0')} / 08"
+            assertEquals(top, compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot.top, 1f)
+            compose.onNodeWithText("건너뛰기").assertDoesNotExist()
+            compose.onNodeWithText("나중에 하기").assertDoesNotExist()
+            compose.onNodeWithText("나중에 등록하기").assertDoesNotExist()
+        }
     }
 
     @Test fun clothesPrimaryOpensPhotoRegistrationInsteadOfFinishingOnboarding() {

@@ -67,7 +67,6 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
     })
     val state by model.state.collectAsStateWithLifecycle()
     val photoCount by model.photoCount.collectAsStateWithLifecycle()
-    val photoIndex by model.photoIndex.collectAsStateWithLifecycle()
     val registrationScroll = rememberScrollState()
     LaunchedEffect(photoError, state.error, catalogError) {
         if (photoError != null || state.error != null || catalogError != null) registrationScroll.animateScrollTo(0)
@@ -89,7 +88,7 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { catalogError = "옷 정보 선택지를 불러오지 못했어요. 다시 들어와 주세요." }
     }
-    LaunchedEffect(state.savedCount) { if (state.savedCount > 0 && model.allPhotosSaved()) { model.reset(); onBatchSaved() } }
+    LaunchedEffect(state.busy, state.savedCount) { if (!state.busy && model.allPhotosSaved()) { model.reset(); onBatchSaved() } }
     BackHandler { if (!busy) {
         if (editing != null) editing = null else { requestLeave() }
     } }
@@ -132,72 +131,62 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
             android.content.pm.PackageManager.PERMISSION_GRANTED) capture()
         else cameraPermission.launch(android.Manifest.permission.CAMERA)
     }
-    val editorItem = state.items.firstOrNull { it.id == editing }
+    val photos = model.photos()
+    val allItems = photos.filter { it.savedCount == 0 }.flatMap { it.items }
+    val selectedCount = photos.filter { it.items.isEmpty() && it.savedCount == 0 }.sumOf { it.selected.size }
+    val editorItem = allItems.firstOrNull { it.id == editing }
     if (editorItem != null && catalog != null) {
         WornBatchEditor(editorItem, checkNotNull(catalog), account, onBack = { editing = null }, onEdit = {
-            model.edit(editorItem.id, it); editing = null
+            model.focusItem(editorItem.id); model.edit(editorItem.id, it); editing = null
         })
         return
     }
-    val reviewing = state.items.isNotEmpty()
-    val candidates = state.photo?.optJSONArray("candidates")?.let { rows ->
-        (0 until rows.length()).map { rows.getJSONObject(it) }
-    }.orEmpty()
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        if (photoCount > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(photoCount) { index ->
-                FilterChip(selected = index == photoIndex, enabled = !busy,
-                    onClick = { model.selectPhoto(index) }, label = { Text("사진 ${index + 1} · ${model.photoStatus(index)}") })
+    val reviewing = allItems.isNotEmpty()
+    if (reviewing) WornBatchReviewScreen(state.copy(items = allItems, savedCount = 0,
+        error = photos.mapNotNull { it.error }.distinct().joinToString("\n").ifBlank { catalogError }),
+        catalog, onBack = ::requestLeave, onSave = model::saveAll,
+        onInclude = { id, included -> model.focusItem(id); model.include(id, included) },
+        onCrop = { confirmation = "crop" to it }, onRegenerate = { confirmation = "regenerate" to it },
+        onRefresh = { model.focusItem(it); model.refresh(it) }, onEdit = { editing = it },
+        notice = {
+            if (!busy && photos.any { it.items.isEmpty() && it.selected.isNotEmpty() && it.savedCount == 0 })
+                TextButton(onClick = { confirmation = "generate" to "" }) { Text("남은 옷 사진 만들기") }
+            photos.forEachIndexed { index, photo ->
+                if (!busy && photo.error != null && photo.items.isEmpty())
+                    TextButton(onClick = { model.retryPhoto(index) }) { Text("사진 ${index + 1} 다시 확인") }
             }
-        }
-        Box(Modifier.weight(1f)) {
-    if (state.savedCount > 0) ScreenScaffold("등록 완료", null, false, {}, onBack = { requestLeave() }) { padding ->
-        Column(Modifier.padding(padding).padding(20.dp)) {
-            Text("이 사진에서 ${state.savedCount}벌을 등록했어요. 다른 사진을 선택해 이어서 등록해 주세요.")
-            TextButton(onClick = { requestLeave() }) { Text("등록 마치기") }
-        }
-    }
-    else if (reviewing) WornBatchReviewScreen(state.copy(error = state.error ?: catalogError), catalog, onBack = { requestLeave() }, onSave = model::save,
-        onInclude = model::include, onCrop = { confirmation = "crop" to it },
-        onRegenerate = { confirmation = "regenerate" to it }, onRefresh = model::refresh,
-        onEdit = { editing = it },
+            if (!busy && photos.any { it.savedCount > 0 }) TextButton(onClick = ::requestLeave) { Text("등록 마치기") }
+        },
         photo = { label, path, requestId, modifier, scale ->
             ComparisonPhoto(label, path, account, requestId, modifier, contentScale = scale, framed = false)
         })
-    else ScreenScaffold(title = "사진으로 등록",
-        onBack = { requestLeave() }, navigationEnabled = !busy,
-        primaryLabel = when {
-            state.original == null -> null
-            busy -> "분석 중"
-            candidates.isEmpty() -> "사진을 다시 선택해 주세요"
-            state.selected.isEmpty() -> "등록할 옷을 선택해 주세요"
-            else -> "선택한 ${state.selected.size}벌 사진 만들기"
-        },
-        primaryEnabled = !busy && catalog != null && candidates.isNotEmpty() && state.selected.isNotEmpty(),
+    else ScreenScaffold(title = "사진으로 등록", onBack = ::requestLeave, navigationEnabled = !busy,
+        primaryLabel = if (selectedCount > 0) "선택한 옷 ${selectedCount}벌 사진 만들기" else null,
+        primaryEnabled = !busy && catalog != null && selectedCount > 0,
         onPrimary = { confirmation = "generate" to "" }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(registrationScroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                listOfNotNull(photoError, state.error, catalogError).distinct().forEach {
-                    com.swpp.stylemate.ui.components.ErrorNotice(it)
-                }
-                if (state.error != null && !busy) TextButton(onClick = model::retrySelectedPhoto) { Text("이 사진 다시 분석") }
-                if (busy) WornBusyOverlay(state.progress.ifBlank { "사진 읽는 중" })
-                Text("사진은 한 번에 최대 5장까지 선택할 수 있어요. 옷이 잘 보이는 사진을 골라 주세요. 옷만 찍은 사진도 가능하고, 두 명 이상 나온 사진은 사용할 수 없어요.")
-                WornPhotoUpload(hasPhoto = state.original != null, enabled = !busy, hasDrafts = model.hasPhotoDrafts(), onPick = {
+            listOfNotNull(photoError, catalogError).distinct().forEach { com.swpp.stylemate.ui.components.ErrorNotice(it) }
+            if (busy) WornBusyOverlay(state.progress.ifBlank { "사진을 가져오고 있어요" })
+            Text("사진을 여러 장 고르고, 등록할 옷을 선택하세요. 최대 5장까지 고를 수 있어요.")
+            WornPhotoUpload(hasPhoto = photos.any { it.original != null }, enabled = !busy,
+                hasDrafts = model.hasPhotoDrafts(), onPick = {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }, onCamera = ::takePhoto)
-                if (state.original != null) AutoGarmentCandidates(checkNotNull(state.original), candidates,
-                    state.selected, !busy, model::select)
-                if (candidates.isNotEmpty()) Text("선택한 옷마다 이미지를 한 장씩 생성해요(옷마다 생성 비용 발생). 가려진 부분은 실제 옷과 다를 수 있어요.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!busy && state.original != null && (state.photo == null || state.photo?.optString("status") == "detecting")) {
-                    TextButton(onClick = model::refreshPhoto) { Text("찾은 결과 확인") }
+            photos.forEachIndexed { index, photo ->
+                if (photo.original != null || photo.error != null) {
+                    HorizontalDivider()
+                    Text("사진 ${index + 1}", style = MaterialTheme.typography.titleMedium)
+                    photo.error?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
+                    val rows = photo.photo?.optJSONArray("candidates")
+                    val candidates = (0 until (rows?.length() ?: 0)).map { rows!!.getJSONObject(it) }
+                    photo.original?.let { AutoGarmentCandidates(it, candidates, photo.selected, !busy) { id -> model.selectForPhoto(index, id) } }
+                    if (!busy && (photo.error != null || photo.photo?.optString("status") == "detecting"))
+                        TextButton(onClick = { model.retryPhoto(index) }) { Text("이 사진 다시 확인") }
                 }
-
+            }
+            if (selectedCount > 0) Text("선택한 옷마다 이미지를 한 장씩 만들어요. 가려진 부분은 실제 옷과 다를 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-    }
     }
     if (leaving) AlertDialog(onDismissRequest = { leaving = false },
         title = { Text("사진 등록을 마칠까요?") },
@@ -211,7 +200,7 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
                 else -> "이미지를 생성할까요?"
             }) },
             text = { Text(when (action) {
-                "generate" -> "선택한 ${state.selected.size}벌의 사진을 만들어요. 옷마다 생성 비용이 발생하며, 완성 후 원본과 비교할 수 있어요."
+                "generate" -> "선택한 ${selectedCount}벌의 사진을 만들어요. 옷마다 생성 비용이 발생하며, 완성 후 원본과 비교할 수 있어요."
                 "regenerate" -> "이 옷의 사진을 다시 만들어요. 추가 생성 비용이 발생해요."
                 "crop" -> "원본의 옷 영역을 저장합니다. 몸이나 다른 옷이 남을 수 있으며 펼친 옷 사진은 아닙니다."
                 else -> "아직 저장하지 않은 옷은 옷장에 추가되지 않아요. 이미 사용한 생성 비용은 되돌릴 수 없어요."
@@ -219,9 +208,9 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
             confirmButton = { TextButton(onClick = {
                 confirmation = null
                 when (action) {
-                    "generate" -> model.generateSelected()
-                    "regenerate" -> model.regenerate(id)
-                    "crop" -> model.chooseImage(id, "crop")
+                    "generate" -> model.generateAll()
+                    "regenerate" -> { model.focusItem(id); model.regenerate(id) }
+                    "crop" -> { model.focusItem(id); model.chooseImage(id, "crop") }
                 }
             }) { Text(if (action in setOf("generate", "regenerate")) "생성하기" else "확인") } },
             dismissButton = { TextButton(onClick = { confirmation = null }) { Text("취소") } })

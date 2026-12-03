@@ -196,7 +196,7 @@ class WornRegistrationTest {
         compose.runOnIdle { assertTrue(scales.contains(ContentScale.Fit)) }
         compose.onNodeWithText("원본 사진으로 사용").performClick()
         compose.runOnIdle { assertEquals(1, crops); assertEquals(0, regenerations) }
-        compose.onNodeWithText("선택한 1벌 내 옷장에 등록").performClick()
+        compose.onNodeWithText("선택한 옷 1벌 등록하기").performClick()
         compose.runOnIdle { assertEquals(1, saves) }
     }
 

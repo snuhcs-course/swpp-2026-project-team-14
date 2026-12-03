@@ -36,6 +36,41 @@ class WornBatchViewModelTest {
         advanceUntilIdle()
     }
 
+    @Test fun oneActionGeneratesAllPhotosAndSaveRetryDoesNotDuplicateCompletedPhoto() = runTest(main.dispatcher) {
+        val model = model()
+        api.uploadReply = { bytes, _ -> wornPhoto().put("id", "photo-${bytes[0]}") }
+        model.detectSources(listOf(suspend { null to byteArrayOf(1) }, suspend { null to byteArrayOf(2) }))
+        advanceUntilIdle()
+        var failSecondSave = true
+        api.photoReply = { call ->
+            if (call.action == "prepare") JSONObject().put("items", JSONArray().put(wornDraft(
+                if (call.id == "photo-1") WORN_FIRST else WORN_SECOND)))
+            else {
+                if (call.id == "photo-2" && failSecondSave) error("save interrupted")
+                JSONObject().put("items", JSONArray().put(JSONObject().put("id", call.id)))
+            }
+        }
+        model.generateAll()
+        model.generateAll() // Double tap while busy must not start another operation.
+        advanceUntilIdle()
+        assertEquals(2, api.photos.count { it.action == "prepare" })
+        assertEquals(2, api.generations.size)
+        assertTrue(model.photos().all { it.items.single().imageChoice == "generated" })
+        model.generateAll()
+        advanceUntilIdle()
+        assertEquals(2, api.generations.size)
+        model.saveAll()
+        advanceUntilIdle()
+        assertEquals(1, model.photos()[0].savedCount)
+        assertEquals(0, model.photos()[1].savedCount)
+        failSecondSave = false
+        model.saveAll()
+        advanceUntilIdle()
+        assertTrue(model.allPhotosSaved())
+        assertEquals(1, api.photos.count { it.action == "save" && it.id == "photo-1" })
+        assertEquals(2, api.photos.count { it.action == "save" && it.id == "photo-2" })
+    }
+
     @Test fun multiplePhotosKeepSuccessWhenAnotherFailsAndRetryOnlyThatPhoto() = runTest(main.dispatcher) {
         val model = model()
         var fail = true
