@@ -25,6 +25,8 @@ class OnboardingTest {
     private lateinit var repository: AuthRepository
     private var rejectPatch = false
     private var patches = 0
+    @Volatile private var photoUploads = 0
+    private val registrationModels = androidx.lifecycle.ViewModelStore()
 
     @Before fun setup() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -56,7 +58,7 @@ class OnboardingTest {
         }.build()
         repository = authenticatedRepository(client) { store.cacheAccountProfile(it) }
     }
-    @After fun cleanup() { root.deleteRecursively() }
+    @After fun cleanup() { registrationModels.clear(); root.deleteRecursively() }
     private fun model() = BodyProfileViewModel(FakeBodyAnalyzer(0), LocalBodyProfileStore(store), repository.account())
 
     @Test fun accountOnboardingSavesPreferencesResumesDraftWithoutSkipActions() {
@@ -111,16 +113,53 @@ class OnboardingTest {
         }
     }
 
-    @Test fun clothesPrimaryOpensPhotoRegistrationInsteadOfFinishingOnboarding() {
+    @Test fun clothesStepDirectlyOffersPhotoSelectionWithoutAnIntermediatePage() {
         val current = model()
         current.moveOnboarding(6)
         compose.setContent { StyleMateTheme { CompositionLocalProvider(LocalAccountAccess provides checkNotNull(repository.account())) {
             OnboardingRoute(current, store)
         } } }
-        compose.onNodeWithText("옷 등록하기").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithText("옷 사진 고르기").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("앨범에서 최대 5장 선택").assertExists()
-        compose.runOnIdle { assertEquals(7, current.onboarding.value.step); assertFalse(store.onboarding().completed) }
+        compose.onNodeWithText("옷 사진을 올려주세요").assertExists()
+        compose.onNodeWithText("사진 고르기").assertIsEnabled()
+        compose.onNodeWithText("등록한 옷 0벌").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(6, current.onboarding.value.step); assertFalse(store.onboarding().completed) }
+    }
+
+    @Test fun selectingPhotoShowsPreviewAndWaitsForExplicitAnalysis() {
+        val file = File(root, "selected.png")
+        val bitmap = android.graphics.Bitmap.createBitmap(40, 60, android.graphics.Bitmap.Config.ARGB_8888)
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val registry = object : androidx.activity.result.ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int,
+                contract: androidx.activity.result.contract.ActivityResultContract<I, O>, input: I,
+                options: androidx.core.app.ActivityOptionsCompat?) {
+                dispatchResult(requestCode, listOf(android.net.Uri.fromFile(file)))
+            }
+        }
+        val owner = object : androidx.activity.result.ActivityResultRegistryOwner {
+            override val activityResultRegistry = registry
+        }
+        val registration = com.swpp.stylemate.ui.wardrobe.WornBatchViewModel(
+            uploadPhoto = { _, _ ->
+                photoUploads++
+                JSONObject().put("id", UUID.randomUUID().toString()).put("status", "failed").put("error", "IMAGE_TARGET_UNCLEAR")
+            }, requestPhoto = { _, _, _ -> error("unexpected request") },
+            requestGeneration = { _, _, _ -> error("unexpected generation") })
+        registrationModels.put("selection", registration)
+        compose.setContent { StyleMateTheme { CompositionLocalProvider(
+            androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) {
+            com.swpp.stylemate.ui.wardrobe.WornRegistration(checkNotNull(repository.account()), {}, {}, providedModel = registration)
+        } } }
+        compose.onNodeWithText("사진 고르기").performClick()
+        compose.onNodeWithText("선택한 사진 1장 분석하기").assertExists()
+        compose.runOnIdle { assertEquals(0, photoUploads) }
+        compose.onNodeWithText("제외").performScrollTo().performClick()
+        compose.onNodeWithText("사진 고르기").assertExists().performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("선택한 사진 1장 분석하기").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("선택한 사진 1장 분석하기").performClick()
+        compose.waitUntil(5000) { photoUploads == 1 }
     }
 
     @Test fun progressCopyDoesNotChangeBeforeFourSeconds() {

@@ -40,14 +40,14 @@ internal typealias WornReviewPhoto = @Composable (String, String?, String, Modif
 internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, onBack: () -> Unit,
     onSave: () -> Unit, onInclude: (String, Boolean) -> Unit, onEdit: (String) -> Unit,
     onRegenerate: (String) -> Unit, onCrop: (String) -> Unit, onRefresh: (String) -> Unit,
-    photo: WornReviewPhoto, previewActions: @Composable () -> Unit = {}, notice: @Composable () -> Unit = {}) {
+    photo: WornReviewPhoto, previewActions: @Composable () -> Unit = {}, notice: @Composable () -> Unit = {}, topBar: (@Composable () -> Unit)? = null) {
     val items = state.items
     val enabled = !state.busy
     val selected = items.count { it.included }
     var comparisonId by remember { mutableStateOf<String?>(null) }
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp, letterSpacing = 0.sp)) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background,
-        topBar = { com.swpp.stylemate.ui.components.PageHeader("등록할 옷 확인", onBack = onBack,
+        topBar = { if (topBar != null) topBar() else com.swpp.stylemate.ui.components.PageHeader("등록할 옷 확인", onBack = onBack,
             enabled = !state.busy, modifier = Modifier.statusBarsPadding(), actions = { previewActions() }) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {

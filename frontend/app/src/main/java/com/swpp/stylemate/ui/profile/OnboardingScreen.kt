@@ -127,18 +127,20 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             model::setWeight, model::setGender, model::analyze, topBar = header)
         5 -> ReviewScreen(body, { model.moveOnboarding(4) }, model::editMeasurement,
             model::setPreferredFit, model::toggleStyle, model::confirmProfile, topBar = header, onboarding = true)
+        6 -> com.swpp.stylemate.ui.wardrobe.WornRegistration(account,
+            onBack = back, onBatchSaved = { model.moveOnboarding(8) },
+            topBar = { routeBack, enabled, reviewing -> OnboardingHeader(if (reviewing) 7 else 6, routeBack, enabled) })
         7 -> WardrobeRoute(onboardingDraft = JSONObject(progress.draft).optJSONObject("garment"),
             localStore = store,
             onDraftChange = model::saveOnboardingGarment, onSaved = model::finishOnboardingGarment,
             onCancel = model::finishOnboardingGarment,
             onboardingTopBar = { routeBack, enabled -> OnboardingHeader(7, routeBack, enabled && !busy) })
         else -> ScreenScaffold(title = "StyleMate", primaryLabel = when (step) {
-            6 -> "옷 등록하기"
             8 -> "홈으로 가기"
             else -> "다음"
         }, primaryEnabled = !busy && (loadError == null || step !in setOf(6, 8)), onPrimary = {
             when (step) { 2 -> model.confirmOnboardingFits()
-                3 -> model.confirmOnboardingStyles(); 6 -> model.startOnboardingGarment("photo"); 8 -> model.skipSetup() }
+                3 -> model.confirmOnboardingStyles(); 8 -> model.skipSetup() }
         }, topBar = header) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -193,14 +195,6 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                             }
                         }
                         body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
-                    }
-                    6 -> {
-                        OnboardingTitle("등록할 옷을 골라주세요")
-                        Text("사진을 여러 장 고르고, 등록할 옷을 선택하세요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("등록한 옷 ${records.size}벌", style = MaterialTheme.typography.titleMedium)
-                        loadError?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = { refresh++ }) { Text("다시 불러오기") } }
-                        if (records.isNotEmpty()) OutlinedButton(onClick = { model.moveOnboarding(8) }, modifier = Modifier.fillMaxWidth()) { Text("온보딩 마치기") }
-                        GarmentSummary(records, store) { row -> model.startOnboardingGarment(row.getJSONObject("attributes").getString("category"), row.getString("id")) }
                     }
                     8 -> {
                         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
