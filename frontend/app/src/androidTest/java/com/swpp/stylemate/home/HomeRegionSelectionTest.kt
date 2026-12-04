@@ -2,6 +2,9 @@ package com.swpp.stylemate.home
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.semantics.SemanticsActions
@@ -13,12 +16,17 @@ import com.swpp.stylemate.data.recommendation.HomeRegion
 import com.swpp.stylemate.data.recommendation.InMemoryTasteStore
 import com.swpp.stylemate.data.recommendation.OutfitRepository
 import com.swpp.stylemate.data.recommendation.Region
+import com.swpp.stylemate.data.recommendation.Weather
 import com.swpp.stylemate.ui.LocalAccountAccess
 import com.swpp.stylemate.ui.home.HomeRoute
 import com.swpp.stylemate.ui.home.HomeViewModel
+import com.swpp.stylemate.ui.home.RegionSheet
 import com.swpp.stylemate.ui.theme.StyleMateTheme
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -33,8 +41,11 @@ import org.junit.Test
 import java.io.File
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
-/** Exercises HomeRoute's persisted selection, not a screen supplied with a replacement state holder. */
+/** Covers HomeRoute selection persistence and the region sheet's asynchronous weather lifecycle. */
 class HomeRegionSelectionTest {
     @get:Rule val compose = createComposeRule()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -120,5 +131,57 @@ class HomeRegionSelectionTest {
         openPicker(pohang)
         pick(incheon)
         openPicker(incheon)
+    }
+
+    @Test fun parallelWeatherLoadsCanBeCancelledAndReopenedWithProgressiveIoResults() {
+        val hold = AtomicBoolean(true)
+        val pending = CompletableDeferred<Unit>()
+        val slowPending = CompletableDeferred<Unit>()
+        val slowRegion = HomeRegion.OPTIONS[2]
+        val active = AtomicInteger()
+        val completed = AtomicInteger()
+        val picked = AtomicReference<Region>()
+        val cached = Weather(10.0, 10.0, "맑음", "간절기", false, false, JSONObject())
+        compose.setContent { StyleMateTheme {
+            val open = remember { mutableStateOf(true) }
+            if (open.value) RegionSheet(HomeRegion.SEOUL, cached,
+                load = { region -> withContext(Dispatchers.IO) {
+                    active.incrementAndGet()
+                    try {
+                        if (hold.get()) pending.await()
+                        else if (region == slowRegion) slowPending.await()
+                        completed.incrementAndGet()
+                        val temp = 10.0 + HomeRegion.OPTIONS.indexOf(region)
+                        Weather(temp, temp, "맑음", "간절기", false, false, JSONObject())
+                    } finally { active.decrementAndGet() }
+                } }, search = { emptyList() },
+                onPick = { picked.set(it); open.value = false },
+                onDismiss = { open.value = false })
+            else Button(onClick = { open.value = true }) { Text("지역 다시 열기") }
+        } }
+
+        compose.waitUntil(5_000) { active.get() == 4 }
+        compose.onNodeWithText("서울 날씨 그대로 보기").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(5_000) { active.get() == 0 }
+        compose.onNodeWithText("날씨를 볼 지역").assertDoesNotExist()
+        assertEquals(0, completed.get())
+
+        hold.set(false)
+        compose.onNodeWithText("지역 다시 열기").performClick()
+        compose.waitUntil(5_000) {
+            completed.get() == HomeRegion.OPTIONS.size - 2 && active.get() == 1 &&
+                runCatching { compose.onNodeWithText("11°").assertIsDisplayed() }.isSuccess
+        }
+        compose.onNodeWithText("11°").assertIsDisplayed()
+        compose.onNodeWithText("12°").assertDoesNotExist()
+        assertEquals(1, active.get())
+        slowPending.complete(Unit)
+        compose.waitUntil(5_000) {
+            completed.get() == HomeRegion.OPTIONS.size - 1 &&
+                runCatching { compose.onNodeWithText("12°").assertIsDisplayed() }.isSuccess
+        }
+        compose.onNodeWithText("인천").performClick()
+        compose.onNodeWithText("인천 날씨로 추천받기").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.runOnIdle { assertEquals(HomeRegion.OPTIONS[1], picked.get()) }
     }
 }

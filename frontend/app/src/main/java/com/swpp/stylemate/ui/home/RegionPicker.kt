@@ -86,9 +86,8 @@ import androidx.compose.ui.unit.sp
 import com.swpp.stylemate.data.recommendation.HomeRegion
 import com.swpp.stylemate.data.recommendation.Region
 import com.swpp.stylemate.data.recommendation.Weather
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.Locale
@@ -181,11 +180,12 @@ internal fun RegionSheet(
     // Every listed region's weather at once (the server caches each for 10 minutes), a few requests at a time.
     LaunchedEffect(Unit) {
         val gate = Semaphore(4)
-        coroutineScope {
-            (HomeRegion.OPTIONS + current).distinctBy { it.key }.filter { it.key !in weathers }.map { region ->
-                async { gate.withPermit { load(region)?.let { weathers[region.key] = it } } }
-            }.awaitAll()
-        }
+        val missingRegions = (HomeRegion.OPTIONS + current).distinctBy { it.key }.filter { it.key !in weathers }
+        channelFlow {
+            missingRegions.forEach { region ->
+                launch { gate.withPermit { load(region)?.let { send(region.key to it) } } }
+            }
+        }.collect { (key, weather) -> weathers[key] = weather }
     }
     // A place picked from the search has its own weather.
     LaunchedEffect(chosen.key) { if (chosen.key !in weathers) load(chosen)?.let { weathers[chosen.key] = it } }
