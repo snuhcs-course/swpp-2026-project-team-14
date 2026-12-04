@@ -26,6 +26,7 @@ class OnboardingTest {
     private var rejectPatch = false
     private var patches = 0
     @Volatile private var photoUploads = 0
+    @Volatile private var hasSavedGarments = false
     private val registrationModels = androidx.lifecycle.ViewModelStore()
 
     @Before fun setup() {
@@ -50,7 +51,10 @@ class OnboardingTest {
                     }
                     if (code == 200) JSONObject().put("user", user).toString() else "{}"
                 }
-                "/api/wardrobe/items/" -> JSONObject().put("items", JSONArray()).put("next", JSONObject.NULL).toString()
+                "/api/wardrobe/items/" -> JSONObject().put("items", JSONArray().apply {
+                    if (hasSavedGarments) put(JSONObject().put("id", "saved-top")
+                        .put("attributes", JSONObject().put("category", "top")))
+                }).put("next", JSONObject.NULL).toString()
                 else -> "{}"
             }
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("test")
@@ -60,6 +64,58 @@ class OnboardingTest {
     }
     @After fun cleanup() { registrationModels.clear(); root.deleteRecursively() }
     private fun model() = BodyProfileViewModel(FakeBodyAnalyzer(0), LocalBodyProfileStore(store), repository.account())
+
+    @Test fun completionCanBeRevisitedWithoutRegisteringAnotherPhoto() {
+        hasSavedGarments = true
+        val current = model()
+        current.moveOnboarding(8)
+        compose.setContent { StyleMateTheme { CompositionLocalProvider(LocalAccountAccess provides checkNotNull(repository.account())) {
+            OnboardingRoute(current, store)
+        } } }
+        compose.waitUntil(5000) { compose.onAllNodesWithText("등록한 옷 1벌").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("뒤로").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("등록한 옷으로 계속하기").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("등록한 옷으로 계속하기").performClick()
+        compose.waitUntil(5000) { current.onboarding.value.step == 8 }
+        compose.waitUntil(5000) { compose.onAllNodesWithText("홈으로 가기").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("홈으로 가기").performClick()
+        compose.waitUntil(5000) { store.onboarding().completed }
+    }
+
+    @Test fun primaryPhotoPickerConfirmsDraftReplacementEvenWithSavedGarments() {
+        var launches = 0
+        var continued = false
+        val registry = object : androidx.activity.result.ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int,
+                contract: androidx.activity.result.contract.ActivityResultContract<I, O>, input: I,
+                options: androidx.core.app.ActivityOptionsCompat?) { launches++ }
+        }
+        val owner = object : androidx.activity.result.ActivityResultRegistryOwner {
+            override val activityResultRegistry = registry
+        }
+        val registration = com.swpp.stylemate.ui.wardrobe.WornBatchViewModel(
+            uploadPhoto = { _, _ -> JSONObject().put("id", "photo").put("status", "ready")
+                .put("candidates", JSONArray().put(JSONObject().put("id", "garment"))) },
+            requestPhoto = { _, _, _ -> error("unexpected request") },
+            requestGeneration = { _, _, _ -> error("unexpected generation") })
+        registrationModels.put("replacement", registration)
+        compose.setContent { StyleMateTheme { CompositionLocalProvider(
+            androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) {
+            com.swpp.stylemate.ui.wardrobe.WornRegistration(checkNotNull(repository.account()), {}, {},
+                providedModel = registration, onContinueWithSaved = { continued = true })
+        } } }
+        compose.runOnIdle { registration.detectSources(listOf(suspend { null to byteArrayOf(1) })) }
+        compose.waitUntil(5000) { !registration.state.value.busy && registration.hasPhotoDrafts() }
+        compose.runOnIdle { registration.select("garment") }
+        compose.onNodeWithText("사진 고르기").performClick()
+        compose.onNodeWithText("사진을 새로 선택할까요?").assertExists()
+        compose.runOnIdle { assertEquals(0, launches); assertFalse(continued) }
+        compose.onNodeWithText("취소").performClick()
+        compose.runOnIdle { assertTrue(registration.hasPhotoDrafts()); assertEquals(0, launches) }
+        compose.onNodeWithText("사진 고르기").performClick()
+        compose.onNodeWithText("계속하기").performClick()
+        compose.runOnIdle { assertEquals(1, launches); assertFalse(continued) }
+    }
 
     @Test fun accountOnboardingSavesPreferencesResumesDraftWithoutSkipActions() {
         var current by mutableStateOf(model())
@@ -123,6 +179,7 @@ class OnboardingTest {
         compose.onNodeWithText("앨범에서 최대 5장 선택").assertExists()
         compose.onNodeWithText("옷 사진을 올려주세요").assertExists()
         compose.onNodeWithText("사진 고르기").assertIsEnabled()
+        compose.onNodeWithText("등록한 옷으로 계속하기").assertDoesNotExist()
         compose.onNodeWithText("등록한 옷 0벌").assertDoesNotExist()
         compose.runOnIdle { assertEquals(6, current.onboarding.value.step); assertFalse(store.onboarding().completed) }
     }

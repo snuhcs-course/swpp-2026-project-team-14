@@ -38,15 +38,14 @@ class BodyResultScreenTest {
         val events = mutableListOf<String>()
         showResult(state, events = events)
         compose.onNodeWithText("사진은 삭제했어요. 치수 숫자만 남아요.").assertIsDisplayed()
-        compose.onAllNodesWithText("허리둘레").onFirst().performScrollTo().performClick()
-        compose.onNodeWithText("몸통의 가장 가는 부분 둘레").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("수정").performScrollTo().performClick()
+        compose.onNodeWithText("허리").performScrollTo().performClick()
         compose.onNodeWithText("30~200 cm 사이로 입력").assertIsDisplayed()
         compose.onNode(hasSetTextAction()).performTextReplacement("5")
         compose.onNodeWithText("저장").assertIsNotEnabled()
         compose.onNode(hasSetTextAction()).performTextReplacement("67.5")
         compose.onNodeWithText("저장").performClick()
         compose.runOnIdle { assertEquals(listOf("WAIST=67.5"), events) }
+        compose.onNodeWithText("전체 치수 보기 (16)").performScrollTo().performClick()
         compose.onAllNodesWithText("직접 수정함").onFirst().assertExists()
     }
 

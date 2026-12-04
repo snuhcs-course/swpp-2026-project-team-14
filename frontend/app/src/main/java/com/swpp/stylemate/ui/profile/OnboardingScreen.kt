@@ -129,6 +129,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             model::setPreferredFit, model::toggleStyle, model::confirmProfile, topBar = header, onboarding = true)
         6 -> com.swpp.stylemate.ui.wardrobe.WornRegistration(account,
             onBack = back, onBatchSaved = { model.moveOnboarding(8) },
+            onContinueWithSaved = if (records.isNotEmpty()) ({ model.moveOnboarding(8) }) else null,
             topBar = { routeBack, enabled, reviewing -> OnboardingHeader(if (reviewing) 7 else 6, routeBack, enabled) })
         7 -> WardrobeRoute(onboardingDraft = JSONObject(progress.draft).optJSONObject("garment"),
             localStore = store,

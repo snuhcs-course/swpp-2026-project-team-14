@@ -54,7 +54,7 @@ import kotlin.math.min
 fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: () -> Unit,
                      onAttempt: () -> Unit = {}, onFailure: (String) -> Unit = {}, onRatingPrompt: () -> Unit = {},
                      topBar: (@Composable (() -> Unit, Boolean, Boolean) -> Unit)? = null,
-                     providedModel: WornBatchViewModel? = null) {
+                     providedModel: WornBatchViewModel? = null, onContinueWithSaved: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reading by remember { mutableStateOf(false) }
@@ -136,7 +136,10 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
         else cameraPermission.launch(android.Manifest.permission.CAMERA)
     }
     val pendingCount = pendingUris.size + if (pendingCamera != null) 1 else 0
-    fun pickPhotos() { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    fun pickPhotos() {
+        if (model.hasPhotoDrafts()) confirmation = "replace" to ""
+        else picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
     fun analyzeSelection() {
         pendingCamera?.let { model.detect(it); pendingCamera = null; return }
         val selected = pendingUris.toList()
@@ -150,6 +153,7 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
     val photos = model.photos()
     val allItems = photos.filter { it.savedCount == 0 }.flatMap { it.items }
     val selectedCount = photos.filter { it.items.isEmpty() && it.savedCount == 0 }.sumOf { it.selected.size }
+    val canContinueWithSaved = onContinueWithSaved != null && !model.hasPhotoDrafts()
     val editorItem = allItems.firstOrNull { it.id == editing }
     if (editorItem != null && catalog != null) {
         WornBatchEditor(editorItem, checkNotNull(catalog), account, onBack = { editing = null }, onEdit = {
@@ -181,10 +185,12 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
         topBar = topBar?.let { render -> { render(::requestLeave, !busy, false) } },
         primaryLabel = when { pendingCount > 0 -> "선택한 사진 ${pendingCount}장 분석하기"
             selectedCount > 0 -> "선택한 옷 ${selectedCount}벌 사진 만들기"
+            canContinueWithSaved -> "등록한 옷으로 계속하기"
             else -> "사진 고르기" },
         primaryEnabled = !busy && ((pendingCount == 0 && selectedCount == 0) || catalog != null),
         onPrimary = { when { pendingCount > 0 -> analyzeSelection()
             selectedCount > 0 -> confirmation = "generate" to ""
+            canContinueWithSaved -> onContinueWithSaved?.invoke()
             else -> pickPhotos() } }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(registrationScroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -222,10 +228,12 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
     confirmation?.let { (action, id) ->
         AlertDialog(onDismissRequest = { confirmation = null },
             title = { Text(when (action) {
+                "replace" -> "사진을 새로 선택할까요?"
                 "crop" -> "착용 사진으로 등록할까요?"
                 else -> "이미지를 생성할까요?"
             }) },
             text = { Text(when (action) {
+                "replace" -> "새 사진을 선택하면 기존 사진 전체의 미등록 결과와 편집 내용이 닫혀요. 이미 등록한 옷은 유지돼요."
                 "generate" -> "선택한 ${selectedCount}벌의 사진을 만들어요. 옷마다 생성 비용이 발생하며, 완성 후 원본과 비교할 수 있어요."
                 "regenerate" -> "이 옷의 사진을 다시 만들어요. 추가 생성 비용이 발생해요."
                 "crop" -> "원본의 옷 영역을 저장합니다. 몸이나 다른 옷이 남을 수 있으며 펼친 옷 사진은 아닙니다."
@@ -234,11 +242,12 @@ fun WornRegistration(account: AccountAccess, onBack: () -> Unit, onBatchSaved: (
             confirmButton = { TextButton(onClick = {
                 confirmation = null
                 when (action) {
+                    "replace" -> picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     "generate" -> model.generateAll()
                     "regenerate" -> { model.focusItem(id); model.regenerate(id) }
                     "crop" -> { model.focusItem(id); model.chooseImage(id, "crop") }
                 }
-            }) { Text(if (action in setOf("generate", "regenerate")) "생성하기" else "확인") } },
+            }) { Text(when (action) { "generate", "regenerate" -> "생성하기"; "replace" -> "계속하기"; else -> "확인" }) } },
             dismissButton = { TextButton(onClick = { confirmation = null }) { Text("취소") } })
     }
 }
