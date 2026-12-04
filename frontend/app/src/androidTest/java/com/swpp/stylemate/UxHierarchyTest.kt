@@ -50,7 +50,7 @@ class UxHierarchyTest {
         val analysis = compose.onNodeWithText("옷장 분석").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val register = compose.onNodeWithText("등록하기").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertEquals(analysis.top, register.top, 1f)
-        assertTrue(analysis.width / register.width in .60f.. .74f)
+        assertEquals(analysis.width, register.width, 1f)
         compose.onNodeWithText("옷장 분석").performClick()
         compose.runOnIdle { assertEquals(1, analyzed) }
         capture("wardrobe")
@@ -84,19 +84,20 @@ class UxHierarchyTest {
 
     @Test fun photoPreviewStaysInlineAndKeepsTheMessageFocused() {
         var state by mutableStateOf(ChatState(source = outfit, current = outfit))
+        var keyboardShown by mutableStateOf(false)
         compose.activityRule.scenario.onActivity {
             it.enableStyleMateEdgeToEdge()
             it.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
-        compose.setContent { StyleMateTheme { Box(Modifier.width(360.dp).fillMaxHeight()) {
+        compose.setContent { StyleMateTheme { WithKeyboard(keyboardShown) { Box(Modifier.width(360.dp).fillMaxHeight()) {
             val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
             DisposableEffect(Unit) { onDispose { keyboard?.hide() } }
             ChatScreen(state, {}, { state = state.copy(draft = it) }, { id -> state = state.copy(lockedIds =
                 if (id in state.lockedIds) state.lockedIds - id else state.lockedIds + id) }, {}, {}, {}, {}, {}, {}, {},
                 photo = { _, m -> Box(m.background(Color(0xFFE8E5E0))) })
-        } } }
+        } } } }
         compose.onNode(hasSetTextAction()).performTextInput("하의만 바꿔줘")
-        // Match MainActivity's window behavior rather than panning a height-constrained test box.
+        compose.runOnIdle { keyboardShown = true }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("코디 사진 보기").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("코디 사진 보기").performClick()
         compose.onNode(hasSetTextAction()).assertIsFocused().assertTextContains("하의만 바꿔줘")
@@ -140,12 +141,13 @@ class UxHierarchyTest {
         compose.onNodeWithText("키 (cm) *").performScrollTo().assertTextContains("170")
     }
 
-    @Test fun homeRatingStaysBelowThePhotoAndReasonsKeepTheirHierarchy() {
+    @Test fun homeShowsReasonsBelowThePhotoWithoutAStarRating() {
         show { HomeScreen(HomeState(outfits = listOf(outfit)), {}, {}, {}, {}, {}, {}, {},
             photo = { _, m -> Box(m.background(Color(0xFFE8E5E0))) }) }
         val photo = compose.onNodeWithContentDescription("코디 1 / 1").fetchSemanticsNode().boundsInRoot
-        val rating = compose.onNodeWithContentDescription("추천 별점", substring = true).assertHasNoClickAction().fetchSemanticsNode().boundsInRoot
-        assertTrue(rating.top >= photo.bottom)
+        val reasons = compose.onNodeWithText("이 코디를 고른 이유").fetchSemanticsNode().boundsInRoot
+        assertTrue(reasons.top >= photo.bottom)
+        compose.onNodeWithContentDescription("추천 별점", substring = true).assertDoesNotExist()
         compose.onNodeWithText("이 코디를 고른 이유").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("색상").assertIsDisplayed()
         capture("home")
