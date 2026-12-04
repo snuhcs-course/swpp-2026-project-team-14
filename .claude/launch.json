@@ -1,0 +1,40 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reco-demo",
+      "runtimeExecutable": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "recommendation.demo", "--port", "8010"],
+      "cwd": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend",
+      "env": { "PYTHONIOENCODING": "utf-8" },
+      "port": 8010
+    },
+    {
+      "name": "backend-dev",
+      "runtimeExecutable": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["manage.py", "runserver", "0.0.0.0:8000", "--noreload"],
+      "cwd": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend",
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONPATH": "C:\\Users\\dongk\\stylemate-dev",
+        "DJANGO_SETTINGS_MODULE": "stylemate_dev_settings",
+        "DJANGO_DEBUG": "1"
+      },
+      "port": 8000
+    },
+    {
+      "name": "backend-dev-8003",
+      "runtimeExecutable": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["manage.py", "runserver", "127.0.0.1:8003", "--noreload"],
+      "cwd": "C:\\Users\\dongk\\Desktop\\소개원실 프로젝트\\backend",
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONPATH": "C:\\Users\\dongk\\stylemate-dev",
+        "DJANGO_SETTINGS_MODULE": "stylemate_dev_settings",
+        "DJANGO_DEBUG": "1"
+      },
+      "port": 8003,
+      "autoPort": false
+    }
+  ]
+}

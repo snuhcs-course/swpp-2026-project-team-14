@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>StyleMate 포스터 발표 스크립트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 13mm 16mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans KR", sans-serif; color: #111; font-size: 10.2pt; line-height: 1.6; margin: 0; }
+header { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 14px; }
+header h1 { font-size: 20pt; font-weight: 900; margin: 0; letter-spacing: -.3px; }
+header p { margin: 3px 0 0; color: #666; font-size: 9.5pt; }
+h2 { font-size: 14pt; font-weight: 900; margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; }
+h2 .t { background: #111; color: #fff; font-size: 9pt; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+h3 { font-size: 11pt; font-weight: 700; margin: 12px 0 3px; }
+section { margin-bottom: 18px; }
+section.page { break-before: page; font-size: 9.7pt; line-height: 1.5; }
+section.page h3 { margin-top: 8px; }
+p { margin: 0 0 7px; }
+ul { margin: 0 0 7px; padding-left: 18px; }
+li { margin-bottom: 3px; }
+.cue { display: block; background: #f1f1f1; border-left: 3px solid #111; padding: 5px 10px; margin: 8px 0 4px; font-size: 9.8pt; }
+.note { color: #555; font-size: 9.6pt; }
+.box { border: 1px solid #ccc; border-radius: 8px; padding: 9px 13px; margin-top: 10px; break-inside: avoid; }
+.box h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>StyleMate 포스터 발표 스크립트</h1>
+  <p>SWPP 2026 Team 14 · 상대에 맞게 한 버전을 골라 처음부터 끝까지 읽으면 됩니다. 숫자는 모두 포스터에 있는 값입니다.</p>
+</header>
+
+<section>
+  <h2>1분 버전 <span class="t">처음 듣는 사람 · 지나가는 사람</span></h2>
+  <p>안녕하세요, 14조 StyleMate입니다. 옷장에 옷은 많은데 입을 게 없다는 말, 다들 해 보셨을 거예요. 쇼핑 앱은 새 옷을 사게 만들고, 챗봇은 내 옷장을 모르고, 체형 스캔 앱은 체형만 재요. 이 셋을 하나로 연결한 게 StyleMate입니다.</p>
+  <p>먼저 정면·측면 사진 두 장으로 16개 치수와 골격 타입을 재요. 사진은 분석이 끝나면 바로 지워요. 옷은 사진을 찍으면 AI가 종류, 색, 핏을 정리하고, AR로 실제 길이를 cm로 재요. 그러면 홈에서 오늘 날씨와 내 체형, 내 취향에 맞는 코디 세 개를 이유와 함께 보여 줘요. 마음에 안 들면 챗으로 "더 밝게", "코트는 그대로"처럼 말하면 잠근 옷은 두고 나머지만 바꿔요. 마지막으로 가상 피팅으로 내가 입은 모습까지 보여 줍니다.</p>
+  <p>추천은 미리 정한 규칙 검사에서 95 %를 통과했고, 베타 테스트에서는 앱이 멈춘 적이 한 번도 없었어요. 직접 보여 드릴까요?</p>
+</section>
+
+<section>
+  <h2>3분 버전 <span class="t">학생 · 관심 있는 사람</span></h2>
+  <p>안녕하세요, 14조 StyleMate입니다. 한 줄로 말하면 <strong>내가 이미 가진 옷으로 오늘 입을 코디를 만들어 주는 AI 스타일리스트</strong>예요.</p>
+  <p>문제부터 말씀드리면, 사람들은 옷이 많아도 늘 같은 옷만 입고, 온라인으로 사면 입어 보지도 못해요. 기존 서비스는 한 조각씩만 해결해요. 옷장 앱은 옷을 모아 두기만 하고, 무신사 같은 쇼핑몰은 새 옷을 권하고, 3DLOOK 같은 체형 스캔은 치수만 재고, ChatGPT는 내 옷장을 몰라요. 저희는 <strong>체형, 옷장, 대화를 한 앱에서 연결</strong>했어요.</p>
+  <p>흐름을 따라가 보면,</p>
+  <ul>
+    <li><strong>체형:</strong> 정면·측면 사진 두 장과 키로 16개 치수, 골격 타입, 실루엣을 구해요. 사진은 메모리에서만 분석하고 저장하지 않아요.</li>
+    <li><strong>옷장:</strong> 옷을 찍으면 비전 AI가 종류와 색을 붙이고, 폰의 AR로 실제 cm를 재요. 사진 다섯 장을 한 번에 올릴 수 있고, 입은 사진 한 장에서 옷을 하나씩 떼어 내 펼친 사진으로 만들어 주는 try-off도 있어요.</li>
+    <li><strong>오늘의 코디:</strong> 날씨와 체형에 맞는 코디 세 개를 보여 주고, 왜 골랐는지도 설명해요.</li>
+    <li><strong>챗:</strong> "더 밝게" 하면 잠그지 않은 옷만 바꾸고, 옷마다 바꾼 이유를 알려 줘요. "코디북에 저장해 줘"라고 하면 저장도 돼요.</li>
+    <li><strong>가상 피팅:</strong> 내 사진이나 49개 체형 모델 중 나와 비슷한 모델에 코디를 입혀 보여 줘요. 앱을 꺼도 뒤에서 계속 진행돼요.</li>
+  </ul>
+  <p>추천 엔진은 LLM에게 맡기지 않고 직접 만들었어요. 어울림, 체형·핏 규칙, 색 조화, 날씨에 맞는 보온, 사용자 취향 점수를 합치고, 같은 옷이 반복되지 않게 골라요. 결과는 테스트 기준을 실행 전에 먼저 Git에 올려 두고 쟀어요. 고정된 옷장 40개, 코디 360개 중 <strong>95 %가 모든 규칙을 지켰고</strong>, 규칙을 하나 어긴 코디보다 실제 코디를 높게 매긴 비율은 <strong>100개 중 95개</strong>였어요. 챗은 58개 중 57개의 요청을 정확히 이해했어요.</p>
+  <p>실제 사용자 테스트도 했어요. 알파 테스트 SUS 점수가 78.8이었고, 받은 피드백 7개 중 6개를 고쳤어요. 베타에서는 ANR 0 %, 가상 피팅 완료율 92.9 %였어요.</p>
+  <p>그럼 폰으로 바로 보여 드릴게요.</p>
+  <span class="cue">시연: 오늘의 코디 → 챗에서 코트 잠그고 "더 밝게" → 가상 피팅 <span class="note">(피팅 약 30초)</span></span>
+</section>
+
+<section class="page">
+  <h2>5분 버전 <span class="t">교수님 · 조교 · 자세히 묻는 사람</span></h2>
+  <p>안녕하세요, 14조 StyleMate입니다. StyleMate는 <strong>내가 이미 가진 옷으로 오늘 입을 코디를 만들어 주는 AI 스타일리스트</strong>예요. 체형을 재고, 옷을 정리하고, 코디를 추천하고, 대화로 고치고, 입은 모습까지 보여 줍니다.</p>
+
+  <h3>왜 만들었나</h3>
+  <p>"옷은 많은데 입을 게 없다"는 문제 때문이에요. 사람들은 몇 벌만 돌려 입고, 온라인으로 사면서 입어 보지도 못하고, 챗봇에 물어봐도 챗봇은 내 옷장을 몰라요. 기존 서비스를 보면 옷장 앱, 쇼핑몰, 체형 스캔, 챗봇이 각각 한 가지씩만 해요. 저희는 이걸 하나로 이었어요. 그리고 쇼핑으로 유도하지 않고 <strong>내 옷만으로 추천</strong>하는 게 핵심이에요.</p>
+
+  <h3>기능</h3>
+  <ul>
+    <li>먼저 <strong>체형 프로필</strong>이에요. 정면·측면 사진 두 장과 키, 몸무게로 16개 치수와 골격 타입, 실루엣을 구해요. 사진은 메모리에서 분석하고 바로 지워요. 포즈 랜드마크와 실루엣으로 계산한 값을 학습한 보정 모델로 다시 맞추는데, 처음 보는 체형에서 오차가 40~90 % 줄었어요. 헐렁한 옷을 입으면 그걸 감지해서 틀린 숫자를 그대로 보여 주지 않아요.</li>
+    <li>다음은 <strong>옷장</strong>이에요. 옷을 찍으면 비전 AI가 종류, 색, 핏을 붙이고, 옷의 기준점을 찾아 AR 바닥면에 투영해서 실제 cm로 재요. 테스트 사진 45장을 모두 맞게 분류했고, 한 장에 1.84초 걸려요. 입은 사진 한 장에서 옷을 하나씩 떼어 펼친 사진으로 만드는 <strong>try-off</strong>도 있어요. 가려진 천은 채우고 실제 구멍은 남기고, 옷 속성은 생성된 이미지가 아니라 원본 사진에서만 읽어요. 유료 생성이 두 번 호출되지 않게 요청 ID와 DB 잠금도 걸었어요.</li>
+    <li><strong>홈</strong>에서는 오늘 날씨와 체형에 맞는 코디 세 개를 이유와 함께 보여 줘요. 길게 누르면 겹쳐 입은 옷이 펼쳐져요.</li>
+    <li><strong>챗</strong>에서는 "더 밝게", "더 캐주얼하게"처럼 말하면, 잠근 옷은 그대로 두고 나머지만 바꾸면서 옷마다 바꾼 이유를 알려 줘요.</li>
+    <li><strong>매칭</strong>은 이 옷과 어울리는 걸 내 옷장에서 먼저 찾고, 정말 없을 때만 어떤 옷을 사면 좋을지 알려 줘요.</li>
+    <li><strong>가상 피팅</strong>은 13개 모델을 비교해서 겹쳐 입기와 아우터를 가장 잘 표현한 모델을 골랐어요. 사람 사진이 아니면 돈을 쓰기 전에 걸러 내고, 앱을 꺼도 뒤에서 이어서 만들어요. 체형 모델은 알파 피드백을 받고 24개에서 49개로 늘렸어요.</li>
+  </ul>
+
+  <h3>가장 어려웠던 것: 추천 엔진</h3>
+  <p>LLM에 맡기지 않고 점수식을 직접 만들었어요. 어울림 30 %, 체형·핏 25 %, 색 조화, 날씨 보온, 취향을 각각 15 % 반영하고 벌점을 빼요. 어울림은 K-Fashion 데이터에서 함께 입는 빈도와, 마스킹 방식으로 학습한 트랜스포머 두 가지를 백분위로 바꿔 평균 냈어요. 둘을 합치니 하나만 쓸 때보다 5 %포인트 올랐어요. 마지막에 비슷한 코디가 겹치지 않게 다양성까지 맞춰서 골라요.</p>
+
+  <h3>평가: 모든 통과 기준을 실행 전에 Git에 먼저 올려 두고 측정</h3>
+  <ul>
+    <li>고정 옷장 40개에서 코디 360개 중 342개, <strong>95 %가 규칙을 모두 지켰어요</strong>.</li>
+    <li>규칙을 하나 어긴 코디보다 실제 코디를 높게 매긴 비율이 <strong>100개 중 95개</strong>예요.</li>
+    <li>4개 중 실제 옷을 고르는 문제에서는 48.8 %로, 찍기(25 %)나 LLM(39 %)보다 높아요. 사진을 쓰는 FashionCLIP(53.2 %)보다는 낮아요. 속성만으로는 50 % 정도가 한계라서, 다음 단계는 이미지 정보를 쓰는 거예요.</li>
+    <li>챗은 58개 중 57개, 체형 측정은 3D 벤치마크에서 평균 오차 0.55 cm로 정확도 98.7 %예요.</li>
+    <li>서버는 초당 24요청에서도 p95 응답 시간 77 ms였고, 요청 8,429개 중 실패는 없었어요. 백엔드 테스트 커버리지는 96 %예요.</li>
+  </ul>
+
+  <h3>사용자 테스트</h3>
+  <p>다섯 번 했어요. 휴리스틱 평가, 승인 테스트 두 번, 알파와 베타예요. 알파에서 SUS 78.8이 나왔고, 시나리오 20개를 모두 끝냈어요. 받은 피드백 7개 중 6개를 고쳤어요. 사진 여러 장 한 번에 올리기, 골격 타입 카드, 챗으로 저장하기 같은 거예요. 베타에서는 ANR 0 %, 가상 피팅 완료율 92.9 %, 추천 후보 중복률 3.49 %였고, 추천을 가장 많이 썼어요.</p>
+  <p>개발은 이터레이션 다섯 번 동안 PR 91개를 리뷰를 거쳐 머지했고, 코딩 에이전트를 쓰되 모든 머지는 사람이 검토했어요.</p>
+  <p>그럼 실제로 보여 드릴게요.</p>
+  <span class="cue">시연: 옷장 → 오늘의 코디 → 길게 눌러 펼치기 → 챗에서 코트 잠그고 "더 밝게" → 가상 피팅<br><span class="note">가상 피팅은 약 30초 걸려요. 시작해 두고 그동안 추천 엔진을 설명하면 시간이 맞아요.</span></span>
+
+</section>
+</body>
+</html>

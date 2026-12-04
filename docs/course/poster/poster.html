@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StyleMate Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@page { size: 841mm 1189mm; margin: 0; }
+:root{
+  --ink:#111; --ink2:#3a3a3a; --mute:#6b6b6b; --line:#d9d9d9; --soft:#f3f3f3; --soft2:#e9e9e9;
+  --ok:#111; --gap:8mm;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{width:841mm;height:1189mm;overflow:hidden;font-family:Inter,"Noto Sans KR",sans-serif;color:var(--ink);
+  font-size:7.6mm;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kr{font-family:"Noto Sans KR",Inter,sans-serif}
+.poster{padding:20mm 22mm 16mm;display:flex;flex-direction:column;gap:var(--gap);height:100%}
+
+/* ---------- header ---------- */
+header{display:grid;grid-template-columns:1fr 330mm;gap:14mm;align-items:stretch;border-bottom:1.2mm solid var(--ink);padding-bottom:9mm}
+.chip{display:inline-flex;align-items:center;gap:3mm;border:.5mm solid var(--ink);border-radius:99mm;padding:1.6mm 6mm;font-size:6.6mm;font-weight:600}
+.chip.fill{background:var(--ink);color:#fff}
+h1{font-size:40mm;line-height:.95;font-weight:900;letter-spacing:-1.6mm;margin:7mm 0 5mm}
+h1 .hanger{display:inline-block;width:30mm;height:30mm;vertical-align:4mm;margin-right:3mm}
+.tag{font-size:12.5mm;font-weight:700;line-height:1.18;letter-spacing:-.25mm;max-width:430mm}
+.tag em{font-style:normal;background:linear-gradient(transparent 62%,#dcdcdc 62%)}
+.concept{margin-top:6mm;font-size:7.8mm;color:var(--ink2);max-width:440mm}
+.team{margin-top:7mm;display:flex;gap:3mm;flex-wrap:wrap;font-size:6.6mm}
+.team span{background:var(--soft);border-radius:99mm;padding:1.4mm 5mm}
+.team b{font-weight:700}
+.hero{display:flex;gap:6mm;justify-content:flex-end;align-items:flex-end}
+.hero .phone{width:70mm}
+.hero .phone:nth-child(2){transform:translateY(-6mm)}
+
+/* ---------- phones ---------- */
+.phone{border:1.5mm solid var(--ink);border-radius:7mm;overflow:hidden;background:#fff;box-shadow:0 2.5mm 6mm rgba(0,0,0,.12)}
+.phone img{display:block;width:100%}
+.phone.fixed img{height:var(--h);object-fit:cover;object-position:top}
+
+/* ---------- sections ---------- */
+section{border:.45mm solid var(--line);border-radius:7mm;padding:7mm 8mm;background:#fff;min-height:0}
+.st{display:flex;align-items:baseline;gap:4mm;margin-bottom:4.5mm}
+.st .n{font-size:7mm;font-weight:800;background:var(--ink);color:#fff;border-radius:99mm;padding:.6mm 4mm;letter-spacing:.2mm}
+.st h2{font-size:13mm;font-weight:900;letter-spacing:-.35mm}
+.st .sub{margin-left:auto;font-size:6.2mm;color:var(--mute)}
+h3{font-size:8.4mm;font-weight:800;margin-bottom:2mm;letter-spacing:-.15mm}
+p,li{color:var(--ink2)}
+ul{padding-left:5.5mm}
+li{margin:.7mm 0}
+.small{font-size:6.3mm}
+.mute{color:var(--mute)}
+strong{color:var(--ink);font-weight:700}
+
+.row{display:grid;gap:var(--gap)}
+.rA{grid-template-columns:262mm 1fr}
+.rB{grid-template-columns:262mm 1fr}
+.rD{grid-template-columns:1fr 1.25fr 200mm}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:6.2mm}
+th,td{padding:1.7mm 2mm;border-bottom:.35mm solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:5.6mm}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:4.2mm;height:4.2mm;border-radius:50%;vertical-align:-.4mm}
+.d1{background:var(--ink)} .d0{border:.5mm solid #bbb} .dh{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%);border:.5mm solid var(--ink)}
+tr.us td{background:var(--soft);font-weight:700;color:var(--ink)}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(6,1fr);gap:5.5mm}
+.feat .phone{--h:124mm}
+.feat h4{font-size:7.4mm;font-weight:800;margin:3.5mm 0 1mm;letter-spacing:-.1mm}
+.feat p{font-size:5.9mm;line-height:1.32}
+.feat .k{font-size:5.3mm;color:var(--mute);font-weight:600;letter-spacing:.3mm;text-transform:uppercase}
+
+/* architecture */
+.arch{display:flex;flex-direction:column;gap:2.6mm}
+.layer{display:grid;grid-template-columns:44mm 1fr;gap:3mm;align-items:stretch}
+.layer .lb{font-size:5.6mm;font-weight:800;line-height:1.15;padding-top:1.5mm}
+.layer .lb span{display:block;font-weight:500;color:var(--mute);font-size:5mm}
+.boxes{display:grid;gap:2.2mm}
+.bx{border:.45mm solid var(--ink);border-radius:3mm;padding:1.6mm 2.4mm;font-size:5.4mm;line-height:1.2;background:#fff}
+.bx b{display:block;font-size:5.8mm}
+.bx.ext{border-style:dashed;background:#fff}
+.bx.model{background:var(--soft)}
+.bx.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.arrow{text-align:center;font-size:5.2mm;color:var(--mute);line-height:1}
+.legend{display:flex;gap:5mm;font-size:5mm;color:var(--mute);margin-top:1.5mm}
+.legend i{display:inline-block;width:6mm;height:4mm;border:.45mm solid var(--ink);border-radius:1mm;vertical-align:-.5mm;margin-right:1.5mm}
+
+/* tech */
+.tech{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:auto auto;gap:5mm}
+.card{background:var(--soft);border-radius:5mm;padding:5mm 5.5mm}
+.card p,.card li{font-size:6mm;line-height:1.33}
+.card h3{font-size:7.6mm}
+.formula{font-family:"JetBrains Mono",Consolas,monospace;font-size:5.6mm;background:#fff;border-radius:3mm;padding:2.2mm 3mm;margin:2mm 0;color:var(--ink)}
+.pipe{display:flex;flex-wrap:wrap;gap:1.6mm;align-items:center;margin:2mm 0}
+.pipe span{background:#fff;border:.4mm solid var(--ink);border-radius:99mm;padding:.6mm 3mm;font-size:5.3mm;font-weight:600}
+.pipe i{font-style:normal;color:var(--mute);font-size:5.3mm}
+
+/* testing */
+.test{display:flex;flex-direction:column;gap:4mm}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:4.5mm}
+.kpi{border-radius:5mm;padding:3.6mm 5mm;background:var(--soft);position:relative}
+.kpi.dark{background:var(--ink);color:#fff}
+.kpi.dark .l,.kpi.dark .s{color:#cfcfcf}
+.kpi .v{font-size:19mm;font-weight:900;letter-spacing:-.7mm;line-height:1}
+.kpi .v small{font-size:8mm;font-weight:800;letter-spacing:0}
+.kpi .l{font-size:6.2mm;font-weight:700;margin-top:2mm;color:var(--ink)}
+.kpi .s{font-size:5.3mm;color:var(--mute);margin-top:.8mm;line-height:1.25}
+.pass{position:absolute;top:4mm;right:4mm;font-size:4.8mm;font-weight:800;border:.45mm solid currentColor;border-radius:99mm;padding:.2mm 2.4mm}
+.tgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5.5mm}
+.tbox{border:.45mm solid var(--line);border-radius:5mm;padding:5mm 5.5mm}
+.tbox h3{display:flex;justify-content:space-between;align-items:baseline}
+.tbox h3 small{font-size:5.4mm;color:var(--mute);font-weight:600}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:1.9mm;margin-top:1.5mm}
+.bar{display:grid;grid-template-columns:62mm 1fr 17mm;align-items:center;gap:2.5mm;font-size:5.5mm}
+.bar .t{height:5.2mm;background:var(--soft2);border-radius:99mm;position:relative;overflow:hidden}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99mm}
+.bar .f.g{background:#9a9a9a}
+.bar .m{position:absolute;top:0;bottom:0;width:1mm;margin-left:-.5mm;background:#fff;box-shadow:0 0 0 .3mm #111}
+.bar b{text-align:right;font-weight:800}
+.pyr{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin:1mm 0 3mm}
+.pyr div{background:var(--soft);border-radius:3.5mm;padding:2.5mm 3mm;text-align:center}
+.pyr b{display:block;font-size:11mm;font-weight:900;line-height:1.05;letter-spacing:-.3mm}
+.pyr span{font-size:5mm;color:var(--mute);line-height:1.15;display:block}
+
+/* heatmap */
+.heat{display:grid;grid-template-columns:62mm repeat(5,1fr);gap:.9mm;font-size:5mm;margin-top:1mm}
+.heat .h{color:var(--mute);text-align:center;font-weight:600}
+.heat .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .c{height:5.4mm;border-radius:1mm;text-align:center;font-weight:700;font-size:4.6mm;line-height:5.4mm}
+.s0{background:#f1f1f1;color:#bbb}.s1{background:#cfcfcf}.s2{background:#8a8a8a;color:#fff}.s3{background:#111;color:#fff}
+
+.uat{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:1.5mm 0 3mm}
+.uat div{border-radius:4mm;padding:3mm 4mm;background:var(--soft)}
+.uat div.dark{background:var(--ink);color:#fff}
+.uat b{font-size:13mm;font-weight:900;display:block;line-height:1;letter-spacing:-.4mm}
+.uat span{font-size:5.3mm;display:block;margin-top:1mm}
+.uat .dark span{color:#d0d0d0}
+
+.loop{width:100%;font-size:5.8mm}
+.loop td{padding:1.1mm 2mm}
+.loop td:first-child{font-weight:700;color:var(--ink);width:36%}
+.loop .src{font-size:4.8mm;color:var(--mute);font-weight:600;display:block}
+.st-ok{font-weight:800;white-space:nowrap}
+.st-part{font-weight:700;color:var(--mute);white-space:nowrap}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm;margin:2mm 0 3.5mm}
+.tl div{border-top:1.3mm solid var(--ink);padding-top:1.6mm;font-size:5.2mm;line-height:1.2}
+.tl div b{display:block;font-size:5.8mm}
+.tl div.next{border-top-style:dashed;border-color:#888}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin-bottom:3mm}
+.nums div{background:var(--soft);border-radius:3.5mm;padding:2.4mm 3mm}
+.nums b{display:block;font-size:11mm;font-weight:900;line-height:1}
+.nums span{font-size:5.1mm;color:var(--mute)}
+
+footer{display:flex;justify-content:space-between;align-items:center;font-size:6mm;color:var(--mute);border-top:.45mm solid var(--line);padding-top:4mm}
+footer b{color:var(--ink)}
+.demo{display:flex;align-items:center;gap:4mm;background:var(--ink);color:#fff;border-radius:99mm;padding:2mm 7mm;font-weight:700;font-size:6.6mm}
+.demo i{width:4mm;height:4mm;border-radius:50%;background:#fff;display:inline-block;animation:none}
+</style>
+</head>
+<body>
+<div class="poster">
+
+<!-- ================= 1. TITLE & CONCEPT ================= -->
+<header>
+  <div>
+    <div style="display:flex;gap:3mm">
+      <span class="chip fill">SWPP 2026 · Team 14</span>
+      <span class="chip">Android · Django · AI</span>
+      <span class="chip">01 · Title &amp; Concept</span>
+    </div>
+    <h1><svg class="hanger" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2a2 2 0 1 1 1.9-2.6"/><path d="M12 7.2v1.3L2.8 15.6c-.9.7-.4 2.1.7 2.1h17c1.1 0 1.6-1.4.7-2.1L12 8.5"/></svg>StyleMate</h1>
+    <div class="tag">An AI stylist that dresses you from <em>the closet you already own</em> — measured, matched, explained, and tried on.</div>
+    <p class="concept">Two photos give a body profile; every garment you photograph is analysed and measured. StyleMate then builds today’s outfit for your body, the weather and your taste, lets you refine it in plain Korean while keeping the pieces you lock, and shows it on a person through virtual fitting.</p>
+    <div class="team">
+      <span><b>Dongkun Moon</b> · PM</span><span><b>Hyeon U Jeong</b></span><span><b>Kihwan Kim</b></span><span><b>Juhyeon Choi</b></span>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="phone"><img src="img/home2.jpg" alt="Today's outfit"></div>
+    <div class="phone"><img src="img/chat4full.jpg" alt="Chat editing" style="height:126mm;object-fit:cover;object-position:top"></div>
+    <div class="phone"><img src="img/fit1.jpg" alt="Virtual fitting"></div>
+  </div>
+</header>
+
+<!-- ================= 2 + 3 ================= -->
+<div class="row rA">
+  <section>
+    <div class="st"><span class="n">02</span><h2>Motivation &amp; Landscape</h2></div>
+    <p><strong>“I have clothes, but nothing to wear.”</strong> Students re-wear the same few outfits, shop online without trying things on, and ask chatbots that cannot see their closet.</p>
+    <ul class="small" style="margin:2.5mm 0 3.5mm">
+      <li>Recommend only <strong>garments the user owns</strong> — no shopping funnel.</li>
+      <li>Fit the <strong>body</strong> (photo measurements) and the <strong>day</strong> (weather, plans).</li>
+      <li>Let people <strong>say</strong> what they want and keep what they like.</li>
+    </ul>
+    <table>
+      <tr><th></th><th class="c">Closet app<br>(Acloset)</th><th class="c">Store<br>(Musinsa)</th><th class="c">Body scan<br>(3DLOOK)</th><th class="c">Chatbot<br>(ChatGPT)</th><th class="c">Style<br>Mate</th></tr>
+      <tr><td>Body measurements from photos</td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+      <tr><td>AI-tagged digital wardrobe</td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+      <tr><td>Garment size from a photo (AR)</td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+      <tr><td>Outfits from my own clothes</td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot dh"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+      <tr><td>Chat edits that keep locked items</td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot dh"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+      <tr><td>Try the outfit on a person</td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot dh"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+    </table>
+    <p class="small mute" style="margin-top:2mm"><i class="dot d1"></i> supported &nbsp; <i class="dot dh"></i> partly &nbsp; <i class="dot d0"></i> not supported — publicly described features. Each competitor covers one piece; StyleMate connects body, closet and conversation.</p>
+  </section>
+
+  <section>
+    <div class="st"><span class="n">03</span><h2>Key Features</h2><span class="sub">Screens captured from the current build</span></div>
+    <div class="feats">
+      <div class="feat"><div class="phone fixed"><img src="img/body2.jpg" alt=""></div>
+        <div class="k">Body</div><h4>Body profile from 2 photos</h4><p>Front + side photo and height → 16 measurements, frame type and silhouette. Photos are analysed in memory, never stored.</p></div>
+      <div class="feat"><div class="phone fixed"><img src="img/wardrobe2.jpg" alt=""></div>
+        <div class="k">Wardrobe</div><h4>Snap it, it’s catalogued</h4><p>Vision AI names, groups and colours each garment; ARCore measures it in cm; one worn photo splits into separate items.</p></div>
+      <div class="feat"><div class="phone fixed"><img src="img/home2.jpg" alt=""></div>
+        <div class="k">Home</div><h4>Today’s outfit, explained</h4><p>Three outfits for the weather and your body, each with the reasons behind it. Hold to spread the layers.</p></div>
+      <div class="feat"><div class="phone fixed"><img src="img/chat4.jpg" alt=""></div>
+        <div class="k">Chat</div><h4>“Make it brighter”</h4><p>Lock the coat, ask in words or chips. Only unlocked slots change, with a reason per slot.</p></div>
+      <div class="feat"><div class="phone fixed"><img src="img/match1.jpg" alt=""></div>
+        <div class="k">Matching</div><h4>What goes with this?</h4><p>Owned matches first; for a real gap, suggested attributes open a shopping search.</p></div>
+      <div class="feat"><div class="phone fixed"><img src="img/fit1.jpg" alt=""></div>
+        <div class="k">Fitting</div><h4>Try it on</h4><p>Your photo or a model wears the outfit. Runs in the background with a scan-line reveal and alerts.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= 4 + 5 ================= -->
+<div class="row rB">
+  <section>
+    <div class="st"><span class="n">04</span><h2>System Architecture</h2></div>
+    <div class="arch">
+      <div class="layer"><div class="lb">Android<span>Kotlin · Compose · ARCore · WorkManager</span></div>
+        <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+          <div class="bx"><b>Account</b>login · onboarding</div><div class="bx"><b>Body · Wardrobe</b>photos · AR capture</div><div class="bx"><b>Home · Chat · Fitting</b>코디북 · ratings</div>
+        </div></div>
+      <div class="arrow">REST / JSON over HTTPS · Bearer token on every service API ↓</div>
+      <div class="layer"><div class="lb">Django<span>one app per feature</span></div>
+        <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+          <div class="bx"><b>users · body_profiles</b>auth · analyse</div><div class="bx"><b>wardrobe</b>analyse · labels · cutouts</div><div class="bx"><b>outfits · fittings · usage</b>recommend · chat · jobs</div>
+        </div></div>
+      <div class="arrow">↓ in-image models &nbsp;·&nbsp; external APIs ⇢</div>
+      <div class="layer"><div class="lb">AI<span>CPU, in the image</span></div>
+        <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+          <div class="bx model"><b>MediaPipe Pose</b>+ ridge correction</div><div class="bx model"><b>HRNet · SegFormer</b>landmarks · parsing</div><div class="bx model"><b>PMI + masked transformer</b>K-Fashion, ONNX</div>
+        </div></div>
+      <div class="layer"><div class="lb">External<span>HTTPS</span></div>
+        <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+          <div class="bx ext"><b>OpenRouter</b>Gemini vision · chat</div><div class="bx ext"><b>Nano Banana 2.1</b>virtual fitting</div><div class="bx ext"><b>Open-Meteo · OSM</b>weather · places</div>
+        </div></div>
+      <div class="layer"><div class="lb">Ops<span>course server</span></div>
+        <div class="boxes" style="grid-template-columns:1.25fr 1fr 1fr">
+          <div class="bx dark"><b>GitHub Actions → GHCR → Argo CD</b>GitOps on k3s</div><div class="bx"><b>MySQL 8.4 · PVC</b>daily backup</div><div class="bx"><b>Prometheus</b>KakaoTalk alerts</div>
+        </div></div>
+      <div class="legend"><span><i></i>service</span><span><i style="background:#f3f3f3"></i>model in image</span><span><i style="border-style:dashed"></i>external API</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="st"><span class="n">05</span><h2>Technical Depth</h2><span class="sub">What made it hard, and how we solved it</span></div>
+    <div class="tech">
+      <div class="card" style="grid-row:span 2">
+        <h3>Recommendation engine</h3>
+        <p>Outfits come <strong>only from the user’s garments</strong>, scored as NumPy arrays over every combination of each weather template.</p>
+        <div class="formula">total = .30 C + .25 B + .15 H + .15 S + .15 T − P</div>
+        <ul>
+          <li><strong>C</strong> compatibility: K-Fashion PMI + a masked attribute transformer, each turned into a percentile so the two scales can be averaged (+5 pts FITB over either alone).</li>
+          <li><strong>B</strong> body &amp; fit rules · <strong>H</strong> colour harmony · <strong>S</strong> warmth vs. temperature · <strong>T</strong> taste learned from likes.</li>
+        </ul>
+        <div class="pipe"><span>filter</span><i>→</i><span>per-garment</span><i>→</i><span>combine</span><i>→</i><span>colour</span><i>→</i><span>MMR</span><i>→</i><span>explain</span></div>
+        
+      </div>
+      <div class="card">
+        <h3>Body &amp; garment measurement</h3>
+        <ul>
+          <li>Pose landmarks + silhouette → geometry, then a <strong>learned correction</strong> cut error 40–90 % on held-out bodies.</li>
+          <li>Loose clothing is <strong>detected</strong>, and confidence drops instead of showing wrong numbers.</li>
+          <li>HRNet points garment landmarks; the phone projects them onto the ARCore floor plane for cm.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Recommendation engine testing</h3>
+        <ul>
+          <li>Cases and pass criteria <strong>committed before the first run</strong>; seeded, so a rerun gives the same result.</li>
+          <li><strong>Rules:</strong> 40 fixed wardrobes → 360 outfits checked for 5 rules (own garments, size, locks, warmth, no repeats): <strong>342/360</strong>.</li>
+          <li><strong>Bad outfits:</strong> 100 real outfits vs. the same outfit with one rule broken: <strong>95/100</strong> (season 75/75, style 20/25).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Virtual fitting pipeline</h3>
+        <ul>
+          <li>13 models compared (GPU, free and paid) → Nano Banana for layering + outerwear.</li>
+          <li><strong>SegFormer person check</strong> rejects non-person and cropped photos before paying for generation.</li>
+          <li>Jobs survive app exit (WorkManager); results keyed by <strong>garment combination</strong>, up to 3 at once.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Try-off: beyond background removal</h3>
+        <ul>
+          <li><strong>Occlusion-aware:</strong> SegFormer cutouts, crops and masks guide the flat-lay; hidden fabric is filled, real holes stay.</li>
+          <li><strong>Reconstruction ≠ evidence:</strong> attributes from the original photo only; users review it.</li>
+          <li><strong>Concurrency-safe:</strong> request IDs + row locks stop duplicate paid calls; retries tested.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= 6. TESTING ================= -->
+<section class="test">
+  <div class="st" style="margin-bottom:0"><span class="n">06</span><h2>Testing &amp; Evaluation Results</h2><span class="sub">Every pass criterion was committed to Git before its first run</span></div>
+
+  <div class="kpis">
+    <div class="kpi dark"><span class="pass">PASS</span><div class="v">95.0<small>%</small></div><div class="l">Rule compliance</div><div class="s">342 / 360 recommended outfits followed every rule on 40 fixed wardrobes (≥ 95 %)</div></div>
+    <div class="kpi dark"><span class="pass">PASS</span><div class="v">95<small>/100</small></div><div class="l">Bad outfits avoided</div><div class="s">real outfit scored above the same outfit with one rule broken (≥ 90 %)</div></div>
+    <div class="kpi"><span class="pass">PASS</span><div class="v">98.3<small>%</small></div><div class="l">Chat intent · 57 / 58</div><div class="s">two fixed sets, 0 critical, 0 format errors (≥ 80 %)</div></div>
+    <div class="kpi"><span class="pass">PASS</span><div class="v">45<small>/45</small></div><div class="l">Garment recognition</div><div class="s">group &amp; kind 100 %, 1.84 s median per photo</div></div>
+    <div class="kpi"><div class="v">98.7<small>%</small></div><div class="l">Body measurement</div><div class="s">synthetic 3D benchmark, 0.55 cm mean error (tight clothes 98.8 %)</div></div>
+    <div class="kpi"><span class="pass">PASS</span><div class="v">77<small>ms</small></div><div class="l">p95 latency @ 24 req/s</div><div class="s">8,429 requests, 0 failed (NFR ≤ 10 s)</div></div>
+  </div>
+
+  <div class="tgrid">
+    <!-- automated tests -->
+    <div class="tbox">
+      <h3>Automated tests &amp; coverage <small>unit tests run on every PR</small></h3>
+      <div class="pyr">
+        <div><b>394</b><span>backend<br>pytest</span></div>
+        <div><b>365</b><span>backend<br>Django tests</span></div>
+        <div><b>503</b><span>Android<br>JVM unit</span></div>
+        <div><b>204</b><span>Android<br>device tests</span></div>
+      </div>
+      <div class="small" style="font-weight:700;margin-bottom:.5mm">Line coverage vs. target <span class="mute" style="font-weight:500">(white tick = target)</span></div>
+      <div class="bars">
+        <div class="bar"><span>Backend auth/profile</span><div class="t"><div class="f" style="width:97.8%"></div><div class="m" style="left:90%"></div></div><b>97.8</b></div>
+        <div class="bar"><span>Wardrobe / outfits</span><div class="t"><div class="f" style="width:96.0%"></div><div class="m" style="left:85%"></div></div><b>96.0</b></div>
+        <div class="bar"><span>Recommendation</span><div class="t"><div class="f" style="width:95.4%"></div><div class="m" style="left:90%"></div></div><b>95.4</b></div>
+        <div class="bar"><span>Body analysis</span><div class="t"><div class="f" style="width:96.3%"></div><div class="m" style="left:90%"></div></div><b>96.3</b></div>
+        <div class="bar"><span>Android data layer</span><div class="t"><div class="f" style="width:83.8%"></div><div class="m" style="left:75%"></div></div><b>83.8</b></div>
+        <div class="bar"><span>Android UI</span><div class="t"><div class="f" style="width:74.1%"></div><div class="m" style="left:40%"></div></div><b>74.1</b></div>
+        <div class="bar"><span>Android ViewModels</span><div class="t"><div class="f" style="width:83.8%"></div><div class="m" style="left:60%"></div></div><b>83.8</b></div>
+      </div>
+      <p class="small mute" style="margin-top:2.5mm">Backend total 96.3 % statements / 89.3 % branches. ViewModels missed the target at 33.9 %; added tests raised them to 83.8 %. Measured 12/3.</p>
+      <h3 style="margin-top:3.5mm">Load test <small>k6, course server</small></h3>
+      <p class="small">Step load 3 → 24 req/s: latency flat (p50 54 ms, p99 100 ms); the calculation is ≈ 9 ms, the rest is DB. A rolling restart lost 2 / 675 requests → <strong>0 after a preStop fix</strong>.</p>
+    </div>
+
+    <!-- AI evaluation -->
+    <div class="tbox">
+      <h3>AI module evaluation <small>fixed cases · frozen rubric</small></h3>
+      <div class="small" style="font-weight:700">Fill in the blank: pick the real garment among 4 (5,000 outfits)</div>
+      <div class="bars" style="margin-bottom:3mm">
+        <div class="bar"><span>FashionCLIP (photos)*</span><div class="t"><div class="f g" style="width:53.2%"></div></div><b>53.2</b></div>
+        <div class="bar"><span><strong>StyleMate</strong></span><div class="t"><div class="f" style="width:48.8%"></div></div><b>48.8</b></div>
+        <div class="bar"><span>PMI only</span><div class="t"><div class="f g" style="width:44.5%"></div></div><b>44.5</b></div>
+        <div class="bar"><span>Masked model only</span><div class="t"><div class="f g" style="width:42.8%"></div></div><b>42.8</b></div>
+        <div class="bar"><span>LLM (Gemini)*</span><div class="t"><div class="f g" style="width:39%"></div></div><b>39.0</b></div>
+        <div class="bar"><span>Untrained model</span><div class="t"><div class="f g" style="width:24.3%"></div></div><b>24.3</b></div>
+        <div class="bar"><span>Chance</span><div class="t"><div class="f g" style="width:25%;background:#cfcfcf"></div></div><b>25.0</b></div>
+      </div>
+      <p class="small mute" style="margin-bottom:2mm">Attributes alone top out at ≈ 50 %. *First 500 (FashionCLIP) and 300 (LLM) questions; StyleMate scores 49.0 and 50.0 there.</p>
+      <table class="small">
+        <tr><th>Module</th><th>Set</th><th>Result</th></tr>
+        <tr><td><strong>Chat intent</strong></td><td>34 base + 24 new cases</td><td>34/34 · 23/24</td></tr>
+        <tr><td><strong>Garment vision</strong></td><td>45 AI flat-lays</td><td>45/45</td></tr>
+        <tr><td><strong>Body (loose)</strong></td><td>8 bodies × 3 outfits</td><td>81.5 % · flagged 8/8</td></tr>
+        <tr><td><strong>Fitting models</strong></td><td>13 models, $1.53 of $3</td><td>10 jobs in 105 s</td></tr>
+      </table>
+    </div>
+
+    <!-- user testing -->
+    <div class="tbox">
+      <h3>Heuristic evaluation <small>5 evaluators · Nielsen 10</small></h3>
+      <div class="heat">
+        <div></div><div class="h">R1</div><div class="h">R2</div><div class="h">R3</div><div class="h">R4</div><div class="h">TA</div>
+        <div class="r">System status</div><div class="c s1">1</div><div class="c s2">2</div><div class="c s2">2</div><div class="c s0">0</div><div class="c s1">1</div>
+        <div class="r">Real-world match</div><div class="c s0">0</div><div class="c s1">1</div><div class="c s1">1</div><div class="c s2">2</div><div class="c s0">0</div>
+        <div class="r">Consistency</div><div class="c s0">0</div><div class="c s3">3</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s0">0</div>
+        <div class="r">Error prevention</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s3">3</div><div class="c s3">3</div><div class="c s0">0</div>
+        <div class="r">Recognition</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s2">2</div><div class="c s0">0</div>
+        <div class="r">Flexibility</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s2">2</div><div class="c s0">0</div><div class="c s0">0</div>
+        <div class="r">Aesthetic</div><div class="c s0">0</div><div class="c s2">2</div><div class="c s0">0</div><div class="c s0">0</div><div class="c s0">0</div>
+      </div>
+      <p class="small mute" style="margin:1.5mm 0 3mm">50 ratings: 31 × 0 · 10 × 1 · 6 × 2 · 3 × 3 · none 4. Mean 0.62 (3 rows ≤ 1 omitted).</p>
+      <h3>Beta test <small>12/7–11 · 3 users, own phones</small></h3>
+      <div class="uat" style="grid-template-columns:repeat(3,1fr);gap:2mm;margin-bottom:2mm">
+        <div class="dark"><b>0<small style="font-size:6mm">%</small></b><span>ANR rate</span></div>
+        <div><b>92.9<small style="font-size:6mm">%</small></b><span>fittings done · 13 / 14</span></div>
+        <div><b>3.49<small style="font-size:6mm">%</small></b><span>duplicate picks · 6 / 172</span></div>
+      </div>
+      <div class="small" style="font-weight:700">Uses per feature</div>
+      <div class="nums" style="grid-template-columns:repeat(5,1fr);gap:2mm;margin:1mm 0 1.5mm">
+        <div><b>63</b><span>Recommend</span></div><div><b>32</b><span>Wardrobe</span></div><div><b>14</b><span>Try-on</span></div><div><b>10</b><span>Chat</span></div><div><b>6</b><span>Codi book</span></div>
+      </div>
+      <p class="small"><strong>Response time:</strong> chat 1.59 s · try-on 29.8 s · try-off 34.7 s</p>
+    </div>
+  </div>
+
+  <div class="tbox" style="padding:3.5mm 5.5mm">
+    <div style="display:grid;grid-template-columns:205mm 1fr;gap:7mm">
+    <div>
+      <h3>Alpha test <small>11/30 · 4 classmates</small></h3>
+      <div class="uat">
+        <div class="dark"><b>78.8</b><span>SUS · 90 · 90 · 65 · 70</span></div>
+        <div><b>20/20</b><span>scenarios · 14 unaided</span></div>
+      </div>
+      <p class="small" style="margin-bottom:.8mm"><strong>6 with difficulty:</strong> registration 2 · body analysis 2 · reco 1 · chat 1</p>
+      <p class="small"><strong>★</strong> choosing clothing 4.5 · fitting fidelity 4.25 · reco suitability 3.5</p>
+      <p class="small" style="margin-top:1.5mm"><strong>UAT</strong> cycle 1 <strong>65/65</strong> ★ 4.91 · cycle 2 <strong>88/90</strong> ★ 4.79</p>
+    </div>
+    <div>
+    <h3>Alpha feedback → changes <small>status as of 12/3</small></h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm"><table class="loop"><tr><td>Add many garments at once<span class="src">Alpha · 2 of 4</span></td><td>Up to 5 photos at once, each with its own progress and retry (#136).</td><td class="st-ok">Fixed</td></tr><tr><td>Body insights too short<span class="src">Alpha · tester 2</span></td><td>Notes ≥ 100 characters with styling examples (#136).</td><td class="st-ok">Fixed</td></tr><tr><td>Chat can’t “코디북에 저장해줘”<span class="src">Alpha · tester 2</span></td><td>Asking saves the outfit; “don’t save” is respected (#137, #142).</td><td class="st-ok">Fixed</td></tr><tr><td>Large body-analysis errors<span class="src">Alpha · 2 of 4</span></td><td>Real bodies now save and wrong values are named (#138); model unchanged.</td><td class="st-part">Partly</td></tr></table><table class="loop"><tr><td>Straight / wave / natural type<span class="src">Alpha · tester 2</span></td><td>Frame-type card with shares, silhouette and tips (#140).</td><td class="st-ok">Fixed</td></tr><tr><td>Say photos are deleted at once<span class="src">Alpha · tester 3</span></td><td>Bold notice before upload, confirmed after analysis (#140).</td><td class="st-ok">Fixed</td></tr><tr><td>Fitting model unlike my body<span class="src">Alpha · tester 3 · 168/44 → 170/55</span></td><td>24 → 49 model bodies; 168/44 now gets 170/45 (#143).</td><td class="st-ok">Fixed</td></tr></table></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7 + 8 ================= -->
+<div class="row rD">
+  <section>
+    <div class="st"><span class="n">07</span><h2>PM Summary</h2></div>
+    <div class="tl">
+      <div><b>It 1</b>Body analysis · infra</div><div><b>It 2</b>Wardrobe · login</div><div><b>It 3</b>Reco · chat · fitting</div><div><b>It 4</b>HE fixes · UAT 1</div><div><b>It 5</b>UAT 2 · polish</div><div class="next"><b>Release</b>Alpha → Beta</div>
+    </div>
+    <div class="nums">
+      <div><b>91</b><span>PRs merged</span></div><div><b>68</b><span>issues</span></div><div><b>360+</b><span>commits</span></div><div><b>5</b><span>user test rounds</span></div>
+    </div>
+    <p class="small"><strong>main ← develop ← issue branch</strong>, CI + review on every PR. Scope cut on purpose: 2D fitting over 3D, no crawling, no licensed images in the APK.</p>
+  </section>
+
+  <section>
+    <div class="st"><span class="n">08</span><h2>AI-assisted Development</h2></div>
+    <ul class="small">
+      <li><strong>Tools:</strong> Claude Code and Codex as coding agents, ChatGPT for planning; every merge reviewed by a member.</li>
+      <li><strong>Worked well:</strong> stress tests found 4 hidden bugs in one pass; reproducible evaluation runners; root-causing a crash (MediaPipe needs width % 4) in 20 min.</li>
+      <li><strong>Caught hallucinations:</strong> a “random seed” that varied nothing (empty pool), FashionCLIP’s 66 % that came from the background, instruction coverage reported as line coverage.</li>
+      <li><strong>Kept human:</strong> scope, budgets, secrets and server access, pass thresholds, and judging images by eye.</li>
+      <li><strong>Lesson:</strong> commit cases and thresholds <em>before</em> asking AI to run them.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="st"><span class="n">▶</span><h2>Live Demo</h2></div>
+    <ol class="small" style="padding-left:6mm">
+      <li>Sign up → onboarding → body photos</li>
+      <li>Snap garments → AI labels → save</li>
+      <li>Today’s outfit → hold to spread</li>
+      <li>Lock the coat, “밝게” in chat</li>
+      <li>Try it on → result card + alert</li>
+    </ol>
+    <p class="small mute" style="margin-top:2mm">On a Galaxy phone against the course server.</p>
+  </section>
+</div>
+
+<footer>
+  <span><b>StyleMate</b> · SWPP 2026 Team 14 · Seoul National University</span>
+  <span>github.com/snuhcs-course/swpp-2026-project-team-14 · wiki: Testing Documentation</span>
+  <span>Garment images: team-generated · K-Fashion used for training only · Map © Natural Earth, © OpenStreetMap contributors</span>
+</footer>
+
+</div>
+</body>
+</html>
