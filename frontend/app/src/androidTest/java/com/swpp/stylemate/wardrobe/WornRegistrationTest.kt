@@ -43,12 +43,12 @@ class WornRegistrationTest {
         compose.setContent { StyleMateTheme {
             WornPhotoUpload(hasPhoto = true, enabled = true, onCamera = { captures++ }, hasDrafts = true) { picks++ }
         } }
-        compose.onNodeWithText("다른 사진 올리기").performClick()
+        compose.onNodeWithText("다른 사진 고르기").performClick()
         compose.onNodeWithText("사진을 새로 선택할까요?").assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, picks) }
         compose.onNodeWithText("취소").performClick()
         compose.runOnIdle { assertEquals(0, picks) }
-        compose.onNodeWithText("다른 사진 올리기").performClick()
+        compose.onNodeWithText("다른 사진 고르기").performClick()
         compose.onNodeWithText("계속하기").performClick()
         compose.runOnIdle { assertEquals(1, picks) }
         compose.onNodeWithText("카메라로 찍기").performClick()
@@ -196,7 +196,7 @@ class WornRegistrationTest {
         compose.runOnIdle { assertTrue(scales.contains(ContentScale.Fit)) }
         compose.onNodeWithText("원본 사진으로 사용").performClick()
         compose.runOnIdle { assertEquals(1, crops); assertEquals(0, regenerations) }
-        compose.onNodeWithText("선택한 1벌 내 옷장에 등록").performClick()
+        compose.onNodeWithText("선택한 옷 1벌 등록하기").performClick()
         compose.runOnIdle { assertEquals(1, saves) }
     }
 

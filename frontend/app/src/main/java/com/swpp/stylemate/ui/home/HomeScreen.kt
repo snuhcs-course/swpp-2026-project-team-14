@@ -91,14 +91,6 @@ fun HomeScreen(
             val boardHeight = (maxHeight * 0.38f).coerceIn(170.dp, 280.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 PageHeader("오늘의 코디", subtitleContent = { WeatherLine(state, onRegion, Modifier, regionWeather, region, placeSearch) })
-                if (outfit != null) {
-                    OutlinedButton(onClick = onRefresh, enabled = ready, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp).heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("새로 추천")
-                    }
-                }
                 state.pinnedGarment?.let { garment ->
                     PinnedGarmentCard(garment, onUnpin, enabled = !state.acting)
                 }
@@ -143,6 +135,12 @@ fun HomeScreen(
                                     OutfitSaveButton(outfit.saved, ready, onSave, m)
                                 })
                             OutfitInformation(outfit, state.notes)
+                            OutlinedButton(onClick = onRefresh, enabled = ready, shape = MaterialTheme.shapes.medium,
+                                modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
+                                Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("새로 추천")
+                            }
                         }
                     }
                 }

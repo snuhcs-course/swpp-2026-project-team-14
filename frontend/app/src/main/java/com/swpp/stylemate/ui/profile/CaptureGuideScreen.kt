@@ -46,11 +46,11 @@ private val CAPTURE_TIPS = listOf(
 )
 
 @Composable
-fun CaptureGuideScreen(onStart: () -> Unit, onSkip: () -> Unit, returnToInput: Boolean = false) {
+fun CaptureGuideScreen(onStart: () -> Unit, onSkip: () -> Unit, returnToInput: Boolean = false, canSkip: Boolean = true) {
     ScreenScaffold(
         title = "체형 촬영 가이드",
-        actionLabel = if (returnToInput) null else "건너뛰기",
-        onBack = if (returnToInput) onSkip else null,
+        actionLabel = if (returnToInput || !canSkip) null else "건너뛰기",
+        onBack = if (returnToInput || !canSkip) onSkip else null,
         onAction = onSkip,
         primaryLabel = if (returnToInput) "사진 입력으로 돌아가기" else "사진 찍으러 가기",
         primaryEnabled = true,

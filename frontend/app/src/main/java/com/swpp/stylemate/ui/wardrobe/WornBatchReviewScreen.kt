@@ -40,15 +40,15 @@ internal typealias WornReviewPhoto = @Composable (String, String?, String, Modif
 internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, onBack: () -> Unit,
     onSave: () -> Unit, onInclude: (String, Boolean) -> Unit, onEdit: (String) -> Unit,
     onRegenerate: (String) -> Unit, onCrop: (String) -> Unit, onRefresh: (String) -> Unit,
-    photo: WornReviewPhoto, previewActions: @Composable () -> Unit = {}, notice: @Composable () -> Unit = {}) {
+    photo: WornReviewPhoto, previewActions: @Composable () -> Unit = {}, notice: @Composable () -> Unit = {}, topBar: (@Composable () -> Unit)? = null) {
     val items = state.items
     val enabled = !state.busy
     val selected = items.count { it.included }
     var comparisonId by remember { mutableStateOf<String?>(null) }
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = 18.sp, letterSpacing = 0.sp)) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background,
-        topBar = { com.swpp.stylemate.ui.components.PageHeader("등록할 옷 확인", onBack = onBack,
-            enabled = !state.busy, actions = { previewActions() }) },
+        topBar = { if (topBar != null) topBar() else com.swpp.stylemate.ui.components.PageHeader("등록할 옷 확인", onBack = onBack,
+            enabled = !state.busy, modifier = Modifier.statusBarsPadding(), actions = { previewActions() }) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
@@ -60,7 +60,7 @@ internal fun WornBatchReviewScreen(state: WornBatchState, catalog: JSONObject?, 
                         shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
                         if (!state.busy) Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (state.busy) "처리 중" else "선택한 ${selected}벌 내 옷장에 등록", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(if (state.busy) "처리 중" else "선택한 옷 ${selected}벌 등록하기", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                     notice()
                 }
@@ -288,6 +288,35 @@ internal fun WornProcessingIndicator(message: String) {
 internal fun WornBusyOverlay(message: String) {
     androidx.compose.ui.window.Dialog(onDismissRequest = {}, properties = androidx.compose.ui.window.DialogProperties(
         dismissOnBackPress = false, dismissOnClickOutside = false)) {
-        WornProcessingIndicator(message)
+        WornProcessingIndicator(rememberProgressMessage(message))
     }
+}
+
+
+/** Rotate generation copy every ten seconds without delaying completion or errors. */
+@Composable
+internal fun rememberProgressMessage(message: String): String {
+    val generating = message.startsWith("옷장에 담기 좋게 가지런히 펴고 있어요")
+    val generationMessages = remember {
+        listOf(
+            "사진 속 옷을 살펴보고 있어요",
+            "옷의 색과 무늬를 담고 있어요",
+            "잠시만요, 옷 사진을 만드는 중이에요",
+            "완성되면 한 번에 보여드릴게요",
+        )
+    }
+    var index by remember(generating) { mutableIntStateOf(0) }
+    var displayed by remember(generating) { mutableStateOf(message) }
+    val latest by rememberUpdatedState(message)
+    LaunchedEffect(generating) {
+        while (true) {
+            kotlinx.coroutines.delay(if (generating) 10_000L else 4_000L)
+            if (generating) index = (index + 1) % generationMessages.size
+            else displayed = latest
+        }
+    }
+    return if (generating) {
+        val count = message.substringAfter(" · ", "")
+        generationMessages[index] + if (count.isNotBlank()) " · $count" else ""
+    } else displayed
 }
