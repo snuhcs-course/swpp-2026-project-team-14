@@ -37,6 +37,26 @@ import org.junit.Test
 class WornRegistrationTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun existingDraftsRequireConfirmationBeforeGalleryOrCameraReplacement() {
+        var picks = 0
+        var captures = 0
+        compose.setContent { StyleMateTheme {
+            WornPhotoUpload(hasPhoto = true, enabled = true, onCamera = { captures++ }, hasDrafts = true) { picks++ }
+        } }
+        compose.onNodeWithText("다른 사진 고르기").performClick()
+        compose.onNodeWithText("사진을 새로 선택할까요?").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, picks) }
+        compose.onNodeWithText("취소").performClick()
+        compose.runOnIdle { assertEquals(0, picks) }
+        compose.onNodeWithText("다른 사진 고르기").performClick()
+        compose.onNodeWithText("계속하기").performClick()
+        compose.runOnIdle { assertEquals(1, picks) }
+        compose.onNodeWithText("카메라로 찍기").performClick()
+        compose.runOnIdle { assertEquals(0, captures) }
+        compose.onNodeWithText("계속하기").performClick()
+        compose.runOnIdle { assertEquals(1, captures) }
+    }
+
     @Test fun providerErrorsAreNotReportedAsUnidentifiableClothing() {
         assertTrue(detectionErrorMessage("AI_REQUEST_INVALID").contains("서버"))
         assertTrue(detectionErrorMessage("AI_PROVIDER_ERROR").contains("서비스"))
@@ -64,10 +84,10 @@ class WornRegistrationTest {
                 WardrobeScreen(emptyList(), null, false, onCapture = { ar = true }, onWornPhoto = { worn = true })
             }
         }
-        compose.onNodeWithText("착용 사진으로 등록").assertDoesNotExist()
+        compose.onNodeWithText("사진으로 등록").assertDoesNotExist()
         compose.onNodeWithText("등록하기").performClick()
         compose.onNodeWithText("직접 촬영하기").assertIsDisplayed()
-        compose.onNodeWithText("착용 사진으로 등록").performClick()
+        compose.onNodeWithText("사진으로 등록").performClick()
         compose.runOnIdle { assertTrue(worn); assertFalse(ar) }
         compose.onNodeWithText("등록하기").performClick()
         compose.onNodeWithText("직접 촬영하기").performClick()
@@ -135,9 +155,9 @@ class WornRegistrationTest {
         compose.setContent { StyleMateTheme {
             WornPhotoUpload(false, enabled) { picks++ }
         } }
-        compose.onNodeWithContentDescription("착용 사진 업로드").performClick()
+        compose.onNodeWithContentDescription("옷 사진 업로드").performClick()
         compose.runOnIdle { assertEquals(1, picks); enabled = false }
-        compose.onNodeWithContentDescription("착용 사진 업로드").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("옷 사진 업로드").assertIsNotEnabled()
         compose.onNodeWithText("직접 한 벌 지정").assertDoesNotExist()
     }
 
@@ -176,7 +196,7 @@ class WornRegistrationTest {
         compose.runOnIdle { assertTrue(scales.contains(ContentScale.Fit)) }
         compose.onNodeWithText("원본 사진으로 사용").performClick()
         compose.runOnIdle { assertEquals(1, crops); assertEquals(0, regenerations) }
-        compose.onNodeWithText("선택한 1벌 내 옷장에 등록").performClick()
+        compose.onNodeWithText("선택한 옷 1벌 등록하기").performClick()
         compose.runOnIdle { assertEquals(1, saves) }
     }
 
@@ -188,7 +208,7 @@ class WornRegistrationTest {
         } }
         compose.onNodeWithContentDescription("처리 중").assertIsDisplayed()
         compose.onNodeWithText("옷 분리·이미지 생성 중 · 1/1").assertIsDisplayed()
-        compose.onNodeWithText("처리 중").assertIsNotEnabled()
+        compose.onNode(hasText("처리 중") and hasClickAction()).assertIsNotEnabled()
         compose.onNodeWithText("수정").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("다시 만들기").assertDoesNotExist()
     }

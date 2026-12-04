@@ -104,14 +104,14 @@ fun ChatScreen(
             contentWindowInsets = WindowInsets(0), topBar = {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Column {
-                        PageHeader("대화로 수정하기", onBack = onBack, backDescription = "오늘의 코디로 돌아가기") {
+                        val headerActions: @Composable RowScope.() -> Unit = {
                             IconButton(onClick = { focus.clearFocus(); keyboard?.hide(); showingHistory = true },
                                 enabled = !state.busy && outfitVersions(state).size > 1) {
                                 Icon(painterResource(R.drawable.ic_history), "수정 기록")
                             }
                             val saved = outfit.key in state.savedKeys
                             val saving = outfit.key in state.savingKeys
-                            IconButton(onClick = { onSave(outfit) }, enabled = !state.busy && !saving,
+                            TextButton(onClick = { onSave(outfit) }, enabled = !state.busy && !saving,
                                 modifier = Modifier.testTag("chat-save-outfit").semantics {
                                     contentDescription = if (saved) "코디북 저장 해제" else "코디북에 저장"
                                     stateDescription = if (saving) "저장 중" else if (saved) "저장됨" else "저장 안 됨"
@@ -119,8 +119,17 @@ fun ChatScreen(
                                 if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                 else if (saved) Icon(Icons.Filled.Star, null)
                                 else Icon(painterResource(R.drawable.ic_star_outline), null)
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (saving) "저장 중" else if (saved) "저장됨" else "코디 저장")
                             }
                         }
+                        val largeText = LocalDensity.current.fontScale >= 1.5f
+                        PageHeader("대화로 수정하기", onBack = onBack, backDescription = "오늘의 코디로 돌아가기") {
+                            if (!largeText) headerActions()
+                        }
+                        if (largeText) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically,
+                            content = headerActions)
                         CurrentOutfitHeader(state, activeResult?.changedIds.orEmpty(), compact, photosExpanded, onLock,
                             onPreview = { photosExpanded = !photosExpanded }, photo = photo,
                             photoViewport = photoViewport)
@@ -198,6 +207,7 @@ fun ChatScreen(
                                         "unchanged" -> "변경 없음"
                                         "clarify", "unlock" -> "확인이 필요해요"
                                         "undo" -> "수정 취소"
+                                        "save" -> "코디북 저장"
                                         else -> null
                                     })
                                     if (result.changes.isNotEmpty()) ChangeReasons(result.changes)

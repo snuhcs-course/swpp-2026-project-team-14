@@ -14,14 +14,13 @@ data class VirtualFittingModel(val id: String, val gender: Gender, val heightCm:
 /** Representative image proportions, not medical categories or measured body reconstructions. */
 object VirtualFittingModels {
     val all: List<VirtualFittingModel> = listOf(
-        Triple(Gender.MALE, listOf(160, 170, 180, 190), listOf(19.5, 23.0, 27.0)),
-        Triple(Gender.FEMALE, listOf(150, 160, 170, 180), listOf(19.0, 22.0, 26.0)),
-    ).flatMap { (gender, heights, ratios) ->
+        Triple(Gender.MALE, 160..190 step 5, mapOf("slim" to 19.5, "regular" to 23.0, "fuller" to 27.0)),
+        Triple(Gender.FEMALE, 150..180 step 5, mapOf("very_slim" to 15.5, "slim" to 19.0, "regular" to 22.0, "fuller" to 26.0)),
+    ).flatMap { (gender, heights, builds) ->
         heights.flatMap { height ->
-            ratios.mapIndexed { index, ratio ->
-                val build = listOf("slim", "regular", "fuller")[index]
+            builds.map { (build, ratio) ->
                 VirtualFittingModel("${gender.name.lowercase()}_${height}_$build", gender, height,
-                    (ratio * height * height / 10_000).roundToInt(), revision = if (index == 2) 2 else 1)
+                    (ratio * height * height / 10_000).roundToInt(), revision = if (build == "fuller") 2 else 1)
             }
         }
     }

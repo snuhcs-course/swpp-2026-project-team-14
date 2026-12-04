@@ -40,13 +40,14 @@ swpp-2026-project-team-14/
 |   |   |       `-- CaptureType.kt                # 측정 종류 → 하의 세부 종류 기본값
 |   |   `-- ui/
 |   |       |-- StyleMateApp.kt                   # 로그인 필수 진입·계정별 탭 상태·옷장 선택 의상을 홈 추천에 전달·만료 시 폐기
+|   |       |-- components/ErrorNotice.kt        # 공통 오류 안내·접근성 알림·선택적 재시도
 |   |       |-- components/ScreenComponents.kt   # 탭/하위 제목 위계·뒤로가기 정렬·상단바 교체 슬롯·하단 버튼·섹션 제목
 |   |       |-- components/StarRating.kt         # 서버 보정 점수를 0.5–5개·반별 단위로 표시하는 읽기 전용 추천 별점
 |   |       |-- components/OutfitFeedbackButtons.kt # 홈·대화 공용 저장·엄지 평가 보조 버튼·선택/해제 표시
 |   |       |-- components/OutfitBoard.kt         # 홈·코디북 공용 코디 사진 배치·아우터 옆 상/하의 구성
 |   |       |-- theme/Theme.kt                    # 앱 전체 흑백 팔레트·글자 위계·모서리·시스템 바 스타일
 |   |       |-- home/
-|   |       |   |-- HomeScreen.kt                # 압축 코디판·좌우 비교·행동/피드백 버튼·별점/추천 문장·재시도
+|   |       |   |-- HomeScreen.kt                # 압축 코디판·좌우 비교·상단 재추천·행동/피드백 버튼·추천 문장·공통 오류 안내
 |   |       |   |-- HomeRoute.kt                 # 계정별 홈 모델·의상 고정 해제·선택 코디의 채팅/피팅 연결·삭제 후 갱신
 |   |       |   |-- CodiBookScreen.kt            # 슬라이드/목록·코디별 복귀 위치·피팅 상태·저장 해제 확인/재시도
 |   |       |   `-- HomeViewModel.kt             # 고정 의상을 포함한 홈 추천/해제·저장/평가·코디북 조회·삭제 시 무효화
@@ -71,7 +72,7 @@ swpp-2026-project-team-14/
 |   |       |   `-- ConnectionsSection.kt        # MY 안의 캘린더 스위치·권한 거부 복구·연결 상태 갱신
 |   |       `-- wardrobe/
 |   |           |-- WardrobeScreen.kt            # 옷 선택 팝업·홈 코디/외부 추천/상세 분기·복귀 상태·등록/편집·삭제
-|   |           |-- WardrobeCollection.kt        # 옷장 헤더·검색·필터·카테고리 요약·전체 그리드·고정 행동
+|   |           |-- WardrobeCollection.kt        # 옷장 헤더·검색·필터·카테고리 요약·2~4열/핀치 그리드·고정 행동
 |   |           |-- WardrobeCarousel.kt          # 고정 옷장봉·옷걸이·밀집 원근 배치·드래그·스프링 스냅
 |   |           |-- WardrobeCutout.kt            # 인증 사진의 보수적 배경 제거·계정별 메모리 캐시
 |   |           |-- GarmentHangingGeometry.kt    # 투명 의류 윤곽의 목선·어깨·허리 지지점 추정
@@ -80,16 +81,16 @@ swpp-2026-project-team-14/
 |   |           |-- WardrobeAnalysisDialog.kt    # 부족한 옷 분석 결과·내 옷 근거·외부 검색·재시도
 |   |           |-- ExternalRecommendationDialog.kt # 이전 팝업 구성(앱의 실제 진입 흐름에서는 미사용)
 |   |           |-- GarmentLayout.kt             # 상세/수정 공용 상단바·사진/출처 안내·정보 구획·항목 정렬
-|   |           |-- GarmentDetailScreen.kt       # 읽기용 옷 상세·수정/삭제 메뉴·하단 추천·선택 옷 삭제 확인
+|   |           |-- GarmentDetailScreen.kt       # 읽기용 옷 상세·헤더 삭제/수정 메뉴·하단 추천·선택 옷 삭제 확인
 |   |           |-- GarmentMatchScreen.kt        # 내 옷 사진 추천·상세 연결·별도 무신사 검색
 |   |           |-- GarmentAnalysisViewModel.kt  # 분석 진행·실패·초안 복원·사진 변경 시 이전 분석 취소
 |   |           |-- WardrobeColorField.kt       # 색상표·사진 좌표 변환·픽셀 색상 선택
 |   |           |-- GarmentChoiceField.kt        # 기본 속성/라벨 공용 선택 시트·단일/다중 선택·저장 코드 유지
 |   |           |-- GarmentEditor.kt             # 특징·실측·메모 편집·초안 복원·버리기 확인·하단 고정 저장
 |   |           |-- GarmentEstimates.kt          # 실측과 분리한 단일 추정 범위·대표값 대체·편집 후 무효화
-|   |           |-- WornBatchRegistration.kt     # 사진 업로드 영역·후보 선택·원본 분석/생성·기존 편집과 승인 저장 연결
+|   |           |-- WornBatchRegistration.kt     # 최대 5장 사진 선택·재선택 시 초안 폐기 확인·사진별 결과 탭·생성 비용 확인·승인 저장 연결
 |   |           |-- WornBatchReviewScreen.kt     # 서비스/미리보기 공용 카드·전체 선택·원본 비교·접이식 치수·처리 스피너
-|   |           |-- WornBatchViewModel.kt        # 원본 분석 멱등성·순차 생성·부분 실패/제외·저장·취소 후 상태 보호
+|   |           |-- WornBatchViewModel.kt        # 최대 5개 사진별 초안·순차 분석·개별 재시도·원본 멱등성·재선택 후 저장 이력·취소 후 상태 보호
 |   |           |-- WornRegistration.kt          # 한 벌 직접 사각형 드래그·대상 분석 보관, 앱 진입 버튼 숨김
 |   |           |-- WornGenerationViewModel.kt   # 원본 분석·생성 요청 ID·상태 조회·승인·촬영 파일 수명·취소 상태 보호
 |   |           |-- WornGenerationReview.kt      # 원본/생성 이미지 비교·승인/거절·명시적 크롭/유료 재생성 선택

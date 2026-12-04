@@ -115,11 +115,8 @@ class HomeViewModel(private val repository: OutfitRepository, private val taste:
                 throw e
             } catch (e: OutfitApiException) {
                 val shown = mutableState.value
-                // A failed refresh keeps the outfits on screen, so the reason goes to a snackbar instead of the
-                // empty-state card it would otherwise never reach.
-                mutableState.value = if (shown.outfits.isNotEmpty() && e.code != "WARDROBE_TOO_SMALL")
-                    shown.copy(loading = false, message = e.message)
-                else shown.copy(loading = false, error = e.message, errorCode = e.code)
+                // Preserve the outfits and expose a persistent error to the banner and reconnect retry.
+                mutableState.value = shown.copy(loading = false, error = e.message, errorCode = e.code)
             }
         }
     }

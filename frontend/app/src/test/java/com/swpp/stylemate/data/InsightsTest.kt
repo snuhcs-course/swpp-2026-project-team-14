@@ -27,6 +27,12 @@ class InsightsTest {
 
     private fun List<Insight>.mentions(word: String) = any { word in it.title || word in it.body }
 
+    @Test fun stylingExplanationsContainAtLeastOneHundredCharacters() {
+        val descriptions = BodyShape.entries.map { it.description } +
+            (insights(fitted) + insights(fitted, inseam = 60.0)).filter { it.title != "안내" }.map { it.body }
+        descriptions.forEach { assertTrue("Too short: $it", it.length >= 100) }
+    }
+
     @Test
     fun fittedClothing_showsBodyTypeAndProportions() {
         val result = insights(fitted)

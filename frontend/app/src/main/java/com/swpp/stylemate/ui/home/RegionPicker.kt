@@ -196,8 +196,10 @@ internal fun RegionSheet(
         searching = true; searchFailed = false
         scope.launch {
             val result = search(text)
-            searchFailed = result == null
-            found = result.orEmpty()
+            if (query.trim() == text) {
+                searchFailed = result == null
+                found = result.orEmpty()
+            }
             searching = false
         }
     }
@@ -208,12 +210,7 @@ internal fun RegionSheet(
             Text("동네 이름으로도 찾을 수 있어요. 여행지는 대화에서 \"내일 부산\"처럼 말해 주세요.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().height(272.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KoreaWeatherMap(chosen, weathers, onChoose = { chosen = it }, modifier = Modifier.weight(.56f).fillMaxSize())
-                ChosenWeather(chosen, weathers[chosen.key], Modifier.weight(.44f).fillMaxSize())
-            }
-            Spacer(Modifier.height(14.dp))
-            OutlinedTextField(query, { query = it.take(30); if (it.isBlank()) found = null }, Modifier.fillMaxWidth(),
+            OutlinedTextField(query, { query = it.take(30); found = null; searchFailed = false }, Modifier.fillMaxWidth(),
                 singleLine = true, placeholder = { Text("지역·동네 검색 (예: 홍대, 해운대, ㄱㄹ)") },
                 leadingIcon = { Icon(Icons.Filled.Search, null) }, shape = RoundedCornerShape(16.dp),
                 trailingIcon = {
@@ -223,6 +220,13 @@ internal fun RegionSheet(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant))
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics {
+                contentDescription = "선택한 지역, ${chosen.name}, ${chosen.area}"
+            }) {
+                Text("선택한 지역 · ${chosen.name}", style = MaterialTheme.typography.titleSmall)
+                if (chosen.area.isNotBlank()) Text(chosen.area,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             // As you type, the listed regions narrow down (also by initial consonants); a submitted search adds
             // places from the map service below them.
             val shown = HomeRegion.OPTIONS.filter { matchesRegion(query, it.name) }

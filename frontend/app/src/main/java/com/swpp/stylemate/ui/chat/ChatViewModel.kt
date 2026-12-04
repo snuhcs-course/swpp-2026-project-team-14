@@ -163,9 +163,11 @@ class ChatViewModel(private val repository: ChatRepository, private val taste: T
                     "updated" -> if (result.outfit == null || result.outfit.items.map { it.garmentId }.toSet() ==
                         turn.request.current.items.map { it.garmentId }.toSet()) attempt.failure("OUTFIT_EDIT_FAILED") else attempt.success("updated")
                     "unchanged" -> attempt.failure("OUTFIT_EDIT_FAILED", "unchanged")
-                    "clarify", "unlock", "undo" -> attempt.success(result.status)
+                    "clarify", "unlock", "undo", "save" -> attempt.success(result.status)
                     else -> attempt.failure("INVALID_RESPONSE")
                 }
+                // "코디북에 저장해줘": the edited outfit when the request also changed it, otherwise the one shown.
+                val saveTarget = if (result.saveAction == "save") result.outfit ?: turn.request.current else null
                 update(sessionId) { s ->
                     if (s.turns.none { it.id == turn.id }) return@update s  // the user took this request back
                     val undo = result.status == "undo"
@@ -179,6 +181,8 @@ class ChatViewModel(private val repository: ChatRepository, private val taste: T
                         turns = s.turns.map { t -> if (t.id == turn.id) turn.copy(loading = false,
                             result = if (undo && s.snapshots.isEmpty()) result.copy(message = "되돌릴 이전 코디가 없어요.") else result) else t })
                 }
+                // Saves through the same path as the star in the top bar, so the star shows it.
+                if (saveTarget != null && activeId == sessionId && saveTarget.key !in mutableState.value.savedKeys) save(saveTarget)
             } catch (e: CancellationException) { attempt.cancel(); throw e }
             catch (e: OutfitApiException) {
                 attempt.failure(e.code)
@@ -221,6 +225,7 @@ class ChatViewModel(private val repository: ChatRepository, private val taste: T
 
     /** One button: saves the outfit to the 코디북, or takes the save back when it is already there. */
     fun toggleSave(outfit: Outfit) {
+        if (activeId == null) return
         val s = mutableState.value
         if (outfit.key in s.savingKeys) return
         if (outfit.key in s.savedKeys) unsave(outfit) else save(outfit)

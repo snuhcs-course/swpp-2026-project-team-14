@@ -47,8 +47,6 @@ import com.swpp.stylemate.ui.components.OutfitFeedbackButtons
 import com.swpp.stylemate.ui.components.PageHeader
 import com.swpp.stylemate.ui.wardrobe.OutfitDressed
 import com.swpp.stylemate.ui.components.OutfitSaveButton
-import com.swpp.stylemate.ui.components.StarRating
-import com.swpp.stylemate.ui.components.starsOf
 import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
@@ -78,6 +76,8 @@ fun HomeScreen(
     photo: (@Composable (OutfitGarment, Modifier) -> Unit)? = null,
     onUnpin: () -> Unit = {},
 ) {
+    val online by com.swpp.stylemate.ui.components.rememberOnline()
+    com.swpp.stylemate.ui.components.RetryWhenOnline(waiting = state.error != null, online = online) { onRefresh() }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.message) {
         state.message?.let { snackbar.showSnackbar(it, duration = if (it.length > 25) SnackbarDuration.Long else SnackbarDuration.Short); onMessageShown() }
@@ -104,26 +104,23 @@ fun HomeScreen(
                     outfit == null && state.loading -> Box(Modifier.fillMaxWidth().height(boardHeight), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
+                    outfit == null && com.swpp.stylemate.ui.components.isConnectionProblem(state.error ?: OutfitRepository.SERVER_ERROR, online) ->
+                        com.swpp.stylemate.ui.components.ConnectionErrorState(online, onRefresh, retrying = state.loading,
+                            message = state.error)
                     outfit == null -> EmptyState("코디를 불러오지 못했어요", state.error ?: OutfitRepository.SERVER_ERROR,
                         "다시 시도", onRefresh)
                     else -> {
                         state.error?.let { error ->
-                            Column(Modifier.padding(horizontal = 20.dp)) {
-                                Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                                TextButton(onClick = onRefresh, enabled = ready) { Text("다시 시도") }
+                            if (com.swpp.stylemate.ui.components.isConnectionProblem(error, online)) {
+                                com.swpp.stylemate.ui.components.ConnectionBanner(online, onRefresh,
+                                    Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp), enabled = ready)
+                            } else {
+                                com.swpp.stylemate.ui.components.ErrorNotice(error,
+                                    Modifier.padding(horizontal = 20.dp), onRetry = onRefresh, retryEnabled = ready)
                             }
                         }
                         OutfitCarousel(state, pager, boardHeight, onSelect, photo)
                         Column(Modifier.padding(horizontal = 20.dp)) {
-                            outfit.score?.let { score ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Text("추천 별점", style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Spacer(Modifier.width(8.dp))
-                                    StarRating(starsOf(score), size = 18.dp)
-                                }
-                            }
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 fitting?.invoke(outfit, Modifier.weight(1f), ready)

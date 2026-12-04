@@ -190,13 +190,15 @@ class UxPhaseOneTest {
     }
 
     @Test fun bodyInputKeepsFocusedErrorAndAnalysisActionAboveTheKeyboard() {
+        var keyboardShown by mutableStateOf(false)
         var keyboardHeight by mutableIntStateOf(0)
-        compose.setContent { StyleMateTheme {
+        compose.setContent { StyleMateTheme { WithKeyboard(keyboardShown) {
             val height = WindowInsets.ime.getBottom(LocalDensity.current)
             SideEffect { keyboardHeight = height }
             PhotoInputScreen(SetupState(heightText = "90"), {}, { _, _ -> }, {}, {}, {}, {}, {})
-        } }
+        } } }
         compose.onNodeWithText("키 (cm) *").performScrollTo().performClick()
+        compose.runOnIdle { keyboardShown = true }
         compose.waitUntil(5_000) { keyboardHeight > 0 }
         compose.onNodeWithText("키 (cm) *").assertIsDisplayed()
         compose.onNodeWithText("100~220 사이로 입력").assertIsDisplayed()

@@ -57,6 +57,12 @@ internal fun GarmentDetailScreen(record: JSONObject, catalog: JSONObject?, onBac
         primaryEnabled = supportsMatch, onPrimary = onMatch, onBack = onBack,
         contentWindowInsets = WindowInsets(0), topBar = {
             GarmentTopBar("옷 상세", onBack) {
+                TextButton(onClick = onDelete,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    Icon(Icons.Filled.Delete, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("옷 삭제")
+                }
                 Box {
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "옷 관리 메뉴") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
