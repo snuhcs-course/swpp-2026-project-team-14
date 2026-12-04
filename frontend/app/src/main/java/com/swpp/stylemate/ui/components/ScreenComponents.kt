@@ -24,7 +24,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, subtitle: String? =
     actions: @Composable RowScope.() -> Unit = {}) {
     val childPage = onBack != null
     val titleStyle = if (childPage) MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, lineHeight = 28.sp)
-        else MaterialTheme.typography.headlineSmall
+        else MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 34.sp)
     // The 48dp target adds 12dp around the 24dp arrow; align the visible arrow with the content edge.
     val startPadding = if (childPage) (horizontalPadding - 12.dp).coerceAtLeast(0.dp) else horizontalPadding
     Row(modifier.fillMaxWidth().padding(start = startPadding, end = horizontalPadding)
@@ -35,7 +35,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, subtitle: String? =
             Icon(Icons.AutoMirrored.Filled.ArrowBack, backDescription)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = titleStyle, fontWeight = if (childPage) FontWeight.SemiBold else FontWeight.Bold,
+            if (title.isNotBlank()) Text(title, style = titleStyle, fontWeight = if (childPage) FontWeight.SemiBold else FontWeight.Bold,
                 modifier = Modifier.semantics { heading() })
             if (subtitleContent != null) subtitleContent()
             else if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium,

@@ -72,7 +72,7 @@ class WornGenerationViewModel internal constructor(
         if (mutable.value.draft != null || mutable.value.busy) return
         run {
             val photo = mutable.value.photo ?: createPhoto()
-            mutable.value = mutable.value.copy(photo = photo, progress = "원본의 옷 정보 분석 중")
+            mutable.value = mutable.value.copy(photo = photo, progress = "사진 속 옷을 살펴보고 있어요")
             val draft = analyze(photo, uploadId)
             mutable.value = mutable.value.copy(draft = draft)
             generate()
@@ -81,7 +81,7 @@ class WornGenerationViewModel internal constructor(
 
     private suspend fun generate() {
         val id = checkNotNull(mutable.value.draft).getString("id")
-        mutable.value = mutable.value.copy(progress = "옷 분리·펼친 이미지 생성 중", generation = null)
+        mutable.value = mutable.value.copy(progress = "옷장에 담기 좋게 가지런히 펴고 있어요", generation = null)
         val result = requestGeneration(id, "generation", JSONObject().put("request_id", generationId))
         mutable.value = mutable.value.copy(generation = result)
         poll(id)
@@ -99,7 +99,7 @@ class WornGenerationViewModel internal constructor(
 
     fun refresh() = run {
         val id = checkNotNull(mutable.value.draft).getString("id")
-        mutable.value = mutable.value.copy(progress = "생성 결과 확인 중",
+        mutable.value = mutable.value.copy(progress = "완성된 옷 사진을 확인하고 있어요",
             generation = requestGeneration(id, "generation", null))
         poll(id)
     }

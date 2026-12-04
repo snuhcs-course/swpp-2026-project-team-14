@@ -44,6 +44,17 @@ class OutfitRepositoryTest {
                    "image_url": "/api/wardrobe/items/b/image/", "note": "내 옷"}]}"""
 
     @Test
+    fun repliesWithMissingFieldsAreApiErrorsNotCrashes() = runBlocking {
+        server.enqueue(MockResponse().setBody("{\"label\": \"맑음\"}"))
+        server.enqueue(MockResponse().setBody("{\"notes\": []}"))
+        val repo = repository()
+        for (request in listOf<suspend () -> Any>({ repo.weather() }, { repo.recommend(body, null, null, emptyList()) })) {
+            try { request(); fail("expected an OutfitApiException") }
+            catch (e: OutfitApiException) { assertEquals("INVALID_RESPONSE", e.code) }
+        }
+    }
+
+    @Test
     fun recommend_sendsBodyWeatherTasteAndSeenOutfits() = runBlocking {
         server.enqueue(MockResponse().setBody("""{"temp": 18.2, "apparent": 17.4, "precipitation": 0, "rain": false,
             "snow": false, "wind": 2, "label": "맑음", "source": "open-meteo", "band": "가을 간절기"}"""))

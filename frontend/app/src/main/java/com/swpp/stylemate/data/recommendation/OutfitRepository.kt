@@ -90,8 +90,10 @@ class OutfitRepository(private val account: AccountAccess) {
         }
     }
 
-    suspend fun weather(region: Region = HomeRegion.SEOUL): Weather = parseWeather(call("GET",
-        String.format(java.util.Locale.US, "/api/weather/?lat=%.4f&lon=%.4f", region.lat, region.lon)))
+    suspend fun weather(region: Region = HomeRegion.SEOUL): Weather {
+        val result = call("GET", String.format(java.util.Locale.US, "/api/weather/?lat=%.4f&lon=%.4f", region.lat, region.lon))
+        return readable("날씨를 불러오지 못했어요.") { parseWeather(result) }
+    }
 
     suspend fun recommend(body: JSONObject, weather: Weather?, preference: JSONObject?, seenKeys: List<String>,
                           count: Int = 3, anchorId: String? = null, occasion: String? = null): Recommendation {
@@ -104,8 +106,12 @@ class OutfitRepository(private val account: AccountAccess) {
         anchorId?.let { request.put("anchor_id", it) }
         occasion?.let { request.put("occasion", it) }  // only the occasion word, never the calendar event itself
         val result = call("POST", "/api/outfits/recommend/", request)
-        return parseRecommendation(result)
+        return readable("추천 결과를 읽지 못했어요. 다시 시도해 주세요.") { parseRecommendation(result) }
     }
+
+    /** A reply with a missing field is shown as an error, like any failed request, instead of closing the app. */
+    private inline fun <T> readable(message: String, parse: () -> T): T =
+        try { parse() } catch (_: org.json.JSONException) { throw OutfitApiException("INVALID_RESPONSE", message) }
 
     suspend fun matchExternal(garmentId: String): ExternalRecommendation {
         val result = call("POST", "/api/outfits/match-external/", JSONObject().put("garment_id", garmentId))

@@ -331,6 +331,12 @@ class BodyProfileViewModel(
         if (_setup.value.saving) return
         val state = _setup.value
         val input = state.lastInput ?: return
+        // The server refuses the whole profile for one value out of its range; say which one instead (#129).
+        state.measurements.firstOrNull { it.valueCm !in it.type.savableRange }?.let { m ->
+            val range = m.type.savableRange
+            _setup.update { it.copy(errorMessage = "${m.type.label} 값이 저장할 수 있는 범위(${range.start.toInt()}~${range.endInclusive.toInt()} cm)를 벗어났어요. 눌러서 수정해 주세요.") }
+            return
+        }
         val profile = BodyProfile(
             input = input,
             measurements = state.measurements,

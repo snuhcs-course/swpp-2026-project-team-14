@@ -56,7 +56,7 @@ internal fun WornGenerationReview(state: WornGenerationState, account: AccountAc
             }
             if (state.busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(state.progress.ifBlank { "선택한 결과를 확인 중" })
+                Text(rememberProgressMessage(state.progress.ifBlank { "선택한 결과를 확인하고 있어요" }))
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             generation?.optString("error")?.takeIf { it.isNotBlank() && it != "null" }?.let {

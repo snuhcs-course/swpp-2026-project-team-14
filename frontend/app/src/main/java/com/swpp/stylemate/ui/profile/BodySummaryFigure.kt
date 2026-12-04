@@ -1,5 +1,6 @@
 package com.swpp.stylemate.ui.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -17,8 +18,11 @@ import java.util.Locale
 
 /** The onboarding illustration is a reference pose; only the numbers come from this user's profile. */
 @Composable
-internal fun BodySummaryFigure(profile: BodyProfile) {
-    val measures = profile.measurements.associateBy { it.type }
+internal fun BodySummaryFigure(profile: BodyProfile) = BodySummaryFigure(profile.measurements)
+
+@Composable
+internal fun BodySummaryFigure(measurements: List<com.swpp.stylemate.data.BodyMeasurement>, onEdit: ((com.swpp.stylemate.data.BodyMeasurement) -> Unit)? = null) {
+    val measures = measurements.associateBy { it.type }
     val ink = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
@@ -39,7 +43,7 @@ internal fun BodySummaryFigure(profile: BodyProfile) {
                 MeasurementType.WAIST to Triple("허리", .02f, .42f),
                 MeasurementType.INSEAM to Triple("다리 안쪽", .43f, .72f)).forEach { (type, place) ->
                 measures[type]?.let { value ->
-                    Surface(Modifier.offset(x = maxWidth * place.second, y = maxWidth * place.third).widthIn(max = maxWidth * .26f),
+                    Surface(Modifier.offset(x = maxWidth * place.second, y = maxWidth * place.third).widthIn(max = maxWidth * .26f).clickable(enabled = onEdit != null) { onEdit?.invoke(value) },
                         shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                         Column(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {

@@ -49,9 +49,9 @@ class WardrobeDeletePreviewTest {
         compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText("전체 보기"))
         compose.onNodeWithText("전체 보기").performClick()  // card delete icons live in the full grid
         compose.onNodeWithContentDescription("화이트 티셔츠 삭제").performClick()
-        compose.onNodeWithText("'화이트 티셔츠'을(를) 옷장에서 삭제할까요?").assertIsDisplayed()
+        compose.onNodeWithText("해당 의상을 삭제하시겠습니까?").assertIsDisplayed()
         capture("02-confirmation")
-        compose.onNodeWithText("삭제").performClick()
+        compose.onNodeWithText("예").performClick()
         compose.onNodeWithContentDescription("화이트 티셔츠 삭제").assertDoesNotExist()
         compose.onNodeWithText("총 1벌").assertIsDisplayed()
         capture("03-after-delete")

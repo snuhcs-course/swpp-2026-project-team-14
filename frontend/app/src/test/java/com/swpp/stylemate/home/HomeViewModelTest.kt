@@ -69,6 +69,23 @@ class HomeViewModelTest {
 
     private fun idle(): HomeState = viewModel.state.await { !it.acting }
 
+    @Test fun failedRefreshRetainsOutfitsAndExposesPersistentErrorUntilRetrySucceeds() {
+        loadThreeOutfits()
+        server.on("POST /api/outfits/recommend/", MockResponse().setResponseCode(503).setBody("{}"))
+        viewModel.load(body, refreshWeather = false)
+        val failed = loaded()
+        assertEquals(listOf("o1", "o2", "o3"), failed.outfits.map { it.id })
+        assertTrue(failed.error?.isNotBlank() == true)
+        assertTrue(com.swpp.stylemate.ui.components.isConnectionProblem(failed.error, online = true))
+        assertNull(failed.message)
+        server.on("POST /api/outfits/recommend/", recommendation(second))
+        viewModel.load(body, refreshWeather = false)
+        val recovered = loaded()
+        assertNull(recovered.error)
+        assertNull(recovered.errorCode)
+        assertEquals("o2", recovered.current!!.id)
+    }
+
     private fun loadPinnedGarment(id: String = "a") {
         server.on("GET /api/weather/", json(weather))
         server.on("POST /api/outfits/recommend/", recommendation(
@@ -218,8 +235,9 @@ class HomeViewModelTest {
         viewModel.load(body)
         val state = loaded()
         assertEquals(listOf("o1", "o2", "o3"), state.outfits.map { it.id })
-        assertNull(state.errorCode)
-        assertEquals(com.swpp.stylemate.data.recommendation.ErrorMessages.SERVER, state.message)
+        assertEquals("HTTP_500", state.errorCode)
+        assertEquals(com.swpp.stylemate.data.recommendation.ErrorMessages.SERVER, state.error)
+        assertNull(state.message)
     }
 
     @Test fun loadShowsFirstOutfitWithWeatherAndNotes() {

@@ -34,7 +34,7 @@ spec:
         # Runs before the new server starts. Kubernetes retries if MySQL is still starting.
         # The release workflow updates BOTH occurrences of this image.
         - name: migrate
-          image: ghcr.io/snuhcs-course/swpp-2026-project-team-14-backend:sha-097ceeefad944f2f89734a470512e5dcf06554fa
+          image: ghcr.io/snuhcs-course/swpp-2026-project-team-14-backend:sha-bbee0cc4916d7c6b09fe1831b021813e93962971
           command: ["python", "manage.py", "migrate", "--noinput"]
           envFrom:
             - configMapRef:
@@ -54,7 +54,7 @@ spec:
               drop: [ALL]
       containers:
         - name: backend
-          image: ghcr.io/snuhcs-course/swpp-2026-project-team-14-backend:sha-097ceeefad944f2f89734a470512e5dcf06554fa
+          image: ghcr.io/snuhcs-course/swpp-2026-project-team-14-backend:sha-bbee0cc4916d7c6b09fe1831b021813e93962971
           envFrom:
             - configMapRef:
                 name: backend-config

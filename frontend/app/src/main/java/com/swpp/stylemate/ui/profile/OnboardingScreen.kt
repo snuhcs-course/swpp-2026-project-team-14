@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,14 +54,10 @@ private val MOOD_HINTS = mapOf("minimal" to "무채색 · 깔끔한 실루엣", 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OnboardingHeader(step: Int, onBack: () -> Unit, onSkip: () -> Unit, enabled: Boolean = true) {
-    Column {
-        TopAppBar(title = { Text("StyleMate", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold) },
-            navigationIcon = { IconButton(onClick = onBack, enabled = enabled && step > 1) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
-            } },
-            actions = { TextButton(onClick = onSkip, enabled = enabled) { Text("건너뛰기", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
+fun OnboardingHeader(step: Int, onBack: () -> Unit, enabled: Boolean = true) {
+    Column(Modifier.statusBarsPadding()) {
+        if (step > 1) com.swpp.stylemate.ui.components.PageHeader("", onBack = onBack, enabled = enabled)
+        else Spacer(Modifier.height(64.dp))
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("STEP ${step.toString().padStart(2, '0')} / 08", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -95,7 +92,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
         }
     }
     if (progress.step == 1 && (checkingExistingAccount || loadError != null)) {
-        ScreenScaffold("StyleMate", null, false, {}) { padding ->
+        ScreenScaffold("", null, false, {}) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (checkingExistingAccount) { CircularProgressIndicator(); Text("계정 정보를 확인하고 있어요.") }
@@ -119,19 +116,9 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             else -> model.moveOnboarding((step - 1).coerceAtLeast(1))
         }
     }
-    val skip = {
-        when (step) {
-            1, 8 -> model.skipSetup()
-            2 -> model.confirmOnboardingFits()
-            3 -> model.confirmOnboardingStyles()
-            4, 5 -> model.skipOnboardingBody()
-            6 -> model.moveOnboarding(8)
-            else -> model.finishOnboardingGarment()
-        }
-    }
     BackHandler(enabled = step > 1 && !busy, onBack = back)
     BackHandler(enabled = busy) {}
-    val header: @Composable () -> Unit = { OnboardingHeader(step, back, skip, !busy) }
+    val header: @Composable () -> Unit = { OnboardingHeader(step, back, !busy) }
     when (step) {
         1 -> OnboardingWelcome(header, { model.moveOnboarding(2) })
         4 -> if (body.step == SetupStep.ANALYZING) Column(Modifier.fillMaxSize()) {
@@ -140,17 +127,21 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
             model::setWeight, model::setGender, model::analyze, topBar = header)
         5 -> ReviewScreen(body, { model.moveOnboarding(4) }, model::editMeasurement,
             model::setPreferredFit, model::toggleStyle, model::confirmProfile, topBar = header, onboarding = true)
+        6 -> com.swpp.stylemate.ui.wardrobe.WornRegistration(account,
+            onBack = back, onBatchSaved = { model.moveOnboarding(8) },
+            onContinueWithSaved = if (records.isNotEmpty()) ({ model.moveOnboarding(8) }) else null,
+            topBar = { routeBack, enabled, reviewing -> OnboardingHeader(if (reviewing) 7 else 6, routeBack, enabled) })
         7 -> WardrobeRoute(onboardingDraft = JSONObject(progress.draft).optJSONObject("garment"),
             localStore = store,
             onDraftChange = model::saveOnboardingGarment, onSaved = model::finishOnboardingGarment,
             onCancel = model::finishOnboardingGarment,
-            onboardingTopBar = { routeBack, enabled -> OnboardingHeader(7, routeBack, routeBack, enabled && !busy) })
+            onboardingTopBar = { routeBack, enabled -> OnboardingHeader(7, routeBack, enabled && !busy) })
         else -> ScreenScaffold(title = "StyleMate", primaryLabel = when (step) {
             8 -> "홈으로 가기"
             else -> "다음"
         }, primaryEnabled = !busy && (loadError == null || step !in setOf(6, 8)), onPrimary = {
             when (step) { 2 -> model.confirmOnboardingFits()
-                3 -> model.confirmOnboardingStyles(); 6 -> model.moveOnboarding(8); 8 -> model.skipSetup() }
+                3 -> model.confirmOnboardingStyles(); 8 -> model.skipSetup() }
         }, topBar = header) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -177,7 +168,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                                 }
                             }
                         } }
-                        body.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
                     }
                     3 -> {
                         OnboardingTitle("어떤 분위기를 좋아하세요?")
@@ -204,25 +195,7 @@ fun OnboardingRoute(model: BodyProfileViewModel, accountStore: LocalUserStore? =
                                 }
                             }
                         }
-                        body.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                    6 -> {
-                        OnboardingTitle("자주 입는 옷부터 담아볼까요?")
-                        Text("상의와 하의를 2벌씩 등록하면 코디를 비교하기 좋아요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OnboardingCard {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                listOf(Triple("top", "상의", 2), Triple("bottom", "하의", 2), Triple("outerwear", "아우터", 1)).forEachIndexed { index, (category, label, target) ->
-                                    if (index > 0) VerticalDivider(Modifier.height(20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                                    Text("$label ${records.count { it.getJSONObject("attributes").optString("category") == category }}/$target",
-                                        Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 1)
-                                }
-                            }
-                        }
-                        loadError?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = { refresh++ }) { Text("다시 불러오기") } }
-                        for ((category, label) in listOf("top" to "상의 추가", "bottom" to "하의 추가", "outerwear" to "아우터 추가")) {
-                            OutlinedButton(onClick = { model.startOnboardingGarment(category) }, modifier = Modifier.fillMaxWidth()) { Text("+ $label") }
-                        }
-                        GarmentSummary(records, store) { row -> model.startOnboardingGarment(row.getJSONObject("attributes").getString("category"), row.getString("id")) }
+                        body.errorMessage?.let { com.swpp.stylemate.ui.components.ErrorNotice(it) }
                     }
                     8 -> {
                         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -282,8 +255,8 @@ private fun OnboardingWelcome(header: @Composable () -> Unit, onStart: () -> Uni
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Image(painterResource(R.drawable.onboarding_welcome), contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1.25f).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop)
-            Text("내 옷으로, 더 나은 오늘을.", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("내 취향과 옷장을 담아 나만의 스타일을 시작해요.", style = MaterialTheme.typography.bodyMedium,
+            Text("내 옷으로, 오늘의 코디를 찾아요", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("좋아하는 스타일을 알려주세요. 옷장 속 옷으로 어울리는 조합을 추천해 드릴게요.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
