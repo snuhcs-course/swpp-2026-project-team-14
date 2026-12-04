@@ -490,9 +490,9 @@ class PhotoFittingTest {
         compose.runOnIdle { assertEquals(1, gallery) }
     }
 
-    @Test fun allTwentyFourModelAssetsDecodeAtTheFittingResolution() {
+    @Test fun allFortyNineModelAssetsDecodeAtTheFittingResolution() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals(24, VirtualFittingModels.all.size)
+        assertEquals(49, VirtualFittingModels.all.size)
         for (model in VirtualFittingModels.all) {
             context.assets.open(model.assetPath).use { input ->
                 val image = checkNotNull(BitmapFactory.decodeStream(input))
@@ -519,7 +519,8 @@ class PhotoFittingTest {
             closeSoftKeyboard()
             compose.waitForIdle()
             compose.onNodeWithText("사진 선택 방식으로 돌아가기").performScrollTo().performClick()
-            compose.waitUntil(5_000) {
+            // Slow CI emulators can take more than 5 s to restore the full dialog after hiding the IME.
+            compose.waitUntil(15_000) {
                 runCatching {
                     compose.onNodeWithText("내 갤러리에서\n사진 고르기").assertIsDisplayed()
                     compose.onNodeWithText("내 체형과 비슷한\n가상 모델에게 입히기").assertIsDisplayed()
@@ -527,6 +528,22 @@ class PhotoFittingTest {
             }
             compose.onNodeWithText("내 갤러리에서\n사진 고르기").assertIsDisplayed()
             compose.onNodeWithText("내 체형과 비슷한\n가상 모델에게 입히기").assertIsDisplayed()
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun slenderFemaleInputShowsTheNewReferenceWithoutRequiringAPhoto() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "fitting-slender-input-${UUID.randomUUID()}")
+        val outfit = Outfit("slender-model-input", "key", null, emptyList(), emptyList(), true, "", null, "")
+        try {
+            val repository = FittingRepository(LocalUserStore.inDirectory(directory, ACCOUNT_ID), account)
+            compose.setContent { StyleMateTheme { FittingDialog(outfit, repository, account, {}) } }
+            compose.onNodeWithText("내 체형과 비슷한\n가상 모델에게 입히기").performClick()
+            compose.onNodeWithText("여성").performClick()
+            compose.onNodeWithText("키 (cm)").performTextInput("168")
+            compose.onNodeWithText("몸무게 (kg)").performTextInput("44")
+            compose.onNodeWithText("비슷한 가상 모델: 여성 170cm · 45kg 기준").assertIsDisplayed()
+            compose.onNodeWithText("이 모델에게 입히기").assertIsEnabled()
         } finally { directory.deleteRecursively() }
     }
 

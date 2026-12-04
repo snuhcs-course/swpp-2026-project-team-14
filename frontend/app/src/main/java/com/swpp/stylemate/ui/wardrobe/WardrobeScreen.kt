@@ -94,7 +94,7 @@ fun WardrobeRoute(
     var frontPreview by remember { mutableStateOf<ImageBitmap?>(null) }
     var frontLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var wornRegistration by rememberSaveable { mutableStateOf(false) }
+    var wornRegistration by rememberSaveable { mutableStateOf(initialCategory == "photo") }
     val measured = remember(selectedMeasurements) { selectedMeasurements?.let { runCatching { JSONObject(it) }.getOrNull() } }
     val needsFront = needsFrontPhoto(measured?.optString("category"))
     val garmentType = measured?.let { if (it.isNull("garment_type")) null else it.optString("garment_type") }
@@ -328,7 +328,7 @@ fun WardrobeRoute(
 
     val editing = wardrobe.records.find { it.getString("id") == editingId }
     if (wornRegistration) {
-        WornRegistration(account, onBack = { wardrobeModel.cancelRegistration(); wornRegistration = false }, onBatchSaved = {
+        WornRegistration(account, onBack = { wardrobeModel.cancelRegistration(); wornRegistration = false; if (initialCategory == "photo") onCancel?.invoke() }, onBatchSaved = {
             wardrobeModel.completeRegistration()
             wornRegistration = false
             wardrobePages.removeState("collection")
@@ -515,7 +515,7 @@ fun WardrobeRoute(
         } else {
             ScreenScaffold(
                 title = if (editingId != null) "옷 정보" else "촬영한 옷",
-                primaryLabel = if (editingId != null || result != null) null else if (analysis.busy) "분석 중" else "분석하기",
+                primaryLabel = if (editingId != null || result != null) null else if (analysis.busy) "분석 중" else "옷 정보 분석하기",
                 primaryEnabled = !analysis.busy && !measurementBusy && preview != null && (!needsFront || frontPreview != null),
                 onPrimary = { analysisPhoto?.let { wardrobeModel.beginRegistration(); analysisModel.analyze(context, it, garmentType) } },
                 onBack = back,

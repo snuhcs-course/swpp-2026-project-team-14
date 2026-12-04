@@ -80,8 +80,9 @@ class GarmentDetailFlowTest {
         }
     }
 
-    @Test fun editAndDeleteShareTheMenuWhileMatchingRemainsThePrimaryAction() {
+    @Test fun deleteIsVisibleAndManagementMenuRemainsAvailable() {
         showDetail()
+        compose.onNodeWithText("옷 삭제").assertIsDisplayed().performClick()
         compose.onNodeWithText("정보 수정").assertDoesNotExist()
         compose.onNodeWithText("삭제").assertDoesNotExist()
         compose.onNodeWithText("함께 입을 옷 찾기").assertIsDisplayed().performClick()
@@ -91,7 +92,7 @@ class GarmentDetailFlowTest {
         assertEquals(edit.left, delete.left, 1f)
         assertEquals(edit.width, delete.width, 1f)
         compose.onNodeWithText("삭제").performClick()
-        compose.runOnIdle { assertEquals(listOf("match", "delete-request"), events) }
+        compose.runOnIdle { assertEquals(listOf("delete-request", "match", "delete-request"), events) }
     }
 
     @Test fun readerAndEditorSharePhotoSizeAndSectionOrderWithoutChangingTheSavePayload() {

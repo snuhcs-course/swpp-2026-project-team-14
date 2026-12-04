@@ -114,7 +114,7 @@ fun AllMeasurementsSection(
             .padding(vertical = 8.dp),
     ) {
         Text(
-            "전체 치수 보기 (${measurements.size})",
+            if (expanded) "전체 치수 접기" else "전체 치수 보기 (${measurements.size})",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
@@ -124,7 +124,7 @@ fun AllMeasurementsSection(
             contentDescription = if (expanded) "접기" else "펼치기",
         )
     }
-    AnimatedVisibility(expanded) {
+    if (expanded) {
         Column {
             MeasurementGroup.entries.forEach { group ->
                 val items = measurements.filter { it.type.group == group }

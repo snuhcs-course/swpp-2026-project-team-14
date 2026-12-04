@@ -135,8 +135,8 @@ fun PhotoInputScreen(
                     withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("전신 사진") }
                     withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.sp, color = hintColor)) { append("  정면 · 측면") }
                 }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                OutlinedButton(onClick = { guideVisible = true }, shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("촬영 예시") }
+                TextButton(onClick = { guideVisible = true }, shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("촬영 예시", style = MaterialTheme.typography.labelMedium) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PhotoSlotCard(
@@ -155,6 +155,8 @@ fun PhotoInputScreen(
                 )
             }
 
+            Spacer(Modifier.height(12.dp))
+            PrivacyNote(showSteps = false)
             Spacer(Modifier.height(12.dp))
             ClothingTip()
 
@@ -179,8 +181,6 @@ fun PhotoInputScreen(
             }
             Spacer(Modifier.height(12.dp))
             GenderSelector(selected = state.gender, onSelect = onGender)
-            Spacer(Modifier.height(20.dp))
-            PrivacyNote()
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -286,13 +286,13 @@ private fun ClothingTip() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Icon(androidx.compose.ui.res.painterResource(com.swpp.stylemate.R.drawable.ic_clothing), null, Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
-            "속옷이나 몸에 딱 붙는 옷을 입고 찍어야 가장 정확해요. 헐렁한 옷은 자동으로 감지해서 알려드려요.",
+            "몸에 붙는 옷을 입고 찍어주세요. 헐렁한 옷은 치수를 정확히 재기 어려워요.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -36,6 +36,161 @@ class WornBatchViewModelTest {
         advanceUntilIdle()
     }
 
+    @Test fun oneActionGeneratesAllPhotosAndSaveRetryDoesNotDuplicateCompletedPhoto() = runTest(main.dispatcher) {
+        val model = model()
+        api.uploadReply = { bytes, _ -> wornPhoto().put("id", "photo-${bytes[0]}") }
+        model.detectSources(listOf(suspend { null to byteArrayOf(1) }, suspend { null to byteArrayOf(2) }))
+        advanceUntilIdle()
+        var failSecondSave = true
+        api.photoReply = { call ->
+            if (call.action == "prepare") JSONObject().put("items", JSONArray().put(wornDraft(
+                if (call.id == "photo-1") WORN_FIRST else WORN_SECOND)))
+            else {
+                if (call.id == "photo-2" && failSecondSave) error("save interrupted")
+                JSONObject().put("items", JSONArray().put(JSONObject().put("id", call.id)))
+            }
+        }
+        model.generateAll()
+        model.generateAll() // Double tap while busy must not start another operation.
+        advanceUntilIdle()
+        assertEquals(2, api.photos.count { it.action == "prepare" })
+        assertEquals(2, api.generations.size)
+        assertTrue(model.photos().all { it.items.single().imageChoice == "generated" })
+        model.generateAll()
+        advanceUntilIdle()
+        assertEquals(2, api.generations.size)
+        model.saveAll()
+        advanceUntilIdle()
+        assertEquals(1, model.photos()[0].savedCount)
+        assertEquals(0, model.photos()[1].savedCount)
+        failSecondSave = false
+        model.saveAll()
+        advanceUntilIdle()
+        assertTrue(model.allPhotosSaved())
+        assertEquals(1, api.photos.count { it.action == "save" && it.id == "photo-1" })
+        assertEquals(2, api.photos.count { it.action == "save" && it.id == "photo-2" })
+    }
+
+    @Test fun multiplePhotosKeepSuccessWhenAnotherFailsAndRetryOnlyThatPhoto() = runTest(main.dispatcher) {
+        val model = model()
+        var fail = true
+        model.detectSources(listOf(suspend { null to byteArrayOf(1) }, suspend {
+            if (fail) error("unreadable")
+            null to byteArrayOf(2)
+        }))
+        advanceUntilIdle()
+        assertEquals(2, model.photoCount.value)
+        val first = model.state.value.photo
+        model.selectPhoto(1)
+        assertEquals("unreadable", model.state.value.error)
+        fail = false
+        model.retrySelectedPhoto()
+        advanceUntilIdle()
+        assertNull(model.state.value.error)
+        assertEquals(2, api.uploads.size)
+        model.selectPhoto(0)
+        assertEquals(first, model.state.value.photo)
+    }
+
+    @Test fun photoLimitIsEnforcedAndResetCancelsPendingBatch() = runTest(main.dispatcher) {
+        val model = model()
+        assertThrows(IllegalArgumentException::class.java) {
+            model.detectSources(List(6) { suspend { null to byteArrayOf(1) } })
+        }
+        val gate = CompletableDeferred<Unit>()
+        model.detectSources(List(5) { suspend { gate.await(); null to byteArrayOf(1) } })
+        runCurrent()
+        model.reset()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(0, model.photoCount.value)
+        assertTrue(api.uploads.isEmpty())
+    }
+
+    @Test fun fivePhotosAreAcceptedAndSelectionsStayWithTheirPhoto() = runTest(main.dispatcher) {
+        val model = model()
+        model.detectSources(List(5) { suspend { null to byteArrayOf(1) } })
+        advanceUntilIdle()
+        assertEquals(5, api.uploads.size)
+        model.select(WORN_FIRST)
+        model.selectPhoto(1)
+        assertTrue(WORN_FIRST in model.state.value.selected)
+        model.selectPhoto(0)
+        assertFalse(WORN_FIRST in model.state.value.selected)
+    }
+
+    @Test fun authenticationFailureStopsRemainingUploads() = runTest(main.dispatcher) {
+        val model = model()
+        api.uploadReply = { _, _ -> throw com.swpp.stylemate.data.AuthException("AUTHENTICATION_REQUIRED", "expired") }
+        model.detectSources(List(5) { suspend { null to byteArrayOf(1) } })
+        advanceUntilIdle()
+        assertEquals(1, api.uploads.size)
+        assertFalse(model.state.value.busy)
+    }
+
+    @Test fun savingOnePhotoKeepsOtherPhotoAndDoesNotSaveTwice() = runTest(main.dispatcher) {
+        val model = model()
+        model.detectSources(List(2) { suspend { null to byteArrayOf(1) } })
+        advanceUntilIdle()
+        api.photoReply = { call ->
+            if (call.action == "prepare") JSONObject().put("items", JSONArray().put(wornDraft(status = "ready")))
+            else JSONObject().put("items", JSONArray().put(JSONObject().put("id", WORN_FIRST)))
+        }
+        model.generateSelected()
+        advanceUntilIdle()
+        model.save()
+        advanceUntilIdle()
+        assertFalse(model.allPhotosSaved())
+        model.selectPhoto(1)
+        assertEquals(0, model.state.value.savedCount)
+        model.selectPhoto(0)
+        assertEquals(1, model.state.value.savedCount)
+        model.save()
+        advanceUntilIdle()
+        assertEquals(1, api.photos.count { it.action == "save" })
+    }
+
+    @Test fun replacingSourcesKeepsEarlierSavedGarmentsInTheCompletionSignal() = runTest(main.dispatcher) {
+        val model = model()
+        assertFalse(model.hasPhotoDrafts())
+        model.detectSources(List(2) { suspend { null to byteArrayOf(1) } })
+        advanceUntilIdle()
+        assertTrue(model.hasPhotoDrafts())
+        api.photoReply = { call ->
+            if (call.action == "prepare") JSONObject().put("items", JSONArray().put(wornDraft(status = "ready")))
+            else JSONObject().put("items", JSONArray().put(JSONObject().put("id", WORN_FIRST)))
+        }
+        model.generateSelected()
+        advanceUntilIdle()
+        model.save()
+        advanceUntilIdle()
+        assertTrue(model.hasSavedPhotos())
+        model.selectPhoto(1)
+        model.detectSources(listOf(suspend { null to byteArrayOf(3) }))
+        advanceUntilIdle()
+        assertEquals(0, model.state.value.savedCount)
+        assertTrue(model.hasSavedPhotos())
+        model.reset()
+        assertFalse(model.hasSavedPhotos())
+        assertFalse(model.hasPhotoDrafts())
+    }
+
+    @Test fun latePhotoDecodeAfterResetCannotUploadOrRestoreOldAccountState() = runTest(main.dispatcher) {
+        val model = model()
+        val gate = CompletableDeferred<Unit>()
+        model.detectSources(listOf(suspend {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { gate.await() }
+            null to byteArrayOf(1)
+        }))
+        runCurrent()
+        model.reset()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(0, model.photoCount.value)
+        assertTrue(api.uploads.isEmpty())
+        assertNull(model.state.value.photo)
+    }
+
     @Test fun detect_readyPhotoSelectsCandidatesAndUploadsEncodedBytesOnce() = runTest(main.dispatcher) {
         val model = model()
         detect(model)

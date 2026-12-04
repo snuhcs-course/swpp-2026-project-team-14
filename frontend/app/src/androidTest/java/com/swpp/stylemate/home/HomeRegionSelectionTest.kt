@@ -92,14 +92,16 @@ class HomeRegionSelectionTest {
         fun openPicker(expected: Region) {
             compose.onNodeWithText("송도").performClick()
             compose.onNodeWithText(expected.area).assertIsDisplayed()
-            compose.onNodeWithContentDescription("지역 지도, 송도 선택됨").assertIsDisplayed()
+            compose.onNodeWithContentDescription("선택한 지역, 송도, ${expected.area}").assertIsDisplayed()
         }
         fun pick(place: Region) {
             val searchField = compose.onNode(hasSetTextAction())
             searchField.performTextInput("송도")
             searchField.performImeAction()
-            closeSoftKeyboard()
-            compose.waitUntil(5_000) { compose.onAllNodesWithText("검색 결과").fetchSemanticsNodes().isNotEmpty() }
+            // On slow CI emulators Espresso can wait past 10 s for window focus after the search; the
+            // keyboard only has to be out of the way, and the results are waited for below either way.
+            runCatching { closeSoftKeyboard() }
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("검색 결과").fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodesWithText(place.area).onLast().performScrollTo().performClick()
             compose.onAllNodesWithText(place.area).assertCountEquals(2)
             // Exercise selection persistence independently of the sheet height on small CI devices.

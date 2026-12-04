@@ -87,6 +87,90 @@ class WornBatchViewModel internal constructor(
     private var uploadId = UUID.randomUUID().toString()
     private var upload: ByteArray? = null
     private var job: Job? = null
+    private var savedDuringRegistration = false
+
+    private data class PhotoDraft(val state: WornBatchState, val bytes: ByteArray?, val operationId: String)
+    private val drafts = mutableListOf<PhotoDraft>()
+    private var photoLoaders = emptyList<suspend () -> Pair<Bitmap?, ByteArray>>()
+    private val mutablePhotoIndex = MutableStateFlow(0)
+    val photoIndex = mutablePhotoIndex.asStateFlow()
+    private val mutablePhotoCount = MutableStateFlow(0)
+    val photoCount = mutablePhotoCount.asStateFlow()
+
+    fun selectPhoto(index: Int) {
+        if (mutable.value.busy || index !in drafts.indices) return
+        drafts[mutablePhotoIndex.value] = PhotoDraft(mutable.value, upload, uploadId)
+        activatePhoto(index)
+    }
+
+    private fun activatePhoto(index: Int) {
+        val draft = drafts[index]
+        mutablePhotoIndex.value = index
+        upload = draft.bytes
+        uploadId = draft.operationId
+        mutable.value = draft.state.copy(busy = false)
+    }
+
+    fun photoStatus(index: Int): String {
+        val value = if (index == mutablePhotoIndex.value) mutable.value else drafts.getOrNull(index)?.state
+        return when {
+            value == null -> "대기"
+            value.savedCount > 0 -> "등록 완료"
+            value.error != null -> "확인 필요"
+            value.busy -> "처리 중"
+            else -> "결과 확인"
+        }
+    }
+
+    fun hasSavedPhotos() = savedDuringRegistration || mutable.value.savedCount > 0 || drafts.any { it.state.savedCount > 0 }
+
+    fun hasPhotoDrafts() = mutablePhotoCount.value > 0 || mutable.value.original != null ||
+        mutable.value.photo != null || mutable.value.items.isNotEmpty()
+
+    fun allPhotosSaved(): Boolean = hasSavedPhotos() && photos().all {
+        it.savedCount > 0 || (it.error == null &&
+            if (it.items.isNotEmpty()) it.items.none { item -> item.included } else it.selected.isEmpty())
+    }
+
+    /** Decode and analyze sequentially; failed photos keep their own retry operation. */
+    fun detectPhotos(loaders: List<suspend () -> Bitmap>) = detectSources(loaders.map { load -> suspend {
+        val bitmap = load()
+        bitmap to withContext(Dispatchers.IO) { ByteArrayOutputStream().also {
+            check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it))
+        }.toByteArray() }
+    } })
+
+    internal fun detectSources(loaders: List<suspend () -> Pair<Bitmap?, ByteArray>>) {
+        if (mutable.value.busy) return
+        require(loaders.size in 1..5)
+        photoLoaders = loaders
+        drafts.clear()
+        mutablePhotoIndex.value = 0
+        mutablePhotoCount.value = loaders.size
+        mutable.value = WornBatchState()
+        run {
+            for ((index, load) in loaders.withIndex()) {
+                uploadId = UUID.randomUUID().toString()
+                upload = null
+                mutable.value = WornBatchState(busy = true, progress = "사진 분석 중 · ${index + 1}/${loaders.size}")
+                try {
+                    val (bitmap, bytes) = load()
+                    currentCoroutineContext().ensureActive()
+                    mutable.value = mutable.value.copy(original = bitmap)
+                    upload = bytes
+                    uploadAndPoll()
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    if (error is com.swpp.stylemate.data.AuthException) throw error
+                    onFailure(com.swpp.stylemate.data.usage.usageErrorCode(error))
+                    mutable.value = mutable.value.copy(error = error.message ?: "사진을 읽지 못했어요.")
+                }
+                drafts.add(PhotoDraft(mutable.value.copy(busy = false), upload, uploadId))
+            }
+            activatePhoto(0)
+        }
+    }
 
     private fun run(action: suspend () -> Unit) {
         if (mutable.value.busy) return
@@ -116,6 +200,10 @@ class WornBatchViewModel internal constructor(
 
     internal fun detect(original: Bitmap? = null, encode: suspend () -> ByteArray) {
         if (mutable.value.busy) return
+        drafts.clear()
+        photoLoaders = emptyList()
+        mutablePhotoIndex.value = 0
+        mutablePhotoCount.value = 0
         uploadId = UUID.randomUUID().toString()
         upload = null
         mutable.value = WornBatchState(original = original)
@@ -124,6 +212,19 @@ class WornBatchViewModel internal constructor(
             upload = encode()
             uploadAndPoll()
         }
+    }
+
+    fun retrySelectedPhoto() = run {
+        if (upload == null || mutable.value.photo?.optString("status") == "failed") {
+            val loaded = photoLoaders.getOrNull(mutablePhotoIndex.value)?.invoke()
+            if (loaded != null) {
+                upload = loaded.second
+                mutable.value = mutable.value.copy(original = loaded.first, photo = null)
+            } else checkNotNull(upload)
+            uploadId = UUID.randomUUID().toString()
+
+        }
+        uploadAndPoll()
     }
 
     /** Reuse the same operation ID after a lost response; never reanalyze automatically. */
@@ -137,11 +238,13 @@ class WornBatchViewModel internal constructor(
 
     private suspend fun uploadAndPoll() {
         var result = uploadPhoto(checkNotNull(upload), uploadId)
+        currentCoroutineContext().ensureActive()
         acceptPhoto(result)
         repeat(35) {
             if (result.optString("status") != "detecting") return
             delay(1200)
             result = requestPhoto(result.getString("id"), "", null)
+            currentCoroutineContext().ensureActive()
             acceptPhoto(result)
         }
     }
@@ -159,12 +262,15 @@ class WornBatchViewModel internal constructor(
             selected = mutable.value.selected.let { if (id in it) it - id else it + id })
     }
 
-    fun generateSelected() = run {
+    fun generateSelected() = run { generateCurrent() }
+
+    private suspend fun generateCurrent() {
         val state = mutable.value
         check(state.selected.isNotEmpty())
         mutable.value = state.copy(busy = true, progress = "선택한 옷을 준비하고 있어요", error = null)
         val result = requestPhoto(state.photo!!.getString("id"), "prepare",
             JSONObject().put("candidate_ids", JSONArray(state.selected.toList())))
+        currentCoroutineContext().ensureActive()
         val records = result.getJSONArray("items")
         mutable.value = mutable.value.copy(items = (0 until records.length()).map { index ->
             val record = records.getJSONObject(index)
@@ -177,7 +283,7 @@ class WornBatchViewModel internal constructor(
         })
         // Each selected garment is a separate paid call. Never regenerate a completed draft.
         for ((index, item) in mutable.value.items.withIndex()) {
-            mutable.value = mutable.value.copy(progress = "옷 분리·이미지 생성 중 · ${index + 1}/${records.length()}")
+            mutable.value = mutable.value.copy(progress = "옷장에 담기 좋게 가지런히 펴고 있어요 · ${index + 1}/${records.length()}")
             if (item.generation.optString("status") == "pending") {
                 try { generateOne(item.id, item.requestId) }
                 catch (cancelled: CancellationException) { throw cancelled }
@@ -199,24 +305,27 @@ class WornBatchViewModel internal constructor(
     private suspend fun generateOne(id: String, requestId: String) {
         update(id) { it.copy(imageChoice = null, error = null, requestId = requestId) }
         var result = requestGeneration(id, "generation", JSONObject().put("request_id", requestId))
+        currentCoroutineContext().ensureActive()
         update(id) { it.copy(generation = result, imageChoice = if (result.optString("status") == "ready") "generated" else null) }
         repeat(40) {
             if (result.optString("status") != "running") return
             delay(1200)
             result = requestGeneration(id, "generation", null)
-            update(id) { it.copy(generation = result, imageChoice = if (result.optString("status") == "ready") "generated" else null) }
+            currentCoroutineContext().ensureActive()
+        update(id) { it.copy(generation = result, imageChoice = if (result.optString("status") == "ready") "generated" else null) }
         }
     }
 
     fun refresh(id: String) = run {
-        mutable.value = mutable.value.copy(progress = "생성 결과 확인 중")
+        mutable.value = mutable.value.copy(progress = "완성된 옷 사진을 확인하고 있어요")
         val result = requestGeneration(id, "generation", null)
+        currentCoroutineContext().ensureActive()
         update(id) { it.copy(generation = result, error = null,
             imageChoice = it.imageChoice ?: if (result.optString("status") == "ready") "generated" else null) }
     }
 
     fun regenerate(id: String) = run {
-        mutable.value = mutable.value.copy(progress = "선택한 옷 이미지 생성 중")
+        mutable.value = mutable.value.copy(progress = "옷장에 담기 좋게 가지런히 펴고 있어요")
         generateOne(id, UUID.randomUUID().toString())
     }
 
@@ -232,23 +341,94 @@ class WornBatchViewModel internal constructor(
     }
     fun edit(id: String, payload: JSONObject) { if (!mutable.value.busy) update(id) { it.copy(payload = payload) } }
 
-    fun save() = run {
+    fun save() = run { saveCurrent() }
+
+    private suspend fun saveCurrent() {
         val state = mutable.value
+        check(state.savedCount == 0)
         check(canSaveWornBatch(state.items))
-        mutable.value = state.copy(busy = true, progress = "옷장에 함께 저장 중", error = null)
+        mutable.value = state.copy(busy = true, progress = "옷장에 차곡차곡 담고 있어요", error = null)
         val rows = state.items.filter { it.included }.map { item -> JSONObject(item.payload.toString())
             .put("id", item.id).put("image_choice", item.imageChoice).apply {
                 getJSONObject("labels").put("confirmed", true)
             } }
         val result = requestPhoto(state.photo!!.getString("id"), "save",
             JSONObject().put("items", JSONArray(rows)))
+        currentCoroutineContext().ensureActive()
         mutable.value = mutable.value.copy(savedCount = result.getJSONArray("items").length())
+        if (mutable.value.savedCount > 0) savedDuringRegistration = true
         // 배치 전체에 한 번만 묻는다.
         if (result.optBoolean("rating_prompt")) onRatingPrompt()
     }
 
+    /** Snapshot every photo for a single vertical review, preserving each request identity. */
+    fun photos(): List<WornBatchState> = if (drafts.isEmpty()) listOf(mutable.value) else
+        drafts.indices.map { if (it == mutablePhotoIndex.value) mutable.value else drafts[it].state }
+
+    private fun checkpoint() {
+        if (mutablePhotoIndex.value in drafts.indices)
+            drafts[mutablePhotoIndex.value] = PhotoDraft(mutable.value.copy(busy = false), upload, uploadId)
+    }
+
+    fun selectForPhoto(index: Int, id: String) {
+        if (mutable.value.busy) return
+        if (drafts.isNotEmpty()) selectPhoto(index)
+        select(id)
+    }
+
+    fun focusItem(id: String) {
+        if (mutable.value.busy) return
+        val index = photos().indexOfFirst { photo -> photo.items.any { it.id == id } }
+        if (index >= 0 && drafts.isNotEmpty()) selectPhoto(index)
+    }
+
+    fun retryPhoto(index: Int) {
+        if (mutable.value.busy) return
+        if (drafts.isNotEmpty()) selectPhoto(index)
+        retrySelectedPhoto()
+    }
+
+    fun generateAll() = run {
+        checkpoint()
+        for (index in photos().indices) {
+            if (drafts.isNotEmpty()) activatePhoto(index)
+            mutable.value = mutable.value.copy(busy = true)
+            if (mutable.value.savedCount == 0 && mutable.value.selected.isNotEmpty() && mutable.value.items.isEmpty()) {
+                try { generateCurrent() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    if (error is com.swpp.stylemate.data.AuthException) throw error
+                    mutable.value = mutable.value.copy(error = error.message ?: "사진을 준비하지 못했어요.")
+                }
+            }
+            checkpoint()
+        }
+    }
+
+    fun saveAll() = run {
+        checkpoint()
+        for (index in photos().indices) {
+            if (drafts.isNotEmpty()) activatePhoto(index)
+            mutable.value = mutable.value.copy(busy = true)
+            if (mutable.value.savedCount == 0 && mutable.value.items.any { it.included }) {
+                try { saveCurrent() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    if (error is com.swpp.stylemate.data.AuthException) throw error
+                    mutable.value = mutable.value.copy(error = error.message ?: "옷을 저장하지 못했어요. 다시 시도해 주세요.")
+                }
+            }
+            checkpoint()
+        }
+    }
+
     fun reset() {
         job?.cancel()
+        savedDuringRegistration = false
+        photoLoaders = emptyList()
+        drafts.clear()
+        mutablePhotoCount.value = 0
+        mutablePhotoIndex.value = 0
         upload = null
         uploadId = UUID.randomUUID().toString()
         mutable.value = WornBatchState()

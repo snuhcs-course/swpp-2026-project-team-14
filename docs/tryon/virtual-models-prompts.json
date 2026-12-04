@@ -28,6 +28,39 @@
     "revision": 2
   },
   {
+    "id": "male_165_slim",
+    "gender": "male",
+    "height": 165,
+    "weight": 53,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 53 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_165_regular",
+    "gender": "male",
+    "height": 165,
+    "weight": 63,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 63 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_165_fuller",
+    "gender": "male",
+    "height": 165,
+    "weight": 74,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 74 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "male_170_fuller",
+    "generator": "built-in imagegen"
+  },
+  {
     "id": "male_170_slim",
     "gender": "male",
     "height": 170,
@@ -54,6 +87,39 @@
     "prompt": "Use case: photorealistic-natural. Asset type: one reusable source portrait for a mobile virtual clothing try-on app. Create ONE full-body realistic studio photograph of ONE entirely fictional adult Korean man, age about 27, an attractive approachable face and neat natural grooming. Approximate target body proportions: height 170 cm, weight 78 kg; a moderately fuller frame with a softly rounded waist and abdomen, upper arms, hips and thighs a little broader than an ordinary medium build; natural softness, without exaggerated bulk. Neat short dark hair, clean-shaven. Wear a plain fitted light-gray short-sleeve crew-neck T-shirt and simple fitted dark charcoal mid-thigh shorts, plain white low-top sneakers. Clothes are opaque and modest, show the actual body silhouette, no oversized clothing. Stand straight, front-facing, neutral relaxed expression, arms naturally about 10 degrees away from torso, hands fully visible, feet slightly apart. Entire head and both shoes fully within frame, no cropped limbs. Neutral medium-light warm-gray seamless studio backdrop, even soft lighting, natural skin and fabric texture, ordinary flattering 70mm catalog photograph without wide-angle distortion. Portrait 2:3 image, person centered, occupies about 88 percent of image height. No text, no labels, no logos, no watermark, no props, no extra people. Respectful matter-of-fact body depiction. The shape and proportions must match the target frame rather than defaulting to a thin fashion model.",
     "edit_prompt": "Edit target: the single attached full-body photograph. Change ONLY the body silhouette to a moderately fuller frame, one step less heavy than the current image. Approximate target proportions are 170 cm and 78 kg, down from the current representative 85 kg. Reduce the rounded abdomen and waist moderately, and make the upper arms, hips and thighs slightly less bulky. Keep natural body softness and a softly rounded waist; the person must still look noticeably fuller than an ordinary medium build, not thin, athletic, muscular, or sharply waisted. Preserve the same person's face identity, expression, hairstyle, head size, shoulder placement, standing pose, arm and hand positions, legs, full head-to-shoe framing, gray fitted T-shirt, charcoal shorts, white sneakers, background, lighting and camera. Refit the same clothes naturally to the slightly smaller body. Make no other changes. Photorealistic, respectful, ordinary attractive studio portrait. No text or labels.",
     "revision": 2
+  },
+  {
+    "id": "male_175_slim",
+    "gender": "male",
+    "height": 175,
+    "weight": 60,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 60 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_175_regular",
+    "gender": "male",
+    "height": 175,
+    "weight": 70,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 70 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_175_fuller",
+    "gender": "male",
+    "height": 175,
+    "weight": 83,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 83 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "male_170_fuller",
+    "generator": "built-in imagegen"
   },
   {
     "id": "male_180_slim",
@@ -84,6 +150,39 @@
     "revision": 2
   },
   {
+    "id": "male_185_slim",
+    "gender": "male",
+    "height": 185,
+    "weight": 67,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 185 cm and 67 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_185_regular",
+    "gender": "male",
+    "height": 185,
+    "weight": 79,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 185 cm and 79 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "male_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "male_185_fuller",
+    "gender": "male",
+    "height": 185,
+    "weight": 92,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean man with neat short dark hair and clean shaven face, age about 27, attractive approachable natural face. Representative target body proportions: 185 cm and 92 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "male_170_fuller",
+    "generator": "built-in imagegen"
+  },
+  {
     "id": "male_190_slim",
     "gender": "male",
     "height": 190,
@@ -110,6 +209,17 @@
     "prompt": "Use case: photorealistic-natural. Asset type: one reusable source portrait for a mobile virtual clothing try-on app. Create ONE full-body realistic studio photograph of ONE entirely fictional adult Korean man, age about 27, an attractive approachable face and neat natural grooming. Approximate target body proportions: height 190 cm, weight 97 kg; a moderately fuller frame with a softly rounded waist and abdomen, upper arms, hips and thighs a little broader than an ordinary medium build; natural softness, without exaggerated bulk. Neat short dark hair, clean-shaven. Wear a plain fitted light-gray short-sleeve crew-neck T-shirt and simple fitted dark charcoal mid-thigh shorts, plain white low-top sneakers. Clothes are opaque and modest, show the actual body silhouette, no oversized clothing. Stand straight, front-facing, neutral relaxed expression, arms naturally about 10 degrees away from torso, hands fully visible, feet slightly apart. Entire head and both shoes fully within frame, no cropped limbs. Neutral medium-light warm-gray seamless studio backdrop, even soft lighting, natural skin and fabric texture, ordinary flattering 70mm catalog photograph without wide-angle distortion. Portrait 2:3 image, person centered, occupies about 88 percent of image height. No text, no labels, no logos, no watermark, no props, no extra people. Respectful matter-of-fact body depiction. The shape and proportions must match the target frame rather than defaulting to a thin fashion model.",
     "edit_prompt": "Edit target: the single attached full-body photograph. Change ONLY the body silhouette to a moderately fuller frame, one step less heavy than the current image. Approximate target proportions are 190 cm and 97 kg, down from the current representative 106 kg. Reduce the rounded abdomen and waist moderately, and make the upper arms, hips and thighs slightly less bulky. Keep natural body softness and a softly rounded waist; the person must still look noticeably fuller than an ordinary medium build, not thin, athletic, muscular, or sharply waisted. Preserve the same person's face identity, expression, hairstyle, head size, shoulder placement, standing pose, arm and hand positions, legs, full head-to-shoe framing, gray fitted T-shirt, charcoal shorts, white sneakers, background, lighting and camera. Refit the same clothes naturally to the slightly smaller body. Make no other changes. Photorealistic, respectful, ordinary attractive studio portrait. No text or labels.",
     "revision": 2
+  },
+  {
+    "id": "female_150_very_slim",
+    "gender": "female",
+    "height": 150,
+    "weight": 35,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 150 cm and 35 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
   },
   {
     "id": "female_150_slim",
@@ -140,6 +250,61 @@
     "revision": 2
   },
   {
+    "id": "female_155_very_slim",
+    "gender": "female",
+    "height": 155,
+    "weight": 37,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 155 cm and 37 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_155_slim",
+    "gender": "female",
+    "height": 155,
+    "weight": 46,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 155 cm and 46 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_155_regular",
+    "gender": "female",
+    "height": 155,
+    "weight": 53,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 155 cm and 53 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_155_fuller",
+    "gender": "female",
+    "height": 155,
+    "weight": 62,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 155 cm and 62 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "female_170_fuller",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_160_very_slim",
+    "gender": "female",
+    "height": 160,
+    "weight": 40,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 160 cm and 40 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
     "id": "female_160_slim",
     "gender": "female",
     "height": 160,
@@ -168,6 +333,61 @@
     "revision": 2
   },
   {
+    "id": "female_165_very_slim",
+    "gender": "female",
+    "height": 165,
+    "weight": 42,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 42 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_165_slim",
+    "gender": "female",
+    "height": 165,
+    "weight": 52,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 52 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_165_regular",
+    "gender": "female",
+    "height": 165,
+    "weight": 60,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 60 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_165_fuller",
+    "gender": "female",
+    "height": 165,
+    "weight": 71,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 165 cm and 71 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep a naturally shorter adult's head-to-body and leg-to-torso proportions; do not elongate legs into tall fashion-model proportions. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "female_170_fuller",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_170_very_slim",
+    "gender": "female",
+    "height": 170,
+    "weight": 45,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Reference image: use the attached fictional adult Korean woman's photograph for the same face, gray seamless studio background, lighting, front standing pose, framing and outfit. Produce ONE photograph, not a collage. Body target: adult woman age about 27, representative height 170 cm and weight 45 kg, a distinctly very slender narrow frame: narrower torso and waist, delicately slim upper arms and thighs compared with the reference. Natural realistic anatomy and posture; no exaggerated bones or gaunt face. Preserve a pleasant natural face and dark shoulder-length hair. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid thigh shorts and white low top sneakers, refitted to the very slender body. Full head and both shoes completely visible with margin, hands visible, relaxed arms slightly apart, feet slightly apart; portrait 2:3, centered, person about 88 percent height. Soft even catalog lighting, realistic skin/fabric texture. No measuring scale, no text, logos, watermark, props or other people.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
     "id": "female_170_slim",
     "gender": "female",
     "height": 170,
@@ -194,6 +414,61 @@
     "prompt": "Use case: photorealistic-natural. Asset type: one reusable source portrait for a mobile virtual clothing try-on app. Create ONE full-body realistic studio photograph of ONE entirely fictional adult Korean woman, age about 27, an attractive approachable face and neat natural grooming. Approximate target body proportions: height 170 cm, weight 75 kg; a moderately fuller frame with a softly rounded waist and abdomen, upper arms, hips and thighs a little broader than an ordinary medium build; natural softness, without exaggerated bulk. Natural short-to-shoulder-length hair tucked behind the shoulders, no hair covering the torso. Wear a plain fitted light-gray short-sleeve crew-neck T-shirt and simple fitted dark charcoal mid-thigh shorts, plain white low-top sneakers. Clothes are opaque and modest, show the actual body silhouette, no oversized clothing. Stand straight, front-facing, neutral relaxed expression, arms naturally about 10 degrees away from torso, hands fully visible, feet slightly apart. Entire head and both shoes fully within frame, no cropped limbs. Neutral medium-light warm-gray seamless studio backdrop, even soft lighting, natural skin and fabric texture, ordinary flattering 70mm catalog photograph without wide-angle distortion. Portrait 2:3 image, person centered, occupies about 88 percent of image height. No text, no labels, no logos, no watermark, no props, no extra people. Respectful matter-of-fact body depiction. The shape and proportions must match the target frame rather than defaulting to a thin fashion model.",
     "edit_prompt": "Edit target: the single attached full-body photograph. Change ONLY the body silhouette to a moderately fuller frame, one step less heavy than the current image. Approximate target proportions are 170 cm and 75 kg, down from the current representative 82 kg. Reduce the rounded abdomen and waist moderately, and make the upper arms, hips and thighs slightly less bulky. Keep natural body softness and a softly rounded waist; the person must still look noticeably fuller than an ordinary medium build, not thin, athletic, muscular, or sharply waisted. Preserve the same person's face identity, expression, hairstyle, head size, shoulder placement, standing pose, arm and hand positions, legs, full head-to-shoe framing, gray fitted T-shirt, charcoal shorts, white sneakers, background, lighting and camera. Refit the same clothes naturally to the slightly smaller body. Make no other changes. Photorealistic, respectful, ordinary attractive studio portrait. No text or labels.",
     "revision": 2
+  },
+  {
+    "id": "female_175_very_slim",
+    "gender": "female",
+    "height": 175,
+    "weight": 47,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 47 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_175_slim",
+    "gender": "female",
+    "height": 175,
+    "weight": 58,
+    "build": "slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 58 kg; a naturally slender frame with narrow torso and lean upper arms and thighs, without exaggerated bones. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_175_regular",
+    "gender": "female",
+    "height": 175,
+    "weight": 67,
+    "build": "regular",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 67 kg; an ordinary balanced medium frame with a natural waist, moderate upper arms and thighs, neither muscular nor especially thin. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_regular",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_175_fuller",
+    "gender": "female",
+    "height": 175,
+    "weight": 80,
+    "build": "fuller",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 175 cm and 80 kg; a moderately fuller soft frame with softly rounded waist and abdomen, broader upper arms, hips and thighs than the regular build, without exaggerated bulk. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 2,
+    "reference_model": "female_170_fuller",
+    "generator": "built-in imagegen"
+  },
+  {
+    "id": "female_180_very_slim",
+    "gender": "female",
+    "height": 180,
+    "weight": 50,
+    "build": "very_slim",
+    "prompt": "Use case: photorealistic-natural. Asset type: ONE reusable full-body reference photograph for a mobile virtual try-on app. Input image is a reference for fictional adult identity, outfit, neutral gray seamless studio, even soft lighting, front standing pose and framing. Create ONE photograph, not a collage. Subject: an entirely fictional adult Korean woman with dark shoulder-length hair, age about 27, attractive approachable natural face. Representative target body proportions: 180 cm and 50 kg; a distinctly very slender narrow frame with a small waist and delicately slim upper arms and thighs; natural realistic anatomy, without exaggerated bones or a gaunt face. Keep naturally taller adult head-to-body and leg-to-torso proportions, not stretched anatomy. Wear the same opaque fitted light gray short sleeve crew neck T-shirt, fitted charcoal mid-thigh shorts and white low top sneakers, fitted naturally to this body; no oversized garments. Preserve the reference's ordinary relaxed neutral expression, face style, studio and outfit. Stand straight and front-facing, relaxed arms slightly away from torso, hands fully visible, feet slightly apart. Entire head and both shoes within the frame with margins. Portrait 2:3; centered person fills about 88 percent height. Natural skin and fabric texture, ordinary flattering catalog photography, no wide-angle distortion. No text, labels, scales, logos, watermarks, props or other people. Respectful matter-of-fact body depiction.",
+    "revision": 1,
+    "reference_model": "female_170_slim",
+    "generator": "built-in imagegen"
   },
   {
     "id": "female_180_slim",

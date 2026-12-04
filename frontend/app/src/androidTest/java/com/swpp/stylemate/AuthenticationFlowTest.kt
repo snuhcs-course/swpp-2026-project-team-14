@@ -37,7 +37,9 @@ class AuthenticationFlowTest {
         compose.setContent { StyleMateTheme { StyleMateApp(profile, auth) } }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("MY").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("MY").performClick()
+        compose.onNodeWithText("계정 설정").performScrollTo().performClick()
         compose.onNodeWithText("로그아웃").performScrollTo().performClick()
+        compose.onNode(hasText("로그아웃") and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("나에게 맞는 스타일의 시작").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("옷장").assertDoesNotExist()
         compose.onNodeWithText("코디북").assertDoesNotExist()

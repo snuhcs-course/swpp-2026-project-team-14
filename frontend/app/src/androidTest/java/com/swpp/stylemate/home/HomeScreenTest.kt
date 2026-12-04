@@ -75,10 +75,19 @@ class HomeScreenTest {
         show(HomeState(weather = weather, outfits = listOf(outfit), pinnedGarment = PinnedGarment("a", "베이지 니트")), events)
         compose.onNodeWithText("고정한 옷").assertIsDisplayed()
         compose.onNodeWithText("베이지 니트").assertIsDisplayed()
-        compose.onNodeWithText("새로 추천").performScrollTo().performClick()
+        compose.onNodeWithText("새로 추천").assertIsDisplayed().performClick()
         compose.onNodeWithText("고정 해제").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithText("고정한 옷").assertDoesNotExist()
         compose.runOnIdle { assertEquals(listOf("refresh", "unpin"), events) }
+    }
+
+    @Test fun connectionFailureWithExistingOutfitsShowsAPersistentRetryBanner() {
+        val events = mutableListOf<String>()
+        show(HomeState(outfits = listOf(outfit), error = com.swpp.stylemate.data.recommendation.ErrorMessages.NETWORK), events)
+        compose.onNodeWithTag("connection-banner").assertIsDisplayed()
+        compose.onNodeWithText("사진:베이지 니트").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("다시 시도").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf("refresh"), events) }
     }
 
     @Test fun aPinCanBeClearedWhileItsRecommendationIsLoading() {
@@ -141,7 +150,7 @@ class HomeScreenTest {
         compose.runOnIdle { assertEquals(listOf("fitting:o2", "save:o2", "chat:o3"), events) }
     }
 
-    @Test fun reasonsAndFiveStarRatingAreVisibleWithoutSourcesOrGarmentDetails() {
+    @Test fun reasonsRemainVisibleWithoutScoresOrGarmentDetails() {
         val reasons = listOf(
             outfit.reasons.first(),
             Reason("body", "선호하는 루즈핏에 맞췄어요.", "선호 핏 기준"),
@@ -149,7 +158,7 @@ class HomeScreenTest {
         )
         show(HomeState(outfits = listOf(outfit.copy(reasons = reasons)), notes = listOf("날씨에 맞는 옷이 부족해요.")))
         compose.onNodeWithText("이 코디를 고른 이유").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("추천 별점 4.0점 (5점 만점)").performScrollTo().assertIsDisplayed().assertHasNoClickAction()
+        compose.onAllNodes(hasContentDescription("추천 별점", substring = true)).assertCountEquals(0)
         reasons.forEach { compose.onNodeWithText(it.text).performScrollTo().assertIsDisplayed() }
         reasons.forEach { compose.onNodeWithText(it.sub).assertDoesNotExist() }
         compose.onNodeWithText("코디 정보").assertDoesNotExist()
@@ -198,7 +207,8 @@ class HomeScreenTest {
     @Test fun failedRefreshKeepsTheOutfitAndOffersRetry() {
         val events = mutableListOf<String>()
         show(HomeState(outfits = listOf(outfit), error = "연결을 확인하고 다시 시도해 주세요."), events)
-        compose.onNodeWithText("연결을 확인하고 다시 시도해 주세요.").assertIsDisplayed()
+        // A connection failure above outfits that are still shown is a slim banner (#133).
+        compose.onNodeWithText("서버에 연결하지 못했어요").assertIsDisplayed()
         compose.onNodeWithText("사진:베이지 니트").assertIsDisplayed()
         compose.onNodeWithText("다시 시도").performClick()
         compose.runOnIdle { assertEquals(listOf("refresh"), events) }
