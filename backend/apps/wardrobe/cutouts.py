@@ -1,10 +1,13 @@
-# AI-generated with Codex and Claude Code (Dongkun Moon), 2026-11-25; stored cutouts with Claude Code (Claude Opus 5.5), 2026-11-26, reviewed by Dongkun Moon
+# AI-generated with Codex and Claude Code (Dongkun Moon), 2026-11-25; stored cutouts with Claude Code (Claude Opus 5.5), 2026-11-26; unclear photos remembered and missing cutouts queued with Claude Code (Claude Opus 5.5), 2026-12-10, reviewed by Dongkun Moon
 """Transparent garment PNGs for the wardrobe rail.
 
 A saved garment's photo is cut out once, in the background right after saving (schedule_cutout), with the
 same SegFormer model the photo registration uses, and stored next to the original in Garment.cutout. The
 original photo is never changed. `cutout_key` records the source photo and model version, so a cutout made
-from an older photo or model is made again on its next request (ensure_cutout). Nothing here calls a paid API.
+from an older photo or model is made again on its next request (ensure_cutout). A key with no cutout means
+the photo could not be cut out; that answer is kept until the photo or model changes, so the model is not
+run again on every view. Garments that were never tried are queued when the wardrobe list is loaded
+(schedule_missing), so the rail rarely waits for the model. Nothing here calls a paid API.
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -31,6 +34,9 @@ DISPLAY_VERSION = 'flatlay-union-v6-448'  # v3 SegFormer for real photos; v4 hol
 _inference = Semaphore(1)  # one CPU inference at a time, shared by background work and requests
 _jobs = [Lock() for _ in range(16)]  # one cutout job per garment at a time
 _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='garment-cutout')
+_queued = set()  # garments waiting in or running on the pool, so a reloaded list does not queue them twice
+_queued_lock = Lock()
+MISSING_PER_LIST = 200  # garments queued per wardrobe list load; the rest follow on the next load or view
 
 
 def clothing_mask(image, attributes):
@@ -168,8 +174,10 @@ def source_key(garment, raw):
 
 
 def _stored(garment, key):
-    if not garment.cutout or garment.cutout_key != key:
+    if garment.cutout_key != key:
         return None
+    if not garment.cutout:  # this photo was already found unclear with this model
+        raise AnalysisError('IMAGE_TARGET_UNCLEAR', 422)
     try:
         with garment.cutout.open('rb') as stored:
             return stored.read()
@@ -197,8 +205,17 @@ def ensure_cutout(garment, wait=None):
         garment.refresh_from_db(fields=['cutout', 'cutout_key'])
         if (result := _stored(garment, key)) is not None:  # made by another job meanwhile
             return result
-        result = render(raw, dict(garment.attributes, _display_source=garment.image_source))
         previous = garment.cutout.name
+        try:
+            result = render(raw, dict(garment.attributes, _display_source=garment.image_source))
+        except AnalysisError as error:
+            # Only an unclear photo is remembered; a missing or busy model is tried again later.
+            if error.code == 'IMAGE_TARGET_UNCLEAR':
+                if Garment.objects.filter(pk=garment.pk).update(cutout='', cutout_key=key):
+                    garment.cutout, garment.cutout_key = '', key
+                    if previous:
+                        delete_unreferenced({previous})
+            raise
         garment.cutout.save(f'{garment.pk}-{key[:12]}.png', ContentFile(result), save=False)
         # update() leaves updated_at alone: making a cutout is not an edit of the garment.
         if not Garment.objects.filter(pk=garment.pk).update(cutout=garment.cutout.name, cutout_key=key):
@@ -212,11 +229,28 @@ def ensure_cutout(garment, wait=None):
         job.release()
 
 
+def _submit(garment_id):
+    with _queued_lock:
+        if garment_id in _queued:
+            return
+        _queued.add(garment_id)
+    _pool.submit(_run, garment_id)
+
+
 def schedule_cutout(garment):
     """Make the cutout in the background once the save has committed, so saving does not wait for it."""
     if hangable(garment):
         garment_id = garment.pk
-        transaction.on_commit(lambda: _pool.submit(_run, garment_id))
+        transaction.on_commit(lambda: _submit(garment_id))
+
+
+def schedule_missing(user):
+    """Queue the owner's saved garments that were never cut out (saved before stored cutouts), newest
+    first like the rail, so their cutouts are being made while the app is still opening."""
+    missing = list(Garment.objects.filter(user=user, saved=True, attributes__category__in=HANGABLE, cutout_key='')
+                   .order_by('-created_at', '-pk').values_list('pk', flat=True)[:MISSING_PER_LIST])
+    if missing:
+        transaction.on_commit(lambda: [_submit(garment_id) for garment_id in missing])
 
 
 def _run(garment_id):
@@ -230,4 +264,6 @@ def _run(garment_id):
     except Exception:
         logger.exception('Could not make the cutout of garment %s', garment_id)
     finally:
+        with _queued_lock:
+            _queued.discard(garment_id)
         close_old_connections()
