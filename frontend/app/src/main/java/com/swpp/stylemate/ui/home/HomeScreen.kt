@@ -83,7 +83,10 @@ fun HomeScreen(
         state.message?.let { snackbar.showSnackbar(it, duration = if (it.length > 25) SnackbarDuration.Long else SnackbarDuration.Short); onMessageShown() }
     }
     val outfit = state.current
-    val pager = rememberPagerState(initialPage = state.index) { state.outfits.size }
+    // Page count, keys and page content must read this one list. BoxWithConstraints composes the pager later
+    // than this line, so a captured list could still be the old, shorter one when the count is already new.
+    val pages = rememberUpdatedState(state.outfits)
+    val pager = rememberPagerState(initialPage = state.index) { pages.value.size }
     val ready = !state.loading && !state.acting && !pager.isScrollInProgress
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0), snackbarHost = { SnackbarHost(snackbar) }) { padding ->
@@ -119,7 +122,7 @@ fun HomeScreen(
                                     Modifier.padding(horizontal = 20.dp), onRetry = onRefresh, retryEnabled = ready)
                             }
                         }
-                        OutfitCarousel(state, pager, boardHeight, onSelect, photo)
+                        OutfitCarousel(state, pages, pager, boardHeight, onSelect, photo)
                         Column(Modifier.padding(horizontal = 20.dp)) {
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
@@ -186,8 +189,8 @@ private fun PinnedGarmentCard(garment: PinnedGarment, onUnpin: () -> Unit, enabl
 
 /** Selecting a cached outfit does not request new recommendations. */
 @Composable
-private fun OutfitCarousel(state: HomeState, pager: PagerState, height: Dp, onSelect: (Int) -> Unit,
-    photo: (@Composable (OutfitGarment, Modifier) -> Unit)?) {
+private fun OutfitCarousel(state: HomeState, pages: State<List<Outfit>>, pager: PagerState, height: Dp,
+    onSelect: (Int) -> Unit, photo: (@Composable (OutfitGarment, Modifier) -> Unit)?) {
     val selectedIndex by rememberUpdatedState(state.index)
     val select by rememberUpdatedState(onSelect)
     LaunchedEffect(pager) {
@@ -201,12 +204,14 @@ private fun OutfitCarousel(state: HomeState, pager: PagerState, height: Dp, onSe
     HorizontalPager(pager, Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = if (state.outfits.size > 1) 28.dp else 20.dp),
         pageSpacing = 12.dp, userScrollEnabled = !state.loading && !state.acting,
-        key = { state.outfits[it].id }) { page ->
+        key = { pages.value[it].id }) { page ->
+        // A page that was just removed can recompose once more before the pager drops it.
+        val shown = pages.value.getOrNull(page) ?: return@HorizontalPager
         Box(Modifier.fillMaxWidth().height(height).semantics {
-            contentDescription = "코디 ${page + 1} / ${state.outfits.size}"
+            contentDescription = "코디 ${page + 1} / ${pages.value.size}"
         }) {
-            OutfitDressed(state.outfits[page].items, photo = photo)
-            com.swpp.stylemate.ui.wardrobe.SpreadTip(state.outfits[page].id, active = page == state.index && !state.loading, screen = "home",
+            OutfitDressed(shown.items, photo = photo)
+            com.swpp.stylemate.ui.wardrobe.SpreadTip(shown.id, active = page == state.index && !state.loading, screen = "home",
                 Modifier.align(Alignment.BottomCenter))
             if (state.loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
         }

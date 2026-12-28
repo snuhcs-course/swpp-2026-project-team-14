@@ -69,7 +69,10 @@ fun CodiBookScreen(
     val ids = state.outfits.map { it.id }
     val index = ids.indexOf(selectedId).takeIf { it >= 0 } ?: lastIndex.coerceIn(0, ids.lastIndex.coerceAtLeast(0))
     val current = state.outfits.getOrNull(index)
-    val pager = rememberPagerState(initialPage = index) { ids.size }
+    // Page count, keys and page content must read this one list. BoxWithConstraints composes the pager later
+    // than this line, so a captured list could still be the old, shorter one when the count is already new.
+    val pages by rememberUpdatedState(state.outfits)
+    val pager = rememberPagerState(initialPage = index) { pages.size }
     val list = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val enabled = !state.loading && state.removingId == null
@@ -152,16 +155,18 @@ fun CodiBookScreen(
                         HorizontalPager(pager, Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = if (ids.size > 1) 28.dp else 20.dp),
                             pageSpacing = 12.dp, userScrollEnabled = state.removingId == null,
-                            key = { ids[it] }) { page ->
+                            key = { pages[it].id }) { page ->
+                            // A page that was just removed can recompose once more before the pager drops it.
+                            val shown = pages.getOrNull(page) ?: return@HorizontalPager
                             Surface(Modifier.fillMaxWidth().height(boardHeight).semantics {
-                                contentDescription = "저장한 코디 ${page + 1} / ${ids.size}"
+                                contentDescription = "저장한 코디 ${page + 1} / ${pages.size}"
                             }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                                 Box(Modifier.fillMaxSize()) {
-                                    OutfitDressed(state.outfits[page].items, Modifier.padding(16.dp), photo = photo)
-                                    com.swpp.stylemate.ui.wardrobe.SpreadTip(ids[page], active = page == index, screen = "codibook",
+                                    OutfitDressed(shown.items, Modifier.padding(16.dp), photo = photo)
+                                    com.swpp.stylemate.ui.wardrobe.SpreadTip(shown.id, active = page == index, screen = "codibook",
                                         Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
-                                    if (page == index) IconButton(onClick = { onClearRemoveError(); removingId = ids[page] },
+                                    if (page == index) IconButton(onClick = { onClearRemoveError(); removingId = shown.id },
                                         enabled = enabled && !pager.isScrollInProgress,
                                         colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .94f)),
                                         modifier = Modifier.align(Alignment.TopEnd).size(48.dp)) {
