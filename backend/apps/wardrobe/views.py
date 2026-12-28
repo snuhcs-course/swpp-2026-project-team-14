@@ -25,7 +25,7 @@ from .editor import catalog, validate_record
 from .schema import validate_ai_details, validate_attributes
 from .models import Garment, CategoryInUse, WornGeneration
 from .media import delete_garment_with_media
-from .cutouts import HANGABLE, schedule_cutout
+from .cutouts import HANGABLE, schedule_cutout, schedule_missing
 from .worn_estimates import suggestions, estimate_matches
 from .landmarks import GARMENTS, MAX_FRAME_BYTES, detect
 
@@ -178,6 +178,8 @@ def labels(request):
 @require_auth
 def items(request):
     response = account_page(request, Garment.objects.filter(user=request.user, saved=True), serialize, 'items')
+    if 'after' not in request.GET:  # once per list load: start the rail's missing cutouts in the background
+        schedule_missing(request.user)
     response['Cache-Control'] = 'no-store'
     return response
 

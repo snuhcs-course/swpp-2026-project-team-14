@@ -198,8 +198,8 @@ class CutoutFailureTests(TestCase):
 
     @patch('apps.wardrobe.cutouts.close_old_connections')
     def test_the_background_job_logs_failures_instead_of_raising(self, _):
-        garment = self.garment()
         for error, level in ((AnalysisError('IMAGE_TARGET_UNCLEAR', 422), 'INFO'), (RuntimeError(), 'ERROR')):
+            garment = self.garment()  # an unclear photo is remembered, so each case needs its own garment
             with patch('apps.wardrobe.cutouts.render', side_effect=error), self.assertLogs('apps.wardrobe.cutouts', level):
                 cutouts._run(garment.pk)
         cutouts._run(uuid.uuid4())  # already deleted

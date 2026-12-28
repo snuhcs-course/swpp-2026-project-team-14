@@ -1,4 +1,4 @@
-# AI-generated with Codex and Claude Code (Dongkun Moon), 2026-11-25, reviewed by Dongkun Moon
+# AI-generated with Codex and Claude Code (Dongkun Moon), 2026-11-25; remembered unclear photos with Claude Code (Claude Opus 5.5), 2026-12-10, reviewed by Dongkun Moon
 from io import BytesIO
 import tempfile
 import numpy as np
@@ -71,12 +71,23 @@ class DisplayCutoutContractTests(TestCase):
         self.assertEqual(render.call_count, 2)
 
     @patch('apps.wardrobe.cutouts.render', side_effect=AnalysisError('IMAGE_TARGET_UNCLEAR', 422))
-    def test_uncertain_images_fail_explicitly_and_are_not_cached(self, render):
+    def test_uncertain_images_fail_explicitly_and_are_remembered_until_the_photo_changes(self, render):
         for _ in range(2):
             response = self.client.get(self.url)
             self.assertEqual(response.status_code, 422)
             self.assertEqual(response.json(), {'error': 'IMAGE_TARGET_UNCLEAR'})
+        self.assertEqual(render.call_count, 1)  # the second view does not run the model again
+        with self.garment.image.open('wb') as source:
+            source.write(png(Image.new('RGB', (24, 32), 'blue')))
+        self.assertEqual(self.client.get(self.url).status_code, 422)
         self.assertEqual(render.call_count, 2)
+
+    @patch('apps.wardrobe.cutouts.render', side_effect=AnalysisError('SEGMENTATION_NOT_CONFIGURED', 503))
+    def test_a_missing_model_is_not_remembered(self, render):
+        for _ in range(2):
+            self.assertEqual(self.client.get(self.url).status_code, 503)
+        self.assertEqual(render.call_count, 2)
+        self.assertEqual(Garment.objects.get(pk=self.garment.pk).cutout_key, '')
 
     @patch('apps.wardrobe.cutouts.render')
     def test_unsaved_and_nonhangable_items_do_not_invoke_model(self, render):
